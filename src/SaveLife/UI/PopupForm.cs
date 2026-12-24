@@ -1,10 +1,13 @@
+using System.Drawing.Drawing2D;
 using System.Media;
+using SaveLife.UI.Theme;
 
 namespace SaveLife.UI;
 
 /// <summary>
 /// 固定样式的提醒卡片：屏幕右下角浮出、始终置顶、不抢占焦点；
 /// 默认手动关闭，可选 N 秒后自动关闭，可选轻提示音。
+/// 外观为浅色圆角卡片（DESIGN_TOKENS.md 的 CardBack / Border / Text）。
 /// </summary>
 internal sealed class PopupForm : Form
 {
@@ -16,8 +19,7 @@ internal sealed class PopupForm : Form
     private const int ScreenMargin = 16;
     private const int StackGap = 8;
 
-    // 复用字体，避免每张卡片泄漏 GDI+ 字体句柄（进程级静态，仅创建一次）。
-    private static readonly Font TitleFont = new("Microsoft YaHei UI", 14f, FontStyle.Bold);
+    // 复用字体，避免每张卡片泄漏 GDI+ 字体句柄（主题字体为进程级静态，仅创建一次）。
     private static readonly Font CloseFont = new("Segoe UI", 12f, FontStyle.Bold);
 
     private readonly int _autoCloseSeconds;
@@ -33,16 +35,19 @@ internal sealed class PopupForm : Form
         ShowInTaskbar = false;
         TopMost = true;
         StartPosition = FormStartPosition.Manual;
-        BackColor = Color.FromArgb(32, 34, 40);
+        BackColor = Tokens.CardBack;
+        DoubleBuffered = true;
+        Font = Tokens.UiFont;
         Size = new Size(CardWidth, CardHeight);
-        Padding = new Padding(20, 16, 44, 16);
+        Padding = new Padding(Tokens.Lg, Tokens.Lg, 44, Tokens.Lg);
 
         var label = new Label
         {
             Text = text,
             Dock = DockStyle.Fill,
-            ForeColor = Color.FromArgb(240, 240, 245),
-            Font = TitleFont,
+            ForeColor = Tokens.Text,
+            BackColor = Tokens.CardBack,
+            Font = Tokens.PopupTitleFont,
             TextAlign = ContentAlignment.MiddleLeft,
             AutoEllipsis = true,
             UseMnemonic = false, // 自定义文案可能含 &，不能当作助记符吞掉。
@@ -54,13 +59,14 @@ internal sealed class PopupForm : Form
             FlatStyle = FlatStyle.Flat,
             Size = new Size(28, 28),
             Location = new Point(CardWidth - 36, 8),
-            BackColor = Color.FromArgb(32, 34, 40),
-            ForeColor = Color.FromArgb(180, 180, 190),
+            BackColor = Tokens.CardBack,
+            ForeColor = Tokens.Muted,
             Font = CloseFont,
             TabStop = false,
             Cursor = Cursors.Hand,
         };
         closeButton.FlatAppearance.BorderSize = 0;
+        closeButton.FlatAppearance.MouseOverBackColor = Tokens.HoverBack;
         closeButton.Click += (_, _) => Close();
 
         Controls.Add(label);
@@ -100,6 +106,40 @@ internal sealed class PopupForm : Form
             };
             _autoCloseTimer.Start();
         }
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        ApplyRoundedRegion();
+    }
+
+    private float DpiScale => DeviceDpi / 96f;
+
+    private void ApplyRoundedRegion()
+    {
+        if (Width <= 0 || Height <= 0)
+        {
+            return;
+        }
+
+        var old = Region;
+        Region = RoundedGeometry.CreateRoundedRegion(Size, Tokens.RadiusCard, DpiScale);
+        old?.Dispose();
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+
+        var g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+
+        // 边框内缩 1px、圆角取 radius-1，避免被圆角 Region 裁切导致四角缺失。
+        var borderRect = new RectangleF(0.5f, 0.5f, Math.Max(0, Width - 1), Math.Max(0, Height - 1));
+        using var path = RoundedGeometry.CreateRoundedPath(borderRect, (Tokens.RadiusCard - 1) * DpiScale);
+        using var pen = new Pen(Tokens.Border, 1f);
+        g.DrawPath(pen, path);
     }
 
     private void PositionBottomRight()
