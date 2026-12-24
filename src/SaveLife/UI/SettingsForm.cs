@@ -150,9 +150,9 @@ internal sealed class SettingsForm : Form
 
     private static void OnListDrawItem(object? sender, DrawListViewItemEventArgs e)
     {
-        var selected = (e.State & ListViewItemStates.Selected) != 0;
-        using var background = new SolidBrush(selected ? Tokens.SelectedBack : Tokens.CardBack);
-        e.Graphics.FillRectangle(background, e.Bounds);
+        // 整行背景交由每列的 DrawSubItem 自绘。这里若再填充整行，遇到只重绘 DrawItem
+        // 的场景（如鼠标移入触发重绘）会覆盖已画好的子项文字，表现为文字"消失"。
+        e.DrawDefault = false;
     }
 
     private static void OnListDrawSubItem(object? sender, DrawListViewSubItemEventArgs e)

@@ -20,6 +20,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly NotifyIcon _notifyIcon;
     private readonly ToolStripMenuItem _pauseMenuItem;
 
+    // 当前已打开的设置窗口；双击托盘图标期间模态消息循环仍会派发新事件，
+    // 用它做重入保护，避免叠开多个设置页。
+    private SettingsForm? _settingsForm;
+
     private AppConfig _config;
     private readonly AppState _state;
     private readonly HttpHolidayFetcher _holidayFetcher;
@@ -95,29 +99,51 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     private void OpenSettings()
     {
-        using var form = new SettingsForm(_config, StartupRegistrar.IsEnabled());
-        if (form.ShowDialog() != DialogResult.OK)
+        // 已有设置窗口时（如连续双击托盘图标），激活并前置它，而不是再开一个。
+        if (_settingsForm is not null)
         {
+            if (_settingsForm.WindowState == FormWindowState.Minimized)
+            {
+                _settingsForm.WindowState = FormWindowState.Normal;
+            }
+
+            _settingsForm.Activate();
+            _settingsForm.BringToFront();
             return;
         }
 
-        _config = form.ResultConfig;
+        var form = new SettingsForm(_config, StartupRegistrar.IsEnabled());
+        _settingsForm = form;
         try
         {
-            _store.SaveConfig(_config);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"保存配置失败：{ex.Message}", "保存生活", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
+            if (form.ShowDialog() != DialogResult.OK)
+            {
+                return;
+            }
 
-        if (!StartupRegistrar.SetEnabled(form.ResultAutoStart))
-        {
-            MessageBox.Show("无法写入开机自启注册表（可能被系统策略限制）。", "保存生活", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
+            _config = form.ResultConfig;
+            try
+            {
+                _store.SaveConfig(_config);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"保存配置失败：{ex.Message}", "保存生活", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
 
-        // 用新配置对象驱动调度重算（不原地修改调度器持有的实例，避免并发读到半更新状态）。
-        _scheduler.UpdateConfig(_config);
+            if (!StartupRegistrar.SetEnabled(form.ResultAutoStart))
+            {
+                MessageBox.Show("无法写入开机自启注册表（可能被系统策略限制）。", "保存生活", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            // 用新配置对象驱动调度重算（不原地修改调度器持有的实例，避免并发读到半更新状态）。
+            _scheduler.UpdateConfig(_config);
+        }
+        finally
+        {
+            _settingsForm = null;
+            form.Dispose();
+        }
     }
 
     private async Task RefreshHolidaysAsync()
