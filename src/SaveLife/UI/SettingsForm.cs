@@ -128,6 +128,16 @@ internal sealed class SettingsForm : Form
         RefreshList(-1);
     }
 
+    // 单元格文字左右内边距（表头与内容共用，保证列头与内容左边缘对齐）。
+    private const int RowTextInset = 10;
+
+    // 间隔列为纯数字，右对齐；其余列左对齐。
+    private static TextFormatFlags ColumnAlign(int columnIndex) =>
+        columnIndex == 3 ? TextFormatFlags.Right : TextFormatFlags.Left;
+
+    private static Rectangle CellTextRect(Rectangle bounds) =>
+        new(bounds.X + RowTextInset, bounds.Y, Math.Max(0, bounds.Width - RowTextInset * 2), bounds.Height);
+
     private static void OnListDrawColumnHeader(object? sender, DrawListViewColumnHeaderEventArgs e)
     {
         using (var background = new SolidBrush(Tokens.CardBack))
@@ -139,13 +149,14 @@ internal sealed class SettingsForm : Form
             e.Graphics,
             e.Header?.Text ?? "",
             Tokens.HeaderFont,
-            e.Bounds,
+            CellTextRect(e.Bounds),
             Tokens.Muted,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            ColumnAlign(e.ColumnIndex) | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
 
+        // 表头下边线整列铺满（不内缩），相邻列首尾相接成一条连续直线，避免分段"凹凸"感。
         using var pen = new Pen(Tokens.Border);
         var y = e.Bounds.Bottom - 1;
-        e.Graphics.DrawLine(pen, e.Bounds.Left + Tokens.Md, y, e.Bounds.Right - Tokens.Md, y);
+        e.Graphics.DrawLine(pen, e.Bounds.Left, y, e.Bounds.Right - 1, y);
     }
 
     private static void OnListDrawItem(object? sender, DrawListViewItemEventArgs e)
@@ -157,20 +168,20 @@ internal sealed class SettingsForm : Form
 
     private static void OnListDrawSubItem(object? sender, DrawListViewSubItemEventArgs e)
     {
-        var selected = (e.ItemState & ListViewItemStates.Selected) != 0;
+        // 用 e.Item.Selected 判断选中（owner-draw 子项里 e.ItemState 不可靠）。
+        var selected = e.Item?.Selected == true;
         using (var background = new SolidBrush(selected ? Tokens.SelectedBack : Tokens.CardBack))
         {
             e.Graphics.FillRectangle(background, e.Bounds);
         }
 
-        var textRect = new Rectangle(e.Bounds.X + 10, e.Bounds.Y, Math.Max(0, e.Bounds.Width - 14), e.Bounds.Height);
         TextRenderer.DrawText(
             e.Graphics,
             e.SubItem?.Text ?? "",
             Tokens.UiFont,
-            textRect,
+            CellTextRect(e.Bounds),
             Tokens.Text,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
+            ColumnAlign(e.ColumnIndex) | TextFormatFlags.VerticalCenter |
             TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
     }
 
