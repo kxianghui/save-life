@@ -1,0 +1,92 @@
+using System.Globalization;
+
+namespace SaveLife.Models;
+
+/// <summary>用户配置（持久化到 config.json）。</summary>
+public sealed class AppConfig
+{
+    /// <summary>全局固定间隔（分钟）。</summary>
+    public int IntervalMinutes { get; set; } = 45;
+
+    /// <summary>每日工作时段开始，"HH:mm"。</summary>
+    public string WindowStart { get; set; } = "09:00";
+
+    /// <summary>每日工作时段结束，"HH:mm"。</summary>
+    public string WindowEnd { get; set; } = "18:00";
+
+    /// <summary>弹窗卡片自动关闭秒数；0 表示不自动关闭、需手动关闭。</summary>
+    public int PopupAutoCloseSeconds { get; set; } = 0;
+
+    /// <summary>弹窗卡片是否播放轻提示音。</summary>
+    public bool PopupSoundEnabled { get; set; } = true;
+
+    /// <summary>提醒列表，有序。</summary>
+    public List<ReminderItem> Items { get; set; } = new();
+
+    /// <summary>解析工作时段起止。</summary>
+    public bool TryGetWindow(out TimeOnly start, out TimeOnly end)
+    {
+        start = default;
+        end = default;
+        return TryParseWindow(WindowStart, out start) && TryParseWindow(WindowEnd, out end);
+    }
+
+    /// <summary>解析 "HH:mm" 或 "H:mm" 形式的时间。</summary>
+    public static bool TryParseWindow(string? text, out TimeOnly value)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            value = default;
+            return false;
+        }
+
+        return TimeOnly.TryParseExact(text, new[] { "HH:mm", "H:mm" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out value)
+            || TimeOnly.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
+    }
+
+    /// <summary>校验配置是否合法；不合法时给出错误信息。</summary>
+    public bool TryValidate(out string? error)
+    {
+        if (IntervalMinutes <= 0)
+        {
+            error = "间隔必须大于 0 分钟。";
+            return false;
+        }
+
+        if (!TryParseWindow(WindowStart, out var start) || !TryParseWindow(WindowEnd, out var end))
+        {
+            error = "工作时段格式必须为 HH:mm。";
+            return false;
+        }
+
+        if (start >= end)
+        {
+            error = "工作时段结束必须晚于开始。";
+            return false;
+        }
+
+        if (Items.Count == 0)
+        {
+            error = "提醒列表至少需要一条。";
+            return false;
+        }
+
+        foreach (var item in Items)
+        {
+            if (string.IsNullOrWhiteSpace(item.Text))
+            {
+                error = "每条提醒的文案不能为空。";
+                return false;
+            }
+
+            if (item.Action == ReminderAction.OpenUrl && string.IsNullOrWhiteSpace(item.TargetUrl))
+            {
+                error = "“打开网页”的提醒必须填写地址。";
+                return false;
+            }
+        }
+
+        error = null;
+        return true;
+    }
+}

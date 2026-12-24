@@ -1,0 +1,21 @@
+# 构建产物
+bin/
+obj/
+publish/
+[Pp]ublish/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+
+# 测试与覆盖
+TestResults/
+*.coverage
+coverage*.json
+
+# 系统
+Thumbs.db
+.DS_Store
