@@ -38,8 +38,10 @@ internal sealed class SettingsForm : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        // 修正 owner-draw 列表首次显示时子项文字不刷新（需重绘一次）的问题。
-        _list.Refresh();
+        // 列表在构造函数中添加项时尚未完成 DPI 缩放/列布局，首绘只画首列子项。
+        // 推迟一个消息循环后在列宽已最终确定时整表重绘，强制所有列触发 DrawSubItem，
+        // 否则需鼠标划过才显示子项文字。
+        BeginInvoke(new Action(() => _list.Refresh()));
     }
 
     /// <summary>保存后由调用方读取：新的配置。</summary>
@@ -299,7 +301,7 @@ internal sealed class SettingsForm : Form
 
         if (_list.IsHandleCreated)
         {
-            _list.Invalidate();
+            _list.Invalidate(true);
         }
 
         if (selectIndex >= 0 && selectIndex < _list.Items.Count)

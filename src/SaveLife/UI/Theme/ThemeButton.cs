@@ -115,6 +115,9 @@ internal sealed class ThemeButton : Button
         var g = pevent.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
+        // 先用表面色铺满整块，避免双缓冲未清除的像素在抗锯齿圆角边缘渗出成黑色阴影。
+        g.Clear(BackColor);
+
         var rect = new Rectangle(0, 0, Math.Max(0, Width - 1), Math.Max(0, Height - 1));
 
         Color fill;
