@@ -53,13 +53,27 @@ internal sealed class ThemeButton : Button
         }
     }
 
-    private float DpiScale => DeviceDpi / 96f;
-
-    protected override void OnResize(EventArgs e)
+    /// <summary>
+    /// 按钮所落表面的底色：默认白色（卡片内）。放在窗体底色上的按钮需设为 FormBack，
+    /// 使圆角以外区域与按钮所在表面同色，从而抗锯齿圆角无缝、无锯齿。
+    /// </summary>
+    [DefaultValue(typeof(Color), "White")]
+    public Color SurfaceColor
     {
-        base.OnResize(e);
-        UpdateRegion();
+        get => BackColor;
+        set
+        {
+            if (BackColor == value)
+            {
+                return;
+            }
+
+            BackColor = value;
+            Invalidate();
+        }
     }
+
+    private float DpiScale => DeviceDpi / 96f;
 
     protected override void OnMouseEnter(EventArgs e)
     {
@@ -94,18 +108,6 @@ internal sealed class ThemeButton : Button
             _pressed = false;
             Invalidate();
         }
-    }
-
-    private void UpdateRegion()
-    {
-        if (Width <= 0 || Height <= 0)
-        {
-            return;
-        }
-
-        var old = Region;
-        Region = RoundedGeometry.CreateRoundedRegion(Size, Tokens.RadiusControl, DpiScale);
-        old?.Dispose();
     }
 
     protected override void OnPaint(PaintEventArgs pevent)

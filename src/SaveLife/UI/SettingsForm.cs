@@ -11,7 +11,7 @@ internal sealed class SettingsForm : Form
     private readonly DateTimePicker _endPicker = new();
     private readonly CheckBox _soundCheck = new();
     private readonly NumericUpDown _autoClose = new();
-    private readonly ListView _list = new();
+    private readonly BufferedListView _list = new();
     private readonly CheckBox _autoStartCheck = new();
 
     private readonly List<ReminderItem> _items;
@@ -33,6 +33,13 @@ internal sealed class SettingsForm : Form
         BuildBasicGroup(config);
         BuildListGroup();
         BuildFooter(autoStartEnabled);
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        // 修正 owner-draw 列表首次显示时子项文字不刷新（需重绘一次）的问题。
+        _list.Refresh();
     }
 
     /// <summary>保存后由调用方读取：新的配置。</summary>
@@ -178,6 +185,7 @@ internal sealed class SettingsForm : Form
         var save = new ThemeButton
         {
             Kind = ThemeButtonKind.Primary,
+            SurfaceColor = Tokens.FormBack,
             Text = "保存",
             Location = new Point(288, 522),
             Size = new Size(90, 32),
@@ -188,6 +196,7 @@ internal sealed class SettingsForm : Form
         var cancel = new ThemeButton
         {
             Kind = ThemeButtonKind.Secondary,
+            SurfaceColor = Tokens.FormBack,
             Text = "取消",
             Location = new Point(388, 522),
             Size = new Size(90, 32),
@@ -287,6 +296,11 @@ internal sealed class SettingsForm : Form
         }
 
         _list.EndUpdate();
+
+        if (_list.IsHandleCreated)
+        {
+            _list.Invalidate();
+        }
 
         if (selectIndex >= 0 && selectIndex < _list.Items.Count)
         {
@@ -406,11 +420,11 @@ internal sealed class ItemEditorForm : Form
         StyleInput(_interval);
         Controls.Add(_interval);
 
-        var ok = new ThemeButton { Kind = ThemeButtonKind.Primary, Text = "确定", Location = new Point(190, 200), Size = new Size(90, 30) };
+        var ok = new ThemeButton { Kind = ThemeButtonKind.Primary, SurfaceColor = Tokens.FormBack, Text = "确定", Location = new Point(190, 200), Size = new Size(90, 30) };
         ok.Click += (_, _) => Confirm();
         Controls.Add(ok);
 
-        var cancel = new ThemeButton { Kind = ThemeButtonKind.Secondary, Text = "取消", Location = new Point(290, 200), Size = new Size(90, 30), DialogResult = DialogResult.Cancel };
+        var cancel = new ThemeButton { Kind = ThemeButtonKind.Secondary, SurfaceColor = Tokens.FormBack, Text = "取消", Location = new Point(290, 200), Size = new Size(90, 30), DialogResult = DialogResult.Cancel };
         Controls.Add(cancel);
 
         AcceptButton = ok;

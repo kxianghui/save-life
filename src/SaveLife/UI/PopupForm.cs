@@ -1,5 +1,5 @@
-using System.Drawing.Drawing2D;
 using System.Media;
+using System.Runtime.InteropServices;
 using SaveLife.UI.Theme;
 
 namespace SaveLife.UI;
@@ -8,11 +8,15 @@ namespace SaveLife.UI;
 /// 固定样式的提醒卡片：屏幕右下角浮出、始终置顶、不抢占焦点；
 /// 默认手动关闭，可选 N 秒后自动关闭，可选轻提示音。
 /// 外观为浅色圆角卡片（DESIGN_TOKENS.md 的 CardBack / Border / Text）。
+/// 圆角由 Windows 11 DWM 原生绘制（抗锯齿无锯齿），旧系统退化为直角。
 /// </summary>
 internal sealed class PopupForm : Form
 {
     private const int WS_EX_NOACTIVATE = 0x08000000;
     private const int WS_EX_TOOLWINDOW = 0x00000080;
+
+    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+    private const int DWMWCP_ROUND = 2;
 
     private const int CardWidth = 360;
     private const int CardHeight = 132;
@@ -91,6 +95,15 @@ internal sealed class PopupForm : Form
         }
     }
 
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        TryEnableRoundedCorners();
+    }
+
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
@@ -108,38 +121,15 @@ internal sealed class PopupForm : Form
         }
     }
 
-    protected override void OnResize(EventArgs e)
+    private void TryEnableRoundedCorners()
     {
-        base.OnResize(e);
-        ApplyRoundedRegion();
-    }
-
-    private float DpiScale => DeviceDpi / 96f;
-
-    private void ApplyRoundedRegion()
-    {
-        if (Width <= 0 || Height <= 0)
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
         {
             return;
         }
 
-        var old = Region;
-        Region = RoundedGeometry.CreateRoundedRegion(Size, Tokens.RadiusCard, DpiScale);
-        old?.Dispose();
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        base.OnPaint(e);
-
-        var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-
-        // 边框内缩 1px、圆角取 radius-1，避免被圆角 Region 裁切导致四角缺失。
-        var borderRect = new RectangleF(0.5f, 0.5f, Math.Max(0, Width - 1), Math.Max(0, Height - 1));
-        using var path = RoundedGeometry.CreateRoundedPath(borderRect, (Tokens.RadiusCard - 1) * DpiScale);
-        using var pen = new Pen(Tokens.Border, 1f);
-        g.DrawPath(pen, path);
+        var pref = DWMWCP_ROUND;
+        _ = DwmSetWindowAttribute(Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, sizeof(int));
     }
 
     private void PositionBottomRight()

@@ -1,6 +1,7 @@
 using SaveLife.Models;
 using SaveLife.Services;
 using SaveLife.UI;
+using SaveLife.UI.Theme;
 
 namespace SaveLife.Tray;
 
@@ -47,7 +48,13 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _pauseMenuItem = new ToolStripMenuItem();
         _pauseMenuItem.Click += (_, _) => TogglePause();
 
-        var menu = new ContextMenuStrip();
+        var menu = new ContextMenuStrip
+        {
+            Renderer = new ThemeMenuRenderer(),
+            Font = Tokens.UiFont,
+            BackColor = Tokens.CardBack,
+            ForeColor = Tokens.Text,
+        };
         menu.Items.Add(_pauseMenuItem);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(new ToolStripMenuItem("设置...", null, (_, _) => OpenSettings()));
