@@ -1,13 +1,12 @@
 using System.Globalization;
 using SaveLife.Models;
+using SaveLife.UI.Theme;
 
 namespace SaveLife.UI;
 
 /// <summary>设置窗口：编辑间隔、工作时段、提醒列表、弹窗选项与开机自启。</summary>
 internal sealed class SettingsForm : Form
 {
-    private static readonly Font UiFont = new("Microsoft YaHei UI", 9f);
-
     private readonly DateTimePicker _startPicker = new();
     private readonly DateTimePicker _endPicker = new();
     private readonly CheckBox _soundCheck = new();
@@ -28,7 +27,8 @@ internal sealed class SettingsForm : Form
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(500, 570);
-        Font = UiFont;
+        Font = Tokens.UiFont;
+        BackColor = Tokens.FormBack;
 
         BuildBasicGroup(config);
         BuildListGroup();
@@ -43,70 +43,126 @@ internal sealed class SettingsForm : Form
 
     private void BuildBasicGroup(AppConfig config)
     {
-        var group = new GroupBox
+        var card = new CardPanel
         {
-            Text = "基本设置",
+            HeaderText = "基本设置",
             Location = new Point(16, 12),
             Size = new Size(468, 150),
         };
 
-        group.Controls.Add(MakeLabel("工作时段", 16, 34));
-        ConfigureTimePicker(_startPicker, 100, 30);
+        card.Controls.Add(MakeLabel("工作时段", 16, 44));
+        ConfigureTimePicker(_startPicker, 100, 40);
         _startPicker.Value = ParseTimeOrDefault(config.WindowStart, new TimeOnly(9, 0));
-        group.Controls.Add(_startPicker);
+        card.Controls.Add(_startPicker);
 
-        group.Controls.Add(MakeLabel("至", 200, 34));
-        ConfigureTimePicker(_endPicker, 236, 30);
+        card.Controls.Add(MakeLabel("至", 200, 44));
+        ConfigureTimePicker(_endPicker, 236, 40);
         _endPicker.Value = ParseTimeOrDefault(config.WindowEnd, new TimeOnly(18, 0));
-        group.Controls.Add(_endPicker);
+        card.Controls.Add(_endPicker);
 
         _soundCheck.Text = "弹窗播放提示音";
-        _soundCheck.Location = new Point(16, 82);
+        _soundCheck.Location = new Point(16, 92);
         _soundCheck.AutoSize = true;
+        _soundCheck.ForeColor = Tokens.Text;
+        _soundCheck.BackColor = Tokens.CardBack;
         _soundCheck.Checked = config.PopupSoundEnabled;
-        group.Controls.Add(_soundCheck);
+        card.Controls.Add(_soundCheck);
 
-        group.Controls.Add(MakeLabel("自动关闭（秒，0=手动）", 210, 84));
-        _autoClose.Location = new Point(392, 80);
-        _autoClose.Size = new Size(60, 24);
+        card.Controls.Add(MakeLabel("自动关闭（秒，0=手动）", 210, 94));
+        _autoClose.Location = new Point(392, 90);
+        _autoClose.Size = new Size(60, 26);
+        StyleInput(_autoClose);
         _autoClose.Minimum = 0;
         _autoClose.Maximum = 3600;
         _autoClose.Value = Math.Clamp(config.PopupAutoCloseSeconds, 0, 3600);
-        group.Controls.Add(_autoClose);
+        card.Controls.Add(_autoClose);
 
-        Controls.Add(group);
+        Controls.Add(card);
     }
 
     private void BuildListGroup()
     {
-        var group = new GroupBox
+        var card = new CardPanel
         {
-            Text = "提醒列表",
+            HeaderText = "提醒列表",
             Location = new Point(16, 172),
             Size = new Size(468, 306),
         };
 
-        _list.Location = new Point(16, 26);
-        _list.Size = new Size(436, 224);
+        _list.Location = new Point(16, 34);
+        _list.Size = new Size(436, 214);
         _list.View = View.Details;
         _list.FullRowSelect = true;
         _list.MultiSelect = false;
         _list.HideSelection = false;
+        _list.BorderStyle = BorderStyle.None;
+        _list.BackColor = Tokens.CardBack;
+        _list.ForeColor = Tokens.Text;
+        _list.OwnerDraw = true;
+        _list.DrawColumnHeader += OnListDrawColumnHeader;
+        _list.DrawItem += OnListDrawItem;
+        _list.DrawSubItem += OnListDrawSubItem;
         _list.Columns.Add("动作", 72);
         _list.Columns.Add("文案", 168);
         _list.Columns.Add("地址", 130);
         _list.Columns.Add("间隔(分)", 62);
         _list.DoubleClick += (_, _) => EditSelected();
-        group.Controls.Add(_list);
+        card.Controls.Add(_list);
 
-        group.Controls.Add(MakeButton("添加", 16, 262, AddItem));
-        group.Controls.Add(MakeButton("编辑", 100, 262, EditSelected));
-        group.Controls.Add(MakeButton("删除", 184, 262, DeleteSelected));
-        group.Controls.Add(MakeButton("上移", 268, 262, () => MoveSelected(-1)));
-        group.Controls.Add(MakeButton("下移", 352, 262, () => MoveSelected(1)));
+        card.Controls.Add(MakeButton("添加", 16, 268, AddItem));
+        card.Controls.Add(MakeButton("编辑", 100, 268, EditSelected));
+        card.Controls.Add(MakeButton("删除", 184, 268, DeleteSelected));
+        card.Controls.Add(MakeButton("上移", 268, 268, () => MoveSelected(-1)));
+        card.Controls.Add(MakeButton("下移", 352, 268, () => MoveSelected(1)));
 
-        Controls.Add(group);
+        Controls.Add(card);
         RefreshList(-1);
+    }
+
+    private static void OnListDrawColumnHeader(object? sender, DrawListViewColumnHeaderEventArgs e)
+    {
+        using (var background = new SolidBrush(Tokens.CardBack))
+        {
+            e.Graphics.FillRectangle(background, e.Bounds);
+        }
+
+        TextRenderer.DrawText(
+            e.Graphics,
+            e.Header?.Text ?? "",
+            Tokens.HeaderFont,
+            e.Bounds,
+            Tokens.Muted,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+
+        using var pen = new Pen(Tokens.Border);
+        var y = e.Bounds.Bottom - 1;
+        e.Graphics.DrawLine(pen, e.Bounds.Left + Tokens.Md, y, e.Bounds.Right - Tokens.Md, y);
+    }
+
+    private static void OnListDrawItem(object? sender, DrawListViewItemEventArgs e)
+    {
+        var selected = (e.State & ListViewItemStates.Selected) != 0;
+        using var background = new SolidBrush(selected ? Tokens.SelectedBack : Tokens.CardBack);
+        e.Graphics.FillRectangle(background, e.Bounds);
+    }
+
+    private static void OnListDrawSubItem(object? sender, DrawListViewSubItemEventArgs e)
+    {
+        var selected = (e.ItemState & ListViewItemStates.Selected) != 0;
+        using (var background = new SolidBrush(selected ? Tokens.SelectedBack : Tokens.CardBack))
+        {
+            e.Graphics.FillRectangle(background, e.Bounds);
+        }
+
+        var textRect = new Rectangle(e.Bounds.X + 10, e.Bounds.Y, Math.Max(0, e.Bounds.Width - 14), e.Bounds.Height);
+        TextRenderer.DrawText(
+            e.Graphics,
+            e.SubItem?.Text ?? "",
+            Tokens.UiFont,
+            textRect,
+            Tokens.Text,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
+            TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
     }
 
     private void BuildFooter(bool autoStartEnabled)
@@ -114,11 +170,14 @@ internal sealed class SettingsForm : Form
         _autoStartCheck.Text = "开机自启（登录时启动）";
         _autoStartCheck.Location = new Point(16, 492);
         _autoStartCheck.AutoSize = true;
+        _autoStartCheck.ForeColor = Tokens.Text;
+        _autoStartCheck.BackColor = Tokens.FormBack;
         _autoStartCheck.Checked = autoStartEnabled;
         Controls.Add(_autoStartCheck);
 
-        var save = new Button
+        var save = new ThemeButton
         {
+            Kind = ThemeButtonKind.Primary,
             Text = "保存",
             Location = new Point(288, 522),
             Size = new Size(90, 32),
@@ -126,8 +185,9 @@ internal sealed class SettingsForm : Form
         save.Click += (_, _) => Save();
         Controls.Add(save);
 
-        var cancel = new Button
+        var cancel = new ThemeButton
         {
+            Kind = ThemeButtonKind.Secondary,
             Text = "取消",
             Location = new Point(388, 522),
             Size = new Size(90, 32),
@@ -251,18 +311,28 @@ internal sealed class SettingsForm : Form
         Text = text,
         Location = new Point(x, y),
         AutoSize = true,
+        ForeColor = Tokens.Muted,
+        BackColor = Tokens.CardBack,
     };
 
-    private static Button MakeButton(string text, int x, int y, Action onClick)
+    private static ThemeButton MakeButton(string text, int x, int y, Action onClick)
     {
-        var button = new Button
+        var button = new ThemeButton
         {
+            Kind = ThemeButtonKind.Secondary,
             Text = text,
             Location = new Point(x, y),
-            Size = new Size(76, 28),
+            Size = new Size(76, 30),
         };
         button.Click += (_, _) => onClick();
         return button;
+    }
+
+    private static void StyleInput(Control control)
+    {
+        control.BackColor = Tokens.CardBack;
+        control.ForeColor = Tokens.Text;
+        control.Font = Tokens.UiFont;
     }
 
     private static void ConfigureTimePicker(DateTimePicker picker, int x, int y)
@@ -272,6 +342,9 @@ internal sealed class SettingsForm : Form
         picker.ShowUpDown = true;
         picker.Location = new Point(x, y);
         picker.Size = new Size(90, 24);
+        picker.BackColor = Tokens.CardBack;
+        picker.ForeColor = Tokens.Text;
+        picker.Font = Tokens.UiFont;
     }
 
     private static DateTime ParseTimeOrDefault(string? text, TimeOnly fallback)
@@ -284,8 +357,6 @@ internal sealed class SettingsForm : Form
 /// <summary>新增/编辑单条提醒的模态对话框。</summary>
 internal sealed class ItemEditorForm : Form
 {
-    private static readonly Font UiFont = new("Microsoft YaHei UI", 9f);
-
     private readonly ComboBox _action = new();
     private readonly TextBox _text = new();
     private readonly TextBox _url = new();
@@ -300,39 +371,46 @@ internal sealed class ItemEditorForm : Form
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(400, 250);
-        Font = UiFont;
+        Font = Tokens.UiFont;
+        BackColor = Tokens.FormBack;
 
-        Controls.Add(new Label { Text = "动作类型", Location = new Point(16, 20), AutoSize = true });
+        Controls.Add(MakeEditorLabel("动作类型", 16, 20));
         _action.Location = new Point(120, 16);
-        _action.Size = new Size(260, 24);
+        _action.Size = new Size(260, Tokens.ControlHeight);
         _action.DropDownStyle = ComboBoxStyle.DropDownList;
         _action.Items.AddRange(new object[] { "弹窗", "打开网页" });
         _action.SelectedIndexChanged += (_, _) => UpdateUrlEnabled();
+        StyleInput(_action);
         Controls.Add(_action);
 
-        Controls.Add(new Label { Text = "文案", Location = new Point(16, 64), AutoSize = true });
+        Controls.Add(MakeEditorLabel("文案", 16, 64));
         _text.Location = new Point(120, 60);
-        _text.Size = new Size(260, 24);
+        _text.Size = new Size(260, Tokens.ControlHeight);
+        _text.BorderStyle = BorderStyle.FixedSingle;
+        StyleInput(_text);
         Controls.Add(_text);
 
-        Controls.Add(new Label { Text = "地址", Location = new Point(16, 108), AutoSize = true });
+        Controls.Add(MakeEditorLabel("地址", 16, 108));
         _url.Location = new Point(120, 104);
-        _url.Size = new Size(260, 24);
+        _url.Size = new Size(260, Tokens.ControlHeight);
         _url.PlaceholderText = "网页 URL 或本地文件/页面路径";
+        _url.BorderStyle = BorderStyle.FixedSingle;
+        StyleInput(_url);
         Controls.Add(_url);
 
-        Controls.Add(new Label { Text = "间隔（分钟）", Location = new Point(16, 152), AutoSize = true });
-        _interval.Location = new Point(120, 148);
-        _interval.Size = new Size(80, 24);
+        Controls.Add(MakeEditorLabel("间隔（分钟）", 16, 152));
+        _interval.Location = new Point(120, 150);
+        _interval.Size = new Size(80, 26);
         _interval.Minimum = 1;
         _interval.Maximum = 600;
+        StyleInput(_interval);
         Controls.Add(_interval);
 
-        var ok = new Button { Text = "确定", Location = new Point(190, 200), Size = new Size(90, 30) };
+        var ok = new ThemeButton { Kind = ThemeButtonKind.Primary, Text = "确定", Location = new Point(190, 200), Size = new Size(90, 30) };
         ok.Click += (_, _) => Confirm();
         Controls.Add(ok);
 
-        var cancel = new Button { Text = "取消", Location = new Point(290, 200), Size = new Size(90, 30), DialogResult = DialogResult.Cancel };
+        var cancel = new ThemeButton { Kind = ThemeButtonKind.Secondary, Text = "取消", Location = new Point(290, 200), Size = new Size(90, 30), DialogResult = DialogResult.Cancel };
         Controls.Add(cancel);
 
         AcceptButton = ok;
@@ -359,6 +437,22 @@ internal sealed class ItemEditorForm : Form
     private bool IsOpenUrl => _action.SelectedIndex == 1;
 
     private void UpdateUrlEnabled() => _url.Enabled = IsOpenUrl;
+
+    private static Label MakeEditorLabel(string text, int x, int y) => new()
+    {
+        Text = text,
+        Location = new Point(x, y),
+        AutoSize = true,
+        ForeColor = Tokens.Muted,
+        BackColor = Tokens.FormBack,
+    };
+
+    private static void StyleInput(Control control)
+    {
+        control.BackColor = Tokens.CardBack;
+        control.ForeColor = Tokens.Text;
+        control.Font = Tokens.UiFont;
+    }
 
     private void Confirm()
     {
