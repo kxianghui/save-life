@@ -132,6 +132,37 @@ public sealed class ConfigStoreTests : IDisposable
         Assert.True(config.TryValidate(out _));
     }
 
+    [Fact]
+    public void LoadConfig_NullItems_NormalizesToEmptyList()
+    {
+        Directory.CreateDirectory(_tempRoot);
+        File.WriteAllText(_paths.ConfigFile,
+            "{\"IntervalMinutes\":30,\"WindowStart\":\"09:00\",\"WindowEnd\":\"18:00\",\"PopupAutoCloseSeconds\":0,\"PopupSoundEnabled\":true,\"Items\":null}");
+
+        var loaded = _store.LoadConfig();
+
+        Assert.NotNull(loaded.Items);
+        Assert.Empty(loaded.Items);
+        Assert.Equal(30, loaded.IntervalMinutes);
+    }
+
+    [Fact]
+    public void TryValidate_IntervalNotShorterThanWindow_IsInvalid()
+    {
+        var config = new AppConfig
+        {
+            IntervalMinutes = 600,
+            WindowStart = "09:00",
+            WindowEnd = "18:00",
+            Items = { new ReminderItem { Text = "x" } },
+        };
+
+        Assert.False(config.TryValidate(out _));
+
+        config.IntervalMinutes = 45;
+        Assert.True(config.TryValidate(out _));
+    }
+
     public void Dispose()
     {
         try

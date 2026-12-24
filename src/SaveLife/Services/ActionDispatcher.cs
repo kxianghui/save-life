@@ -7,12 +7,16 @@ namespace SaveLife.Services;
 /// <summary>按提醒条目的动作类型执行：打开网页/本地文件，或弹出提醒卡片。需在 UI 线程调用。</summary>
 public sealed class ActionDispatcher
 {
+    // 当前显示中的卡片，用于堆叠偏移定位（仅在 UI 线程访问）。
+    private readonly List<PopupForm> _openPopups = new();
+
     public void Dispatch(ReminderItem item, AppConfig config)
     {
         switch (item.Action)
         {
-            case ReminderAction.OpenUrl:
-                OpenUrl(item.TargetUrl);
+            // 地址缺失的 OpenUrl 回退为弹窗，避免提醒静默消失。
+            case ReminderAction.OpenUrl when !string.IsNullOrWhiteSpace(item.TargetUrl):
+                OpenUrl(item.TargetUrl!);
                 break;
 
             case ReminderAction.Popup:
@@ -22,13 +26,8 @@ public sealed class ActionDispatcher
         }
     }
 
-    private static void OpenUrl(string? target)
+    private static void OpenUrl(string target)
     {
-        if (string.IsNullOrWhiteSpace(target))
-        {
-            return;
-        }
-
         try
         {
             Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
@@ -39,10 +38,15 @@ public sealed class ActionDispatcher
         }
     }
 
-    private static void ShowPopup(string text, AppConfig config)
+    private void ShowPopup(string text, AppConfig config)
     {
-        var form = new PopupForm(text, config.PopupAutoCloseSeconds, config.PopupSoundEnabled);
-        form.FormClosed += (_, _) => form.Dispose();
+        var form = new PopupForm(text, config.PopupAutoCloseSeconds, config.PopupSoundEnabled, _openPopups.Count);
+        _openPopups.Add(form);
+        form.FormClosed += (_, _) =>
+        {
+            _openPopups.Remove(form);
+            form.Dispose();
+        };
         form.Show();
     }
 }

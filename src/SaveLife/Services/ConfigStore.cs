@@ -16,6 +16,7 @@ public sealed class ConfigStore
     };
 
     private readonly AppPaths _paths;
+    private readonly object _writeGate = new();
 
     public ConfigStore(AppPaths paths)
     {
@@ -51,7 +52,18 @@ public sealed class ConfigStore
 
             var json = File.ReadAllText(_paths.ConfigFile);
             var config = JsonSerializer.Deserialize<AppConfig>(json, Options);
-            return config ?? CreateDefaultConfig();
+            if (config is null)
+            {
+                return CreateDefaultConfig();
+            }
+
+            // 显式 "Items": null 反序列化为 null，需归一化，避免下游空引用。
+            if (config.Items is null)
+            {
+                config.Items = new List<ReminderItem>();
+            }
+
+            return config;
         }
         catch
         {
@@ -85,14 +97,21 @@ public sealed class ConfigStore
         }
     }
 
-    /// <summary>保存运行状态（原子写）。</summary>
+    /// <summary>保存运行状态（原子写）。为避免崩溃，写入失败时静默忽略。</summary>
     public void SaveState(AppState state)
     {
-        _paths.EnsureRoot();
-        WriteAtomic(_paths.StateFile, JsonSerializer.Serialize(state, Options));
+        try
+        {
+            _paths.EnsureRoot();
+            WriteAtomic(_paths.StateFile, JsonSerializer.Serialize(state, Options));
+        }
+        catch
+        {
+            // 运行状态为尽力而为的持久化，失败不影响提醒功能。
+        }
     }
 
-    private static void WriteAtomic(string path, string content)
+    private void WriteAtomic(string path, string content)
     {
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir))
@@ -100,8 +119,29 @@ public sealed class ConfigStore
             Directory.CreateDirectory(dir);
         }
 
-        var tmp = path + ".tmp";
-        File.WriteAllText(tmp, content);
-        File.Move(tmp, path, overwrite: true);
+        // 串行化同一实例的写入，且每次用独立临时文件名，避免并发写同一 .tmp 冲突。
+        lock (_writeGate)
+        {
+            var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(tmp, content);
+                File.Move(tmp, path, overwrite: true);
+            }
+            finally
+            {
+                if (File.Exists(tmp))
+                {
+                    try
+                    {
+                        File.Delete(tmp);
+                    }
+                    catch
+                    {
+                        // 忽略清理失败。
+                    }
+                }
+            }
+        }
     }
 }

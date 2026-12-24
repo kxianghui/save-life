@@ -1,3 +1,4 @@
+using System.Globalization;
 using SaveLife.Models;
 
 namespace SaveLife.UI;
@@ -5,6 +6,8 @@ namespace SaveLife.UI;
 /// <summary>设置窗口：编辑间隔、工作时段、提醒列表、弹窗选项与开机自启。</summary>
 internal sealed class SettingsForm : Form
 {
+    private static readonly Font UiFont = new("Microsoft YaHei UI", 9f);
+
     private readonly NumericUpDown _interval = new();
     private readonly DateTimePicker _startPicker = new();
     private readonly DateTimePicker _endPicker = new();
@@ -26,7 +29,7 @@ internal sealed class SettingsForm : Form
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(500, 570);
-        Font = new Font("Microsoft YaHei UI", 9f);
+        Font = UiFont;
 
         BuildBasicGroup(config);
         BuildListGroup();
@@ -200,8 +203,8 @@ internal sealed class SettingsForm : Form
         var config = new AppConfig
         {
             IntervalMinutes = (int)_interval.Value,
-            WindowStart = _startPicker.Value.ToString("HH:mm"),
-            WindowEnd = _endPicker.Value.ToString("HH:mm"),
+            WindowStart = _startPicker.Value.ToString("HH:mm", CultureInfo.InvariantCulture),
+            WindowEnd = _endPicker.Value.ToString("HH:mm", CultureInfo.InvariantCulture),
             PopupAutoCloseSeconds = (int)_autoClose.Value,
             PopupSoundEnabled = _soundCheck.Checked,
             Items = _items.Select(Clone).ToList(),
@@ -288,6 +291,8 @@ internal sealed class SettingsForm : Form
 /// <summary>新增/编辑单条提醒的模态对话框。</summary>
 internal sealed class ItemEditorForm : Form
 {
+    private static readonly Font UiFont = new("Microsoft YaHei UI", 9f);
+
     private readonly ComboBox _action = new();
     private readonly TextBox _text = new();
     private readonly TextBox _url = new();
@@ -301,7 +306,7 @@ internal sealed class ItemEditorForm : Form
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(400, 210);
-        Font = new Font("Microsoft YaHei UI", 9f);
+        Font = UiFont;
 
         Controls.Add(new Label { Text = "动作类型", Location = new Point(16, 20), AutoSize = true });
         _action.Location = new Point(120, 16);

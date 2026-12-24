@@ -14,13 +14,20 @@ internal sealed class PopupForm : Form
     private const int CardWidth = 360;
     private const int CardHeight = 132;
     private const int ScreenMargin = 16;
+    private const int StackGap = 8;
+
+    // 复用字体，避免每张卡片泄漏 GDI+ 字体句柄（进程级静态，仅创建一次）。
+    private static readonly Font TitleFont = new("Microsoft YaHei UI", 14f, FontStyle.Bold);
+    private static readonly Font CloseFont = new("Segoe UI", 12f, FontStyle.Bold);
 
     private readonly int _autoCloseSeconds;
+    private readonly int _stackIndex;
     private System.Windows.Forms.Timer? _autoCloseTimer;
 
-    public PopupForm(string text, int autoCloseSeconds, bool soundEnabled)
+    public PopupForm(string text, int autoCloseSeconds, bool soundEnabled, int stackIndex = 0)
     {
         _autoCloseSeconds = autoCloseSeconds;
+        _stackIndex = stackIndex;
 
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -35,9 +42,10 @@ internal sealed class PopupForm : Form
             Text = text,
             Dock = DockStyle.Fill,
             ForeColor = Color.FromArgb(240, 240, 245),
-            Font = new Font("Microsoft YaHei UI", 14f, FontStyle.Bold),
+            Font = TitleFont,
             TextAlign = ContentAlignment.MiddleLeft,
             AutoEllipsis = true,
+            UseMnemonic = false, // 自定义文案可能含 &，不能当作助记符吞掉。
         };
 
         var closeButton = new Button
@@ -48,7 +56,7 @@ internal sealed class PopupForm : Form
             Location = new Point(CardWidth - 36, 8),
             BackColor = Color.FromArgb(32, 34, 40),
             ForeColor = Color.FromArgb(180, 180, 190),
-            Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+            Font = CloseFont,
             TabStop = false,
             Cursor = Cursors.Hand,
         };
@@ -97,7 +105,17 @@ internal sealed class PopupForm : Form
     private void PositionBottomRight()
     {
         var area = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1280, 720);
-        Location = new Point(area.Right - Width - ScreenMargin, area.Bottom - Height - ScreenMargin);
+        var x = area.Right - Width - ScreenMargin;
+        var y = area.Bottom - Height - ScreenMargin - (_stackIndex * (Height + StackGap));
+
+        // 堆叠过多时钳制在屏幕顶部，至少可见。
+        var minY = area.Top + ScreenMargin;
+        if (y < minY)
+        {
+            y = minY;
+        }
+
+        Location = new Point(x, y);
     }
 
     protected override void Dispose(bool disposing)

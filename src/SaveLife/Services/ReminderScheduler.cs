@@ -135,12 +135,17 @@ public sealed class ReminderScheduler : IDisposable
             var now = _clock();
             if (now >= _scheduledFor.Value)
             {
-                var count = Config.Items.Count;
-                if (count > 0)
+                // 快照配置与列表引用，避免与 UI 线程换表产生 Count/index 不一致（越界）。
+                var config = Config;
+                var items = config.Items;
+
+                // 到点可能因睡眠唤醒/时钟跳跃而迟到：仅当此刻仍处于“工作日且时段内且未暂停”时才触发，
+                // 避免在工作时段外误弹；错过多个点也只补触发一次。
+                if (items is { Count: > 0 } && IsFireableMoment(now, config, State.Paused))
                 {
-                    var index = ClampIndex(State.CurrentIndex, count);
-                    item = Config.Items[index];
-                    State.CurrentIndex = (index + 1) % count;
+                    var index = ClampIndex(State.CurrentIndex, items.Count);
+                    item = items[index];
+                    State.CurrentIndex = (index + 1) % items.Count;
                     State.LastFiredAtUtc = now.ToUniversalTime();
                 }
             }
@@ -169,6 +174,28 @@ public sealed class ReminderScheduler : IDisposable
 
         // 无论是否到点（含提前唤醒），都按当前时刻重算下一个触发点。
         ScheduleNext();
+    }
+
+    /// <summary>判断给定时刻当前是否允许触发（工作日 + 时段内 + 未暂停）。</summary>
+    private bool IsFireableMoment(DateTime now, AppConfig config, bool paused)
+    {
+        if (paused)
+        {
+            return false;
+        }
+
+        if (!_isWorkday(DateOnly.FromDateTime(now.Date)))
+        {
+            return false;
+        }
+
+        if (!config.TryGetWindow(out var start, out var end))
+        {
+            return false;
+        }
+
+        var time = TimeOnly.FromDateTime(now);
+        return time >= start && time < end;
     }
 
     /// <summary>把任意下标夹取到 [0, count) 范围。</summary>

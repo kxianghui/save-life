@@ -19,8 +19,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly NotifyIcon _notifyIcon;
     private readonly ToolStripMenuItem _pauseMenuItem;
 
-    private readonly AppConfig _config;
+    private AppConfig _config;
     private readonly AppState _state;
+    private readonly HttpHolidayFetcher _holidayFetcher;
 
     private System.Threading.Timer? _dailyTimer;
 
@@ -33,7 +34,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _config = _store.LoadConfig();
         _state = _store.LoadState();
 
-        _holidays = new HolidayService(_paths, new HttpHolidayFetcher());
+        _holidayFetcher = new HttpHolidayFetcher();
+        _holidays = new HolidayService(_paths, _holidayFetcher);
         _dispatcher = new ActionDispatcher();
         _scheduler = new ReminderScheduler(_config, _state, () => DateTime.Now, _holidays.IsWorkday);
 
@@ -92,12 +94,22 @@ internal sealed class TrayApplicationContext : ApplicationContext
             return;
         }
 
-        var newConfig = form.ResultConfig;
-        _store.SaveConfig(newConfig);
-        StartupRegistrar.SetEnabled(form.ResultAutoStart);
+        _config = form.ResultConfig;
+        try
+        {
+            _store.SaveConfig(_config);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"保存配置失败：{ex.Message}", "保存生活", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
 
-        // 用新配置驱动调度重算。
-        CopyConfig(newConfig, _config);
+        if (!StartupRegistrar.SetEnabled(form.ResultAutoStart))
+        {
+            MessageBox.Show("无法写入开机自启注册表（可能被系统策略限制）。", "保存生活", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        // 用新配置对象驱动调度重算（不原地修改调度器持有的实例，避免并发读到半更新状态）。
         _scheduler.UpdateConfig(_config);
     }
 
@@ -133,25 +145,12 @@ internal sealed class TrayApplicationContext : ApplicationContext
             if (_anchor.IsHandleCreated)
             {
                 _anchor.BeginInvoke(action);
-                return;
             }
         }
         catch
         {
-            // 落到同步执行。
+            // 句柄已释放（退出流程中）：丢弃，避免在无消息循环的线程上创建窗体。
         }
-
-        action();
-    }
-
-    private static void CopyConfig(AppConfig source, AppConfig target)
-    {
-        target.IntervalMinutes = source.IntervalMinutes;
-        target.WindowStart = source.WindowStart;
-        target.WindowEnd = source.WindowEnd;
-        target.PopupAutoCloseSeconds = source.PopupAutoCloseSeconds;
-        target.PopupSoundEnabled = source.PopupSoundEnabled;
-        target.Items = source.Items;
     }
 
     private void ExitApp()
@@ -165,6 +164,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
         _anchor.Dispose();
+        _holidayFetcher.Dispose();
 
         ExitThread();
     }

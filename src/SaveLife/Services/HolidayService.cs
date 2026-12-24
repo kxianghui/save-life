@@ -44,6 +44,10 @@ public sealed class HolidayService
         {
             json = await _fetcher.FetchYearJsonAsync(year, cancellationToken).ConfigureAwait(false);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch
         {
             json = null;
@@ -71,34 +75,41 @@ public sealed class HolidayService
     /// <summary>判定某日是否为工作日。</summary>
     public bool IsWorkday(DateOnly date)
     {
-        if (!EnsureYearInMemory(date.Year))
+        var map = GetLoadedYear(date.Year);
+        if (map is null)
         {
             return IsWeekday(date.DayOfWeek);
         }
 
-        var map = _years[date.Year];
-        if (map.TryGetValue(date, out var isOffDay))
-        {
-            return !isOffDay;
-        }
-
-        return IsWeekday(date.DayOfWeek);
+        return map.TryGetValue(date, out var isOffDay) ? !isOffDay : IsWeekday(date.DayOfWeek);
     }
 
     private static bool IsWeekday(DayOfWeek dayOfWeek)
         => dayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday);
 
-    private bool EnsureYearInMemory(int year)
+    /// <summary>
+    /// 在锁内取到某年的只读映射引用。返回后对该映射只读访问是安全的
+    /// （映射在发布到 _years 前已构建完毕、之后不再修改）。
+    /// </summary>
+    private Dictionary<DateOnly, bool>? GetLoadedYear(int year)
     {
         lock (_gate)
         {
-            if (_years.ContainsKey(year))
+            if (_years.TryGetValue(year, out var map))
             {
-                return true;
+                return map;
             }
         }
 
-        return TryLoadFromCache(year);
+        if (!TryLoadFromCache(year))
+        {
+            return null;
+        }
+
+        lock (_gate)
+        {
+            return _years.TryGetValue(year, out var loaded) ? loaded : null;
+        }
     }
 
     private bool TryLoadFromCache(int year)
@@ -135,7 +146,10 @@ public sealed class HolidayService
         try
         {
             _paths.EnsureRoot();
-            File.WriteAllText(_paths.HolidayFile(year), json);
+            var path = _paths.HolidayFile(year);
+            var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            File.WriteAllText(tmp, json);
+            File.Move(tmp, path, overwrite: true);
         }
         catch
         {
