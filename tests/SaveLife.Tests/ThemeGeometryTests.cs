@@ -3,7 +3,7 @@ using SaveLife.UI.Theme;
 
 namespace SaveLife.Tests;
 
-public class ThemeGeometryTests
+public sealed class ThemeGeometryTests
 {
     [Fact]
     public void CreateRoundedPath_PreservesBounds()
