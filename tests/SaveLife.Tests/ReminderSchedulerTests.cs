@@ -10,22 +10,27 @@ public sealed class ReminderSchedulerTests
     private static readonly Func<DateOnly, bool> WeekdaysOnly =
         d => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday);
 
-    private static AppConfig MakeConfig(string start = "09:00", string end = "18:00", int interval = 45, int items = 1)
+    private static readonly TimeOnly Start = new(9, 0);
+    private static readonly TimeOnly End = new(18, 0);
+
+    private static AppConfig ConfigWith(params int[] intervals)
     {
-        var config = new AppConfig { WindowStart = start, WindowEnd = end, IntervalMinutes = interval };
-        for (var i = 0; i < items; i++)
+        var config = new AppConfig { WindowStart = "09:00", WindowEnd = "18:00" };
+        for (var i = 0; i < intervals.Length; i++)
         {
-            config.Items.Add(new ReminderItem { Text = $"item{i}" });
+            config.Items.Add(new ReminderItem { Text = $"item{i}", IntervalMinutes = intervals[i] });
         }
 
         return config;
     }
 
+    // ---- 单条目网格 ----
+
     [Fact]
     public void ComputeNextFire_AtWindowStart_WaitsOneInterval()
     {
         var now = new DateTime(2026, 1, 5, 9, 0, 0); // 周一 09:00
-        var next = ReminderScheduler.ComputeNextFire(now, MakeConfig(), AllWorkdays, paused: false);
+        var next = ReminderScheduler.ComputeNextFire(now, 45, Start, End, AllWorkdays);
         Assert.Equal(new DateTime(2026, 1, 5, 9, 45, 0), next);
     }
 
@@ -33,7 +38,7 @@ public sealed class ReminderSchedulerTests
     public void ComputeNextFire_JustFired_AdvancesOneInterval()
     {
         var now = new DateTime(2026, 1, 5, 9, 45, 0);
-        var next = ReminderScheduler.ComputeNextFire(now, MakeConfig(), AllWorkdays, paused: false);
+        var next = ReminderScheduler.ComputeNextFire(now, 45, Start, End, AllWorkdays);
         Assert.Equal(new DateTime(2026, 1, 5, 10, 30, 0), next);
     }
 
@@ -41,15 +46,15 @@ public sealed class ReminderSchedulerTests
     public void ComputeNextFire_BeforeWindow_ReturnsTodaysFirstSlot()
     {
         var now = new DateTime(2026, 1, 5, 8, 0, 0);
-        var next = ReminderScheduler.ComputeNextFire(now, MakeConfig(), AllWorkdays, paused: false);
+        var next = ReminderScheduler.ComputeNextFire(now, 45, Start, End, AllWorkdays);
         Assert.Equal(new DateTime(2026, 1, 5, 9, 45, 0), next);
     }
 
     [Fact]
-    public void ComputeNextFire_AfterLastSlot_JumpsToNextWorkdayFirstSlot()
+    public void ComputeNextFire_AfterLastSlot_JumpsToNextDayFirstSlot()
     {
         var now = new DateTime(2026, 1, 5, 17, 30, 0); // 最后槽 17:15 已过
-        var next = ReminderScheduler.ComputeNextFire(now, MakeConfig(), AllWorkdays, paused: false);
+        var next = ReminderScheduler.ComputeNextFire(now, 45, Start, End, AllWorkdays);
         Assert.Equal(new DateTime(2026, 1, 6, 9, 45, 0), next);
     }
 
@@ -57,22 +62,8 @@ public sealed class ReminderSchedulerTests
     public void ComputeNextFire_NonWorkday_SkipsToNextWorkday()
     {
         var now = new DateTime(2026, 1, 9, 17, 30, 0); // 周五傍晚
-        var next = ReminderScheduler.ComputeNextFire(now, MakeConfig(), WeekdaysOnly, paused: false);
+        var next = ReminderScheduler.ComputeNextFire(now, 45, Start, End, WeekdaysOnly);
         Assert.Equal(new DateTime(2026, 1, 12, 9, 45, 0), next); // 跳过周末到周一
-    }
-
-    [Fact]
-    public void ComputeNextFire_Paused_ReturnsNull()
-    {
-        var now = new DateTime(2026, 1, 5, 10, 0, 0);
-        Assert.Null(ReminderScheduler.ComputeNextFire(now, MakeConfig(), AllWorkdays, paused: true));
-    }
-
-    [Fact]
-    public void ComputeNextFire_EmptyItems_ReturnsNull()
-    {
-        var now = new DateTime(2026, 1, 5, 10, 0, 0);
-        Assert.Null(ReminderScheduler.ComputeNextFire(now, MakeConfig(items: 0), AllWorkdays, paused: false));
     }
 
     [Fact]
@@ -80,27 +71,78 @@ public sealed class ReminderSchedulerTests
     {
         // 模拟睡眠后时钟从 10:00 直接跳到 11:30：只给出下一个触发点 12:00，不批量补发。
         var now = new DateTime(2026, 1, 5, 11, 30, 0);
-        var next = ReminderScheduler.ComputeNextFire(now, MakeConfig(), AllWorkdays, paused: false);
+        var next = ReminderScheduler.ComputeNextFire(now, 45, Start, End, AllWorkdays);
         Assert.Equal(new DateTime(2026, 1, 5, 12, 0, 0), next);
     }
 
     [Fact]
     public void ComputeNextFire_WindowShorterThanInterval_NeverFires()
     {
-        // 09:00-09:30、间隔 60：首触发 10:00 已越过时段，至少当日不触发。
+        // 09:00-09:30、间隔 60：首触发 10:00 已越过时段，当日不触发。
         var now = new DateTime(2026, 1, 5, 9, 0, 0);
-        var next = ReminderScheduler.ComputeNextFire(now, MakeConfig("09:00", "09:30", 60), AllWorkdays, paused: false);
+        var next = ReminderScheduler.ComputeNextFire(now, 60, Start, new TimeOnly(9, 30), AllWorkdays);
         Assert.Null(next);
     }
 
-    [Theory]
-    [InlineData(5, 3, 2)]
-    [InlineData(0, 3, 0)]
-    [InlineData(-1, 3, 2)]
-    [InlineData(7, 3, 1)]
-    [InlineData(4, 0, 0)]
-    public void ClampIndex_WrapsIntoRange(int current, int count, int expected)
+    // ---- 独立间隔 / 并列 / 最早 ----
+
+    [Fact]
+    public void ComputeNextFire_IndependentIntervals_EachAnchoredToOwnInterval()
     {
-        Assert.Equal(expected, ReminderScheduler.ClampIndex(current, count));
+        var now = new DateTime(2026, 1, 5, 9, 0, 0);
+        Assert.Equal(new DateTime(2026, 1, 5, 9, 30, 0), ReminderScheduler.ComputeNextFire(now, 30, Start, End, AllWorkdays));
+        Assert.Equal(new DateTime(2026, 1, 5, 11, 0, 0), ReminderScheduler.ComputeNextFire(now, 120, Start, End, AllWorkdays));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_PicksEarliestAcrossItems()
+    {
+        var now = new DateTime(2026, 1, 5, 9, 0, 0);
+        var config = ConfigWith(120, 30);
+        Assert.Equal(new DateTime(2026, 1, 5, 9, 30, 0), ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_TiedItems_ShareSamePoint()
+    {
+        var now = new DateTime(2026, 1, 5, 9, 0, 0);
+        var config = ConfigWith(60, 60);
+
+        var expected = new DateTime(2026, 1, 5, 10, 0, 0);
+        Assert.Equal(expected, ReminderScheduler.ComputeNextFire(now, 60, Start, End, AllWorkdays)); // 两条同网格
+        Assert.Equal(expected, ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
+    }
+
+    // ---- 不排期场景 ----
+
+    [Fact]
+    public void ComputeEarliestFire_Paused_ReturnsNull()
+    {
+        var now = new DateTime(2026, 1, 5, 10, 0, 0);
+        Assert.Null(ReminderScheduler.ComputeEarliestFire(now, ConfigWith(45), AllWorkdays, paused: true));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_EmptyItems_ReturnsNull()
+    {
+        var now = new DateTime(2026, 1, 5, 10, 0, 0);
+        Assert.Null(ReminderScheduler.ComputeEarliestFire(now, ConfigWith(), AllWorkdays, paused: false));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_InvalidWindow_ReturnsNull()
+    {
+        var now = new DateTime(2026, 1, 5, 10, 0, 0);
+        var config = ConfigWith(45);
+        config.WindowStart = "bad";
+        Assert.Null(ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
+    }
+
+    [Fact]
+    public void ComputeNextFire_NonPositiveInterval_ReturnsNull()
+    {
+        var now = new DateTime(2026, 1, 5, 9, 0, 0);
+        Assert.Null(ReminderScheduler.ComputeNextFire(now, 0, Start, End, AllWorkdays));
+        Assert.Null(ReminderScheduler.ComputeNextFire(now, -5, Start, End, AllWorkdays));
     }
 }

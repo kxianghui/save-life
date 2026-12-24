@@ -11,4 +11,7 @@ public sealed class ReminderItem
 
     /// <summary>目标地址，仅 <see cref="ReminderAction.OpenUrl"/> 需要。</summary>
     public string? TargetUrl { get; set; }
+
+    /// <summary>本条提醒的触发间隔（分钟）；&lt;= 0 表示未设置，加载旧配置时按迁移规则填充。</summary>
+    public int IntervalMinutes { get; set; }
 }

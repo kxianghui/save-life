@@ -8,7 +8,6 @@ internal sealed class SettingsForm : Form
 {
     private static readonly Font UiFont = new("Microsoft YaHei UI", 9f);
 
-    private readonly NumericUpDown _interval = new();
     private readonly DateTimePicker _startPicker = new();
     private readonly DateTimePicker _endPicker = new();
     private readonly CheckBox _soundCheck = new();
@@ -51,32 +50,24 @@ internal sealed class SettingsForm : Form
             Size = new Size(468, 150),
         };
 
-        group.Controls.Add(MakeLabel("提醒间隔（分钟）", 16, 30));
-        _interval.Location = new Point(170, 26);
-        _interval.Size = new Size(80, 24);
-        _interval.Minimum = 1;
-        _interval.Maximum = 600;
-        _interval.Value = Math.Clamp(config.IntervalMinutes, 1, 600);
-        group.Controls.Add(_interval);
-
-        group.Controls.Add(MakeLabel("工作时段", 16, 72));
-        ConfigureTimePicker(_startPicker, 100, 68);
+        group.Controls.Add(MakeLabel("工作时段", 16, 34));
+        ConfigureTimePicker(_startPicker, 100, 30);
         _startPicker.Value = ParseTimeOrDefault(config.WindowStart, new TimeOnly(9, 0));
         group.Controls.Add(_startPicker);
 
-        group.Controls.Add(MakeLabel("至", 200, 72));
-        ConfigureTimePicker(_endPicker, 236, 68);
+        group.Controls.Add(MakeLabel("至", 200, 34));
+        ConfigureTimePicker(_endPicker, 236, 30);
         _endPicker.Value = ParseTimeOrDefault(config.WindowEnd, new TimeOnly(18, 0));
         group.Controls.Add(_endPicker);
 
         _soundCheck.Text = "弹窗播放提示音";
-        _soundCheck.Location = new Point(16, 110);
+        _soundCheck.Location = new Point(16, 82);
         _soundCheck.AutoSize = true;
         _soundCheck.Checked = config.PopupSoundEnabled;
         group.Controls.Add(_soundCheck);
 
-        group.Controls.Add(MakeLabel("自动关闭（秒，0=手动）", 210, 112));
-        _autoClose.Location = new Point(392, 108);
+        group.Controls.Add(MakeLabel("自动关闭（秒，0=手动）", 210, 84));
+        _autoClose.Location = new Point(392, 80);
         _autoClose.Size = new Size(60, 24);
         _autoClose.Minimum = 0;
         _autoClose.Maximum = 3600;
@@ -102,8 +93,9 @@ internal sealed class SettingsForm : Form
         _list.MultiSelect = false;
         _list.HideSelection = false;
         _list.Columns.Add("动作", 72);
-        _list.Columns.Add("文案", 210);
-        _list.Columns.Add("地址", 150);
+        _list.Columns.Add("文案", 168);
+        _list.Columns.Add("地址", 130);
+        _list.Columns.Add("间隔(分)", 62);
         _list.DoubleClick += (_, _) => EditSelected();
         group.Controls.Add(_list);
 
@@ -202,7 +194,6 @@ internal sealed class SettingsForm : Form
     {
         var config = new AppConfig
         {
-            IntervalMinutes = (int)_interval.Value,
             WindowStart = _startPicker.Value.ToString("HH:mm", CultureInfo.InvariantCulture),
             WindowEnd = _endPicker.Value.ToString("HH:mm", CultureInfo.InvariantCulture),
             PopupAutoCloseSeconds = (int)_autoClose.Value,
@@ -231,6 +222,7 @@ internal sealed class SettingsForm : Form
             var row = new ListViewItem(item.Action == ReminderAction.OpenUrl ? "打开网页" : "弹窗");
             row.SubItems.Add(item.Text);
             row.SubItems.Add(item.TargetUrl ?? "");
+            row.SubItems.Add(item.IntervalMinutes.ToString(CultureInfo.InvariantCulture));
             _list.Items.Add(row);
         }
 
@@ -251,6 +243,7 @@ internal sealed class SettingsForm : Form
         Text = item.Text,
         Action = item.Action,
         TargetUrl = item.TargetUrl,
+        IntervalMinutes = item.IntervalMinutes,
     };
 
     private static Label MakeLabel(string text, int x, int y) => new()
@@ -296,6 +289,7 @@ internal sealed class ItemEditorForm : Form
     private readonly ComboBox _action = new();
     private readonly TextBox _text = new();
     private readonly TextBox _url = new();
+    private readonly NumericUpDown _interval = new();
 
     public ItemEditorForm(ReminderItem? existing)
     {
@@ -305,7 +299,7 @@ internal sealed class ItemEditorForm : Form
         MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(400, 210);
+        ClientSize = new Size(400, 250);
         Font = UiFont;
 
         Controls.Add(new Label { Text = "动作类型", Location = new Point(16, 20), AutoSize = true });
@@ -327,11 +321,18 @@ internal sealed class ItemEditorForm : Form
         _url.PlaceholderText = "网页 URL 或本地文件/页面路径";
         Controls.Add(_url);
 
-        var ok = new Button { Text = "确定", Location = new Point(190, 160), Size = new Size(90, 30) };
+        Controls.Add(new Label { Text = "间隔（分钟）", Location = new Point(16, 152), AutoSize = true });
+        _interval.Location = new Point(120, 148);
+        _interval.Size = new Size(80, 24);
+        _interval.Minimum = 1;
+        _interval.Maximum = 600;
+        Controls.Add(_interval);
+
+        var ok = new Button { Text = "确定", Location = new Point(190, 200), Size = new Size(90, 30) };
         ok.Click += (_, _) => Confirm();
         Controls.Add(ok);
 
-        var cancel = new Button { Text = "取消", Location = new Point(290, 160), Size = new Size(90, 30), DialogResult = DialogResult.Cancel };
+        var cancel = new Button { Text = "取消", Location = new Point(290, 200), Size = new Size(90, 30), DialogResult = DialogResult.Cancel };
         Controls.Add(cancel);
 
         AcceptButton = ok;
@@ -342,10 +343,12 @@ internal sealed class ItemEditorForm : Form
             _action.SelectedIndex = existing.Action == ReminderAction.OpenUrl ? 1 : 0;
             _text.Text = existing.Text;
             _url.Text = existing.TargetUrl ?? "";
+            _interval.Value = Math.Clamp(existing.IntervalMinutes <= 0 ? 45 : existing.IntervalMinutes, 1, 600);
         }
         else
         {
             _action.SelectedIndex = 0;
+            _interval.Value = 45;
         }
 
         UpdateUrlEnabled();
@@ -382,6 +385,7 @@ internal sealed class ItemEditorForm : Form
             Text = text,
             Action = IsOpenUrl ? ReminderAction.OpenUrl : ReminderAction.Popup,
             TargetUrl = url,
+            IntervalMinutes = (int)_interval.Value,
         };
 
         DialogResult = DialogResult.OK;

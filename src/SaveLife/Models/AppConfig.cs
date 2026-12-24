@@ -5,7 +5,7 @@ namespace SaveLife.Models;
 /// <summary>用户配置（持久化到 config.json）。</summary>
 public sealed class AppConfig
 {
-    /// <summary>全局固定间隔（分钟）。</summary>
+    /// <summary>旧的全局固定间隔（分钟）；仅作旧配置迁移来源，不再参与调度。</summary>
     public int IntervalMinutes { get; set; } = 45;
 
     /// <summary>每日工作时段开始，"HH:mm"。</summary>
@@ -47,12 +47,6 @@ public sealed class AppConfig
     /// <summary>校验配置是否合法；不合法时给出错误信息。</summary>
     public bool TryValidate(out string? error)
     {
-        if (IntervalMinutes <= 0)
-        {
-            error = "间隔必须大于 0 分钟。";
-            return false;
-        }
-
         if (!TryParseWindow(WindowStart, out var start) || !TryParseWindow(WindowEnd, out var end))
         {
             error = "工作时段格式必须为 HH:mm。";
@@ -65,24 +59,32 @@ public sealed class AppConfig
             return false;
         }
 
-        // 首触发在“时段开始 + 间隔”，若间隔不小于时段长度，将永远不会触发。
-        if (IntervalMinutes >= (end - start).TotalMinutes)
-        {
-            error = "提醒间隔必须小于工作时段长度。";
-            return false;
-        }
-
         if (Items.Count == 0)
         {
             error = "提醒列表至少需要一条。";
             return false;
         }
 
+        // 首触发在“时段开始 + 间隔”；若某条间隔不小于时段长度，该条将永远不会触发。
+        var windowLength = (end - start).TotalMinutes;
+
         foreach (var item in Items)
         {
             if (string.IsNullOrWhiteSpace(item.Text))
             {
                 error = "每条提醒的文案不能为空。";
+                return false;
+            }
+
+            if (item.IntervalMinutes <= 0)
+            {
+                error = "每条提醒的间隔必须大于 0 分钟。";
+                return false;
+            }
+
+            if (item.IntervalMinutes >= windowLength)
+            {
+                error = "每条提醒的间隔必须小于工作时段长度。";
                 return false;
             }
 

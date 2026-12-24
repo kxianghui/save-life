@@ -4,13 +4,17 @@ using Timer = System.Threading.Timer;
 namespace SaveLife.Services;
 
 /// <summary>
-/// 调度引擎：根据配置、工作日、时段与暂停状态计算下一个触发时刻，
-/// 用单次定时器在到点时发出当前轮换项，前移并持久化指针；空闲不轮询。
+/// 调度引擎：每条提醒按自身间隔“在工作时段起点对齐的网格”上独立计时，
+/// 取所有条目中最早的到点时刻上单一定时器；到点时并列到点的条目一起触发。
+/// 仅在“程序运行 ∧ 工作日 ∧ 时段内 ∧ 未暂停”时触发；迟到达到或超过该条间隔视为错过、丢弃不补发。
 /// </summary>
 public sealed class ReminderScheduler : IDisposable
 {
-    // 单次定时最长睡 12 小时，之后醒来重算（应对睡眠唤醒后的时钟跳跃，避免错过只补一次被破坏）。
+    // 单次定时最长睡 12 小时，之后醒来重算（应对睡眠唤醒后的时钟跳跃，丢弃错过的点而非补发）。
     private static readonly TimeSpan MaxSleep = TimeSpan.FromHours(12);
+
+    // 准点容忍：正常到点时定时器仅毫秒级延迟；迟到超过该值说明期间程序无法通知（休眠/卡顿等），视为错过、整批丢弃。
+    private static readonly TimeSpan LateTolerance = TimeSpan.FromSeconds(10);
 
     private readonly Func<DateTime> _clock;
     private readonly Func<DateOnly, bool> _isWorkday;
@@ -32,10 +36,10 @@ public sealed class ReminderScheduler : IDisposable
 
     public AppState State { get; }
 
-    /// <summary>到点应触发某条提醒（在定时器线程上触发，订阅方需自行 marshal 到 UI 线程）。</summary>
+    /// <summary>某个条目到点应触发（在定时器线程上触发，订阅方需自行 marshal 到 UI 线程）。</summary>
     public event Action<ReminderItem>? ReminderDue;
 
-    /// <summary>轮换指针/上次触发时刻变化，订阅方应持久化状态。</summary>
+    /// <summary>上次触发时刻变化，订阅方应持久化状态。</summary>
     public event Action? StateChanged;
 
     public void Start()
@@ -57,7 +61,7 @@ public sealed class ReminderScheduler : IDisposable
         }
     }
 
-    /// <summary>应用新配置并重算（列表长度变化时夹取指针）。</summary>
+    /// <summary>应用新配置并重算（按新间隔重新求最早网格点）。</summary>
     public void UpdateConfig(AppConfig config)
     {
         lock (_gate)
@@ -91,13 +95,8 @@ public sealed class ReminderScheduler : IDisposable
                 return;
             }
 
-            if (Config.Items.Count > 0)
-            {
-                State.CurrentIndex = ClampIndex(State.CurrentIndex, Config.Items.Count);
-            }
-
             var now = _clock();
-            _scheduledFor = ComputeNextFire(now, Config, _isWorkday, State.Paused);
+            _scheduledFor = ComputeEarliestFire(now, Config, _isWorkday, State.Paused);
 
             _timer ??= new Timer(OnTick, null, Timeout.Infinite, Timeout.Infinite);
 
@@ -123,7 +122,7 @@ public sealed class ReminderScheduler : IDisposable
 
     private void OnTick(object? state)
     {
-        ReminderItem? item = null;
+        List<ReminderItem>? fired = null;
 
         lock (_gate)
         {
@@ -132,34 +131,51 @@ public sealed class ReminderScheduler : IDisposable
                 return;
             }
 
+            var scheduledFor = _scheduledFor.Value;
+            // 领取本次到点：先清空，避免并发/重入的 OnTick 观测到同一到点而重复触发。
+            _scheduledFor = null;
+
             var now = _clock();
-            if (now >= _scheduledFor.Value)
+            if (now >= scheduledFor)
             {
-                // 快照配置与列表引用，避免与 UI 线程换表产生 Count/index 不一致（越界）。
+                // 快照配置与列表引用，避免与 UI 线程换表产生不一致。
                 var config = Config;
                 var items = config.Items;
 
-                // 到点可能因睡眠唤醒/时钟跳跃而迟到：仅当此刻仍处于“工作日且时段内且未暂停”时才触发，
-                // 避免在工作时段外误弹；错过多个点也只补触发一次。
-                if (items is { Count: > 0 } && IsFireableMoment(now, config, State.Paused))
+                // 硬规则：仅当“程序运行 ∧ 工作日 ∧ 时段内 ∧ 未暂停”且基本准点（迟到不超过容忍值）时才触发；
+                // 迟到超过容忍值意味着期间程序无法通知（休眠/卡顿等），视为错过、整批丢弃、不补发。
+                if (items is { Count: > 0 }
+                    && now - scheduledFor <= LateTolerance
+                    && IsFireableMoment(now, config, State.Paused))
                 {
-                    var index = ClampIndex(State.CurrentIndex, items.Count);
-                    item = items[index];
-                    State.CurrentIndex = (index + 1) % items.Count;
-                    State.LastFiredAtUtc = now.ToUniversalTime();
+                    foreach (var item in items)
+                    {
+                        if (IsDueAt(item.IntervalMinutes, scheduledFor, config))
+                        {
+                            (fired ??= new List<ReminderItem>()).Add(item);
+                        }
+                    }
+
+                    if (fired is not null)
+                    {
+                        State.LastFiredAtUtc = now.ToUniversalTime();
+                    }
                 }
             }
         }
 
-        if (item is not null)
+        if (fired is not null)
         {
-            try
+            foreach (var item in fired)
             {
-                ReminderDue?.Invoke(item);
-            }
-            catch
-            {
-                // 触发回调异常不影响后续调度。
+                try
+                {
+                    ReminderDue?.Invoke(item);
+                }
+                catch
+                {
+                    // 单个触发回调异常不影响同批其他条目与后续调度。
+                }
             }
 
             try
@@ -198,35 +214,68 @@ public sealed class ReminderScheduler : IDisposable
         return time >= start && time < end;
     }
 
-    /// <summary>把任意下标夹取到 [0, count) 范围。</summary>
-    public static int ClampIndex(int current, int count)
+    /// <summary>判断给定时刻是否是某个条目（按其间隔）在工作时段内的网格点。</summary>
+    private bool IsDueAt(int intervalMinutes, DateTime due, AppConfig config)
     {
-        if (count <= 0)
+        if (intervalMinutes <= 0)
         {
-            return 0;
+            return false;
         }
 
-        var mod = current % count;
-        return mod < 0 ? mod + count : mod;
+        if (!config.TryGetWindow(out var start, out var end))
+        {
+            return false;
+        }
+
+        if (!_isWorkday(DateOnly.FromDateTime(due.Date)))
+        {
+            return false;
+        }
+
+        var windowStart = due.Date + start.ToTimeSpan();
+        var windowEnd = due.Date + end.ToTimeSpan();
+        if (due <= windowStart || due >= windowEnd)
+        {
+            return false;
+        }
+
+        var intervalTicks = TimeSpan.FromMinutes(intervalMinutes).Ticks;
+        return (due - windowStart).Ticks % intervalTicks == 0;
+    }
+
+    /// <summary>求所有条目中最早的下次网格点；无条目 / 暂停 / 时段非法时返回 null。</summary>
+    public static DateTime? ComputeEarliestFire(DateTime now, AppConfig cfg, Func<DateOnly, bool> isWorkday, bool paused)
+    {
+        if (paused || cfg.Items.Count == 0 || !cfg.TryGetWindow(out var start, out var end))
+        {
+            return null;
+        }
+
+        DateTime? earliest = null;
+        foreach (var item in cfg.Items)
+        {
+            var next = ComputeNextFire(now, item.IntervalMinutes, start, end, isWorkday);
+            if (next is not null && (earliest is null || next < earliest))
+            {
+                earliest = next;
+            }
+        }
+
+        return earliest;
     }
 
     /// <summary>
-    /// 计算下一个触发时刻（纯逻辑）。规则：仅在“工作日且时段内且未暂停且列表非空”时产生触发点；
-    /// 触发点锚定在时段起点 + 整数倍间隔（首触发等一个完整间隔）；时段结束/非工作日顺延到下一个工作日。
+    /// 计算某条目在给定间隔下的下次触发时刻（纯逻辑）。规则：仅在“工作日且时段内”产生触发点；
+    /// 触发点锚定在时段起点 + 整数倍间隔（首触发等一个完整间隔），严格晚于 now；时段结束/非工作日顺延到下一个工作日。
     /// </summary>
-    public static DateTime? ComputeNextFire(DateTime now, AppConfig cfg, Func<DateOnly, bool> isWorkday, bool paused)
+    public static DateTime? ComputeNextFire(DateTime now, int intervalMinutes, TimeOnly start, TimeOnly end, Func<DateOnly, bool> isWorkday)
     {
-        if (paused || cfg.Items.Count == 0 || cfg.IntervalMinutes <= 0)
+        if (intervalMinutes <= 0)
         {
             return null;
         }
 
-        if (!cfg.TryGetWindow(out var start, out var end))
-        {
-            return null;
-        }
-
-        var interval = TimeSpan.FromMinutes(cfg.IntervalMinutes);
+        var interval = TimeSpan.FromMinutes(intervalMinutes);
         var today = now.Date;
 
         for (var offset = 0; offset <= 400; offset++)

@@ -35,7 +35,7 @@ public sealed class ConfigStore
             PopupSoundEnabled = true,
             Items = new List<ReminderItem>
             {
-                new() { Text = "该起身活动一下了", Action = ReminderAction.Popup },
+                new() { Text = "该起身活动一下了", Action = ReminderAction.Popup, IntervalMinutes = 45 },
             },
         };
     }
@@ -61,6 +61,19 @@ public sealed class ConfigStore
             if (config.Items is null)
             {
                 config.Items = new List<ReminderItem>();
+            }
+
+            // 丢弃反序列化产生的 null 元素（如 "Items":[null,...]），避免迁移与调度遇到空引用。
+            config.Items.RemoveAll(static item => item is null);
+
+            // 迁移旧配置：任一条目尚无独立间隔时，用旧全局间隔（>0 时）否则默认 45 填充。
+            var fallbackInterval = config.IntervalMinutes > 0 ? config.IntervalMinutes : 45;
+            foreach (var item in config.Items)
+            {
+                if (item.IntervalMinutes <= 0)
+                {
+                    item.IntervalMinutes = fallbackInterval;
+                }
             }
 
             return config;
