@@ -159,14 +159,10 @@ public sealed class ReminderScheduler : IDisposable
                             continue;
                         }
 
-                        if (item.ScheduleKind == ReminderScheduleKind.FixedTime)
-                        {
-                            if (IsFixedDueAt(item.TimeOfDay, dueTime))
-                            {
-                                (fired ??= new List<ReminderItem>()).Add(item);
-                            }
-                        }
-                        else if (intervalMomentOk && IsDueAt(item.IntervalMinutes, scheduledFor, config))
+                        var due = item.ScheduleKind == ReminderScheduleKind.FixedTime
+                            ? IsFixedDueAt(item.TimeOfDay, dueTime)
+                            : intervalMomentOk && IsDueAt(item.IntervalMinutes, scheduledFor, config);
+                        if (due)
                         {
                             (fired ??= new List<ReminderItem>()).Add(item);
                         }

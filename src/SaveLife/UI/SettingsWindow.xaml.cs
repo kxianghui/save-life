@@ -355,7 +355,7 @@ public sealed partial class SettingsWindow : Window
         target.TargetUrl = _isWeb ? url : null;
         target.RequireConfirm = ConfirmToggle.IsChecked == true;
         target.ScheduleKind = _isFixed ? ReminderScheduleKind.FixedTime : ReminderScheduleKind.Interval;
-        target.TimeOfDay = _isFixed ? timeOfDay : null;
+        target.TimeOfDay = timeOfDay;
         if (!_isFixed)
         {
             target.IntervalMinutes = Math.Clamp(IntervalInput.Value, 1, 600);

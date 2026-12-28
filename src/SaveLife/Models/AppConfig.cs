@@ -31,6 +31,8 @@ public sealed class AppConfig
         return TryParseWindow(WindowStart, out start) && TryParseWindow(WindowEnd, out end);
     }
 
+    private static readonly string[] TimeFormats = ["HH:mm", "H:mm"];
+
     /// <summary>解析 "HH:mm" 或 "H:mm" 形式的时间。</summary>
     public static bool TryParseTime(string? text, out TimeOnly value)
     {
@@ -40,7 +42,7 @@ public sealed class AppConfig
             return false;
         }
 
-        return TimeOnly.TryParseExact(text, new[] { "HH:mm", "H:mm" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out value)
+        return TimeOnly.TryParseExact(text, TimeFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out value)
             || TimeOnly.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
     }
 
