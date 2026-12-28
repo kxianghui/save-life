@@ -135,6 +135,163 @@ public sealed class ReminderSchedulerTests
         Assert.Null(ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
     }
 
+    // ---- 定点提醒 ----
+
+    [Fact]
+    public void ComputeNextFixedFire_LaterToday_ReturnsToday()
+    {
+        var now = new DateTime(2026, 1, 5, 8, 0, 0);
+        var next = ReminderScheduler.ComputeNextFixedFire(now, "08:30");
+        Assert.Equal(new DateTime(2026, 1, 5, 8, 30, 0), next);
+    }
+
+    [Fact]
+    public void ComputeNextFixedFire_AfterTime_ReturnsTomorrow()
+    {
+        var now = new DateTime(2026, 1, 5, 9, 0, 0);
+        var next = ReminderScheduler.ComputeNextFixedFire(now, "08:30");
+        Assert.Equal(new DateTime(2026, 1, 6, 8, 30, 0), next);
+    }
+
+    [Fact]
+    public void ComputeNextFixedFire_ExactlyAtTime_ReturnsTomorrow()
+    {
+        var now = new DateTime(2026, 1, 5, 8, 30, 0);
+        var next = ReminderScheduler.ComputeNextFixedFire(now, "08:30");
+        Assert.Equal(new DateTime(2026, 1, 6, 8, 30, 0), next);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("bad")]
+    public void ComputeNextFixedFire_InvalidTime_ReturnsNull(string? time)
+    {
+        var now = new DateTime(2026, 1, 5, 8, 0, 0);
+        Assert.Null(ReminderScheduler.ComputeNextFixedFire(now, time));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_FixedTime_IgnoresWorkdayAndWindow()
+    {
+        // 08:30 在工作时段 09:00-18:00 之外，且 isWorkday 对任何一天都返回 false → 定点仍触发。
+        var config = new AppConfig
+        {
+            WindowStart = "09:00",
+            WindowEnd = "18:00",
+            Items =
+            {
+                new ReminderItem { Text = "早间", ScheduleKind = ReminderScheduleKind.FixedTime, TimeOfDay = "08:30" },
+            },
+        };
+
+        var now = new DateTime(2026, 1, 5, 7, 0, 0);
+        var next = ReminderScheduler.ComputeEarliestFire(now, config, _ => false, paused: false);
+
+        Assert.Equal(new DateTime(2026, 1, 5, 8, 30, 0), next);
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_Mixed_PicksEarliestAcrossKinds()
+    {
+        var now = new DateTime(2026, 1, 5, 9, 0, 0);
+
+        // 定点 09:15 早于间隔（30 分）的 09:30 → 取 09:15。
+        var fixedEarlier = new AppConfig
+        {
+            WindowStart = "09:00",
+            WindowEnd = "18:00",
+            Items =
+            {
+                new ReminderItem { Text = "interval", IntervalMinutes = 30 },
+                new ReminderItem { Text = "fixed", ScheduleKind = ReminderScheduleKind.FixedTime, TimeOfDay = "09:15" },
+            },
+        };
+        Assert.Equal(new DateTime(2026, 1, 5, 9, 15, 0), ReminderScheduler.ComputeEarliestFire(now, fixedEarlier, AllWorkdays, paused: false));
+
+        // 定点 10:15 晚于间隔的 09:30 → 取 09:30。
+        var fixedLater = new AppConfig
+        {
+            WindowStart = "09:00",
+            WindowEnd = "18:00",
+            Items =
+            {
+                new ReminderItem { Text = "interval", IntervalMinutes = 30 },
+                new ReminderItem { Text = "fixed", ScheduleKind = ReminderScheduleKind.FixedTime, TimeOfDay = "10:15" },
+            },
+        };
+        Assert.Equal(new DateTime(2026, 1, 5, 9, 30, 0), ReminderScheduler.ComputeEarliestFire(now, fixedLater, AllWorkdays, paused: false));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_FixedTime_TiedWithInterval_ReturnsSamePoint()
+    {
+        var now = new DateTime(2026, 1, 5, 9, 0, 0);
+        var config = new AppConfig
+        {
+            WindowStart = "09:00",
+            WindowEnd = "18:00",
+            Items =
+            {
+                new ReminderItem { Text = "interval", IntervalMinutes = 30 },
+                new ReminderItem { Text = "fixed", ScheduleKind = ReminderScheduleKind.FixedTime, TimeOfDay = "09:30" },
+            },
+        };
+
+        Assert.Equal(new DateTime(2026, 1, 5, 9, 30, 0), ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_FixedTime_Paused_ReturnsNull()
+    {
+        var config = new AppConfig
+        {
+            WindowStart = "09:00",
+            WindowEnd = "18:00",
+            Items =
+            {
+                new ReminderItem { Text = "fixed", ScheduleKind = ReminderScheduleKind.FixedTime, TimeOfDay = "08:30" },
+            },
+        };
+
+        var now = new DateTime(2026, 1, 5, 7, 0, 0);
+        Assert.Null(ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: true));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_FixedTime_InvalidWindow_StillSchedules()
+    {
+        var config = new AppConfig
+        {
+            WindowStart = "bad",
+            WindowEnd = "bad",
+            Items =
+            {
+                new ReminderItem { Text = "fixed", ScheduleKind = ReminderScheduleKind.FixedTime, TimeOfDay = "08:30" },
+            },
+        };
+
+        var now = new DateTime(2026, 1, 5, 7, 0, 0);
+        Assert.Equal(new DateTime(2026, 1, 5, 8, 30, 0), ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_FixedTime_Disabled_IsIgnored()
+    {
+        var config = new AppConfig
+        {
+            WindowStart = "09:00",
+            WindowEnd = "18:00",
+            Items =
+            {
+                new ReminderItem { Text = "fixed", ScheduleKind = ReminderScheduleKind.FixedTime, TimeOfDay = "08:30", Enabled = false },
+            },
+        };
+
+        var now = new DateTime(2026, 1, 5, 7, 0, 0);
+        Assert.Null(ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
+    }
+
     // ---- 不排期场景 ----
 
     [Fact]

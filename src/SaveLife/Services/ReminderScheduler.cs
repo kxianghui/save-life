@@ -142,15 +142,31 @@ public sealed class ReminderScheduler : IDisposable
                 var config = Config;
                 var items = config.Items;
 
-                // 硬规则：仅当“程序运行 ∧ 工作日 ∧ 时段内 ∧ 未暂停”且基本准点（迟到不超过容忍值）时才触发；
+                // 硬规则：仅当“程序运行 ∧ 未暂停”且基本准点（迟到不超过容忍值）时才触发；
                 // 迟到超过容忍值意味着期间程序无法通知（休眠/卡顿等），视为错过、整批丢弃、不补发。
+                // 间隔条目还须“工作日 ∧ 时段内”；定点条目只受全局暂停约束（每日固定时刻、忽略工作日与时段）。
                 if (items is { Count: > 0 }
                     && now - scheduledFor <= LateTolerance
-                    && IsFireableMoment(now, config, State.Paused))
+                    && !State.Paused)
                 {
+                    var intervalMomentOk = IsFireableMoment(now, config);
+                    var dueTime = TimeOnly.FromDateTime(scheduledFor);
+
                     foreach (var item in items)
                     {
-                        if (item.Enabled && IsDueAt(item.IntervalMinutes, scheduledFor, config))
+                        if (!item.Enabled)
+                        {
+                            continue;
+                        }
+
+                        if (item.ScheduleKind == ReminderScheduleKind.FixedTime)
+                        {
+                            if (IsFixedDueAt(item.TimeOfDay, dueTime))
+                            {
+                                (fired ??= new List<ReminderItem>()).Add(item);
+                            }
+                        }
+                        else if (intervalMomentOk && IsDueAt(item.IntervalMinutes, scheduledFor, config))
                         {
                             (fired ??= new List<ReminderItem>()).Add(item);
                         }
@@ -192,14 +208,9 @@ public sealed class ReminderScheduler : IDisposable
         ScheduleNext();
     }
 
-    /// <summary>判断给定时刻当前是否允许触发（工作日 + 时段内 + 未暂停）。</summary>
-    private bool IsFireableMoment(DateTime now, AppConfig config, bool paused)
+    /// <summary>判断给定时刻当前是否允许间隔条目触发（工作日 + 时段内，不含暂停判定）。</summary>
+    private bool IsFireableMoment(DateTime now, AppConfig config)
     {
-        if (paused)
-        {
-            return false;
-        }
-
         if (!_isWorkday(DateOnly.FromDateTime(now.Date)))
         {
             return false;
@@ -213,6 +224,10 @@ public sealed class ReminderScheduler : IDisposable
         var time = TimeOnly.FromDateTime(now);
         return time >= start && time < end;
     }
+
+    /// <summary>判断给定时刻的时分是否等于定点条目的每日触发时刻。</summary>
+    private static bool IsFixedDueAt(string? timeOfDay, TimeOnly due) =>
+        AppConfig.TryParseTime(timeOfDay, out var target) && target == due;
 
     /// <summary>判断给定时刻是否是某个条目（按其间隔）在工作时段内的网格点。</summary>
     private bool IsDueAt(int intervalMinutes, DateTime due, AppConfig config)
@@ -243,13 +258,15 @@ public sealed class ReminderScheduler : IDisposable
         return (due - windowStart).Ticks % intervalTicks == 0;
     }
 
-    /// <summary>求所有条目中最早的下次网格点；无条目 / 暂停 / 时段非法时返回 null。</summary>
+    /// <summary>求所有条目中最早的下次触发点；无条目 / 暂停时返回 null。</summary>
     public static DateTime? ComputeEarliestFire(DateTime now, AppConfig cfg, Func<DateOnly, bool> isWorkday, bool paused)
     {
-        if (paused || cfg.Items.Count == 0 || !cfg.TryGetWindow(out var start, out var end))
+        if (paused || cfg.Items.Count == 0)
         {
             return null;
         }
+
+        var hasWindow = cfg.TryGetWindow(out var start, out var end);
 
         DateTime? earliest = null;
         foreach (var item in cfg.Items)
@@ -259,7 +276,16 @@ public sealed class ReminderScheduler : IDisposable
                 continue;
             }
 
-            var next = ComputeNextFire(now, item.IntervalMinutes, start, end, isWorkday);
+            DateTime? next;
+            if (item.ScheduleKind == ReminderScheduleKind.FixedTime)
+            {
+                next = ComputeNextFixedFire(now, item.TimeOfDay);
+            }
+            else
+            {
+                next = hasWindow ? ComputeNextFire(now, item.IntervalMinutes, start, end, isWorkday) : null;
+            }
+
             if (next is not null && (earliest is null || next < earliest))
             {
                 earliest = next;
@@ -267,6 +293,26 @@ public sealed class ReminderScheduler : IDisposable
         }
 
         return earliest;
+    }
+
+    /// <summary>
+    /// 计算定点条目的下次触发时刻（纯逻辑）。规则：每个自然日的该时刻触发一次，不查工作日与工作时段；
+    /// 仅返回严格晚于 now 的最近时刻；时刻解析失败返回 null。
+    /// </summary>
+    public static DateTime? ComputeNextFixedFire(DateTime now, string? timeOfDay)
+    {
+        if (!AppConfig.TryParseTime(timeOfDay, out var time))
+        {
+            return null;
+        }
+
+        var candidate = now.Date + time.ToTimeSpan();
+        if (candidate <= now)
+        {
+            candidate = now.Date.AddDays(1) + time.ToTimeSpan();
+        }
+
+        return candidate;
     }
 
     /// <summary>
