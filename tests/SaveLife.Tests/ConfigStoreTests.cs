@@ -333,6 +333,120 @@ public sealed class ConfigStoreTests : IDisposable
         Assert.False(config.TryValidate(out _));
     }
 
+    // ---- 定点提醒 ----
+
+    [Fact]
+    public void SaveConfig_ThenLoad_RoundTripsScheduleKindAndTimeOfDay()
+    {
+        _store.SaveConfig(new AppConfig
+        {
+            Items =
+            {
+                new ReminderItem { Text = "间隔", IntervalMinutes = 30, ScheduleKind = ReminderScheduleKind.Interval },
+                new ReminderItem { Text = "定点", ScheduleKind = ReminderScheduleKind.FixedTime, TimeOfDay = "08:30" },
+            },
+        });
+
+        var loaded = _store.LoadConfig();
+
+        Assert.Equal(ReminderScheduleKind.Interval, loaded.Items[0].ScheduleKind);
+        Assert.Null(loaded.Items[0].TimeOfDay);
+        Assert.Equal(ReminderScheduleKind.FixedTime, loaded.Items[1].ScheduleKind);
+        Assert.Equal("08:30", loaded.Items[1].TimeOfDay);
+    }
+
+    [Fact]
+    public void TryValidate_FixedTime_AllowsZeroIntervalAndOutsideWindow()
+    {
+        // 定点 08:30 落在工作时段 09:00-18:00 之外，且未设置间隔 → 仍合法。
+        var config = new AppConfig
+        {
+            WindowStart = "09:00",
+            WindowEnd = "18:00",
+            Items =
+            {
+                new ReminderItem
+                {
+                    Text = "早间提醒",
+                    ScheduleKind = ReminderScheduleKind.FixedTime,
+                    TimeOfDay = "08:30",
+                    IntervalMinutes = 0,
+                },
+            },
+        };
+
+        Assert.True(config.TryValidate(out _));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("bad")]
+    [InlineData("25:99")]
+    public void TryValidate_FixedTime_InvalidTime_IsInvalid(string? time)
+    {
+        var config = new AppConfig
+        {
+            Items =
+            {
+                new ReminderItem
+                {
+                    Text = "定点",
+                    ScheduleKind = ReminderScheduleKind.FixedTime,
+                    TimeOfDay = time,
+                },
+            },
+        };
+
+        Assert.False(config.TryValidate(out _));
+    }
+
+    [Fact]
+    public void TryValidate_FixedTime_IntervalStillIrrelevantAndTextRequired()
+    {
+        var config = new AppConfig
+        {
+            Items =
+            {
+                new ReminderItem
+                {
+                    Text = "",
+                    ScheduleKind = ReminderScheduleKind.FixedTime,
+                    TimeOfDay = "08:30",
+                },
+            },
+        };
+
+        Assert.False(config.TryValidate(out _));
+    }
+
+    [Fact]
+    public void LoadConfig_MissingScheduleKind_DefaultsToInterval()
+    {
+        Directory.CreateDirectory(_tempRoot);
+        File.WriteAllText(_paths.ConfigFile,
+            "{\"WindowStart\":\"09:00\",\"WindowEnd\":\"18:00\",\"Items\":[{\"Text\":\"a\",\"Action\":\"Popup\",\"IntervalMinutes\":30}]}");
+
+        var loaded = _store.LoadConfig();
+
+        Assert.Equal(ReminderScheduleKind.Interval, loaded.Items[0].ScheduleKind);
+    }
+
+    [Fact]
+    public void LoadConfig_FixedTimeItem_IsNotBackfilledWithInterval()
+    {
+        Directory.CreateDirectory(_tempRoot);
+        File.WriteAllText(_paths.ConfigFile,
+            "{\"IntervalMinutes\":30,\"WindowStart\":\"09:00\",\"WindowEnd\":\"18:00\",\"Items\":[" +
+            "{\"Text\":\"a\",\"Action\":\"Popup\",\"ScheduleKind\":\"FixedTime\",\"TimeOfDay\":\"08:30\"}]}");
+
+        var loaded = _store.LoadConfig();
+
+        Assert.Equal(ReminderScheduleKind.FixedTime, loaded.Items[0].ScheduleKind);
+        Assert.Equal("08:30", loaded.Items[0].TimeOfDay);
+        Assert.Equal(0, loaded.Items[0].IntervalMinutes);
+    }
+
     public void Dispose()
     {
         try

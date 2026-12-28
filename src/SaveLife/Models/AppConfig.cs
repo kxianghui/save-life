@@ -32,7 +32,7 @@ public sealed class AppConfig
     }
 
     /// <summary>解析 "HH:mm" 或 "H:mm" 形式的时间。</summary>
-    public static bool TryParseWindow(string? text, out TimeOnly value)
+    public static bool TryParseTime(string? text, out TimeOnly value)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -43,6 +43,9 @@ public sealed class AppConfig
         return TimeOnly.TryParseExact(text, new[] { "HH:mm", "H:mm" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out value)
             || TimeOnly.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
     }
+
+    /// <summary>解析工作时段起止时刻（与 <see cref="TryParseTime"/> 同一规则）。</summary>
+    public static bool TryParseWindow(string? text, out TimeOnly value) => TryParseTime(text, out value);
 
     /// <summary>校验配置是否合法；不合法时给出错误信息。</summary>
     public bool TryValidate(out string? error)
@@ -76,16 +79,27 @@ public sealed class AppConfig
                 return false;
             }
 
-            if (item.IntervalMinutes <= 0)
+            if (item.ScheduleKind == ReminderScheduleKind.FixedTime)
             {
-                error = "每条提醒的间隔必须大于 0 分钟。";
-                return false;
+                if (!TryParseTime(item.TimeOfDay, out _))
+                {
+                    error = "定点提醒的时刻格式必须为 HH:mm。";
+                    return false;
+                }
             }
-
-            if (item.IntervalMinutes >= windowLength)
+            else
             {
-                error = "每条提醒的间隔必须小于工作时段长度。";
-                return false;
+                if (item.IntervalMinutes <= 0)
+                {
+                    error = "每条提醒的间隔必须大于 0 分钟。";
+                    return false;
+                }
+
+                if (item.IntervalMinutes >= windowLength)
+                {
+                    error = "每条提醒的间隔必须小于工作时段长度。";
+                    return false;
+                }
             }
 
             if (item.Action == ReminderAction.OpenUrl && string.IsNullOrWhiteSpace(item.TargetUrl))

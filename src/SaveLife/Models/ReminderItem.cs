@@ -15,8 +15,14 @@ public sealed class ReminderItem
     /// <summary>目标地址，仅 <see cref="ReminderAction.OpenUrl"/> 需要。</summary>
     public string? TargetUrl { get; set; }
 
-    /// <summary>本条提醒的触发间隔（分钟）；&lt;= 0 表示未设置，加载旧配置时按迁移规则填充。</summary>
+    /// <summary>触发方式：间隔（默认）或定点。</summary>
+    public ReminderScheduleKind ScheduleKind { get; set; } = ReminderScheduleKind.Interval;
+
+    /// <summary>本条提醒的触发间隔（分钟）；仅间隔提醒使用，&lt;= 0 表示未设置，加载旧配置时按迁移规则填充。</summary>
     public int IntervalMinutes { get; set; }
+
+    /// <summary>定点提醒的每日触发时刻，"HH:mm"；仅定点提醒使用。</summary>
+    public string? TimeOfDay { get; set; }
 
     /// <summary>是否启用；停用的条目不参与调度（默认启用，旧配置缺省字段时为 true）。</summary>
     public bool Enabled { get; set; } = true;
