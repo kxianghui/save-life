@@ -28,9 +28,9 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+            <c:SquircleBorder Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
-            </Border>
+            </c:SquircleBorder>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
@@ -53,9 +53,9 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+            <c:SquircleBorder Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
-            </Border>
+            </c:SquircleBorder>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
@@ -70,7 +70,7 @@
 
   <!-- Margin 为投影留出的透明空间 -->
   <Grid Margin="24">
-    <Border Width="204"
+    <c:SquircleBorder Width="204"
             Background="{StaticResource CardBack}"
             BorderBrush="{StaticResource Border}"
             BorderThickness="1"
@@ -123,6 +123,6 @@
           </StackPanel>
         </Button>
       </StackPanel>
-    </Border>
+    </c:SquircleBorder>
   </Grid>
 </Window>

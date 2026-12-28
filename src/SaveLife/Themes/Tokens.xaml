@@ -62,10 +62,9 @@
   <FontFamily x:Key="UiFont">Microsoft YaHei UI</FontFamily>
 
   <!-- ===== 投影（对应样式稿的 box-shadow） ===== -->
-  <DropShadowEffect x:Key="CardShadow" Color="#2C332E" BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.10" />
-  <DropShadowEffect x:Key="ModalShadow" Color="#2C332E" BlurRadius="56" ShadowDepth="24" Direction="270" Opacity="0.24" />
+  <!-- 设置窗口是分层窗口（软件渲染），不设窗口/弹框大模糊投影，避免逐帧重算导致卡顿 -->
+  <DropShadowEffect x:Key="CardShadow" Color="#2C332E" BlurRadius="12" ShadowDepth="4" Direction="270" Opacity="0.10" />
   <DropShadowEffect x:Key="ToastShadow" Color="#2C332E" BlurRadius="40" ShadowDepth="16" Direction="270" Opacity="0.16" />
-  <DropShadowEffect x:Key="WindowShadow" Color="#2C332E" BlurRadius="32" ShadowDepth="8" Direction="270" Opacity="0.20" />
   <DropShadowEffect x:Key="AppIconShadow" Color="#5E8C6A" BlurRadius="14" ShadowDepth="6" Direction="270" Opacity="0.28" />
   <DropShadowEffect x:Key="PrimaryButtonShadow" Color="#5E8C6A" BlurRadius="12" ShadowDepth="4" Direction="270" Opacity="0.28" />
   <DropShadowEffect x:Key="SandButtonShadow" Color="#8C6D3F" BlurRadius="10" ShadowDepth="4" Direction="270" Opacity="0.24" />

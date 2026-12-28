@@ -14,7 +14,7 @@ public sealed class ToggleSwitch : ToggleButton
 {
     private const double KnobTravel = 17; // 40 - 2.5*2 - 18
 
-    private Border? _track;
+    private SquircleBorder? _track;
     private TranslateTransform? _knob;
     private bool _applied;
 
@@ -26,7 +26,7 @@ public sealed class ToggleSwitch : ToggleButton
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-        _track = GetTemplateChild("Track") as Border;
+        _track = GetTemplateChild("Track") as SquircleBorder;
         _knob = (GetTemplateChild("Knob") as System.Windows.Shapes.Ellipse)?.RenderTransform as TranslateTransform;
         _applied = true;
         ApplyState(animate: false);

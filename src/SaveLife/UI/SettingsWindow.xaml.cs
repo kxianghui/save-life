@@ -17,7 +17,6 @@ namespace SaveLife.UI;
 /// </summary>
 public sealed partial class SettingsWindow : Window
 {
-    private const double UrlFieldMaxHeight = 220;
     private const int AutoCloseStep = 1;
     private const int AutoCloseMax = 60;
 
@@ -40,8 +39,6 @@ public sealed partial class SettingsWindow : Window
     private double _thumbX;
     private bool _thumbAnimating;
     private int _segGen;
-
-    private int _urlAnimGen;
 
     // 确认/提示弹框的结果（仅在 UI 线程访问）。
     private TaskCompletionSource<bool>? _dialogResult;
@@ -290,7 +287,7 @@ public sealed partial class SettingsWindow : Window
         Scrim.Visibility = Visibility.Visible;
         ModalCard.Visibility = Visibility.Visible;
         SetSegment(web, animate: false);
-        SetUrlFieldVisible(web, animate: false);
+        SetUrlFieldVisible(web);
 
         Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
         {
@@ -380,7 +377,7 @@ public sealed partial class SettingsWindow : Window
         }
 
         SetSegment(web: false, animate: true);
-        SetUrlFieldVisible(expand: false, animate: true);
+        SetUrlFieldVisible(false);
     }
 
     private void OnSegWebClick(object sender, RoutedEventArgs e)
@@ -391,7 +388,7 @@ public sealed partial class SettingsWindow : Window
         }
 
         SetSegment(web: true, animate: true);
-        SetUrlFieldVisible(expand: true, animate: true);
+        SetUrlFieldVisible(true);
     }
 
     private void OnSegGridSizeChanged(object sender, SizeChangedEventArgs e)
@@ -532,92 +529,8 @@ public sealed partial class SettingsWindow : Window
         SegThumbTransform.X = _thumbX;
     }
 
-    // ===== 地址字段：展开 / 收起（带延迟） =====
+    // ===== 地址字段：显隐切换 =====
 
-    private void SetUrlFieldVisible(bool expand, bool animate)
-    {
-        var gen = ++_urlAnimGen;
-        var fullMargin = new Thickness(0, 0, 0, 16);
-        var collapsedMargin = new Thickness(0);
-
-        UrlField.BeginAnimation(UIElement.OpacityProperty, null);
-        UrlField.BeginAnimation(FrameworkElement.MaxHeightProperty, null);
-        UrlField.BeginAnimation(FrameworkElement.MarginProperty, null);
-
-        if (!animate)
-        {
-            UrlField.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
-            UrlField.Opacity = expand ? 1 : 0;
-            UrlField.MaxHeight = expand ? UrlFieldMaxHeight : 0;
-            UrlField.Margin = expand ? fullMargin : collapsedMargin;
-            UrlField.IsHitTestVisible = expand;
-            return;
-        }
-
-        // 延迟期间停留在起始状态；动画结束后再落到终态（对应 CSS transition delay）。
-        if (expand)
-        {
-            UrlField.Visibility = Visibility.Visible;
-            UrlField.IsHitTestVisible = true;
-            UrlField.Opacity = 0;
-            UrlField.MaxHeight = 0;
-            UrlField.Margin = collapsedMargin;
-        }
-        else
-        {
-            UrlField.Opacity = 1;
-            UrlField.MaxHeight = UrlFieldMaxHeight;
-            UrlField.Margin = fullMargin;
-            UrlField.IsHitTestVisible = false;
-        }
-
-        var delay = TimeSpan.FromSeconds(0.07);
-        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
-        var opacity = new DoubleAnimation(expand ? 0 : 1, expand ? 1 : 0, TimeSpan.FromSeconds(0.22))
-        {
-            BeginTime = delay,
-            EasingFunction = ease,
-        };
-        var maxHeight = new DoubleAnimation(expand ? 0 : UrlFieldMaxHeight, expand ? UrlFieldMaxHeight : 0, TimeSpan.FromSeconds(0.28))
-        {
-            BeginTime = delay,
-            EasingFunction = ease,
-        };
-        var margin = new ThicknessAnimation(expand ? collapsedMargin : fullMargin, expand ? fullMargin : collapsedMargin, TimeSpan.FromSeconds(0.28))
-        {
-            BeginTime = delay,
-            EasingFunction = ease,
-        };
-
-        maxHeight.Completed += (_, _) =>
-        {
-            if (gen != _urlAnimGen)
-            {
-                return;
-            }
-
-            UrlField.BeginAnimation(UIElement.OpacityProperty, null);
-            UrlField.BeginAnimation(FrameworkElement.MaxHeightProperty, null);
-            UrlField.BeginAnimation(FrameworkElement.MarginProperty, null);
-            if (expand)
-            {
-                UrlField.Opacity = 1;
-                UrlField.MaxHeight = UrlFieldMaxHeight;
-                UrlField.Margin = fullMargin;
-                UrlField.IsHitTestVisible = true;
-            }
-            else
-            {
-                UrlField.Visibility = Visibility.Collapsed;
-                UrlField.Opacity = 0;
-                UrlField.MaxHeight = 0;
-                UrlField.Margin = collapsedMargin;
-                UrlField.IsHitTestVisible = false;
-            }
-        };
-
-        UrlField.BeginAnimation(UIElement.OpacityProperty, opacity);
-        UrlField.BeginAnimation(FrameworkElement.MaxHeightProperty, maxHeight);
-        UrlField.BeginAnimation(FrameworkElement.MarginProperty, margin);
-    }
+    private void SetUrlFieldVisible(bool visible) =>
+        UrlField.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
 }

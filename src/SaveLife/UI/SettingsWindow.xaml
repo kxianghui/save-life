@@ -9,8 +9,8 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterScreen"
-        Width="576"
-        Height="656"
+        Width="520"
+        Height="600"
         FontFamily="{StaticResource UiFont}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -18,9 +18,9 @@
   <Window.Resources>
     <!-- 提醒列表行 -->
     <DataTemplate x:Key="ReminderRowTemplate">
-      <Border Margin="0,0,0,2" Padding="10,9" MinHeight="46" CornerRadius="12">
-        <Border.Style>
-          <Style TargetType="Border">
+      <c:SquircleBorder Margin="0,0,0,2" Padding="10,9" MinHeight="46" CornerRadius="12">
+        <c:SquircleBorder.Style>
+          <Style TargetType="{x:Type c:SquircleBorder}">
             <Setter Property="Background" Value="Transparent" />
             <Style.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
@@ -28,7 +28,7 @@
               </Trigger>
             </Style.Triggers>
           </Style>
-        </Border.Style>
+        </c:SquircleBorder.Style>
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
@@ -39,9 +39,9 @@
           </Grid.ColumnDefinitions>
 
           <!-- 类型徽章：弹窗=绿，网页=沙色；停用时半透明 -->
-          <Border Grid.Column="0" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
-            <Border.Style>
-              <Style TargetType="Border">
+          <c:SquircleBorder Grid.Column="0" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
+            <c:SquircleBorder.Style>
+              <Style TargetType="{x:Type c:SquircleBorder}">
                 <Setter Property="Background" Value="{StaticResource AccentSoft}" />
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding IsWeb}" Value="True">
@@ -52,7 +52,7 @@
                   </DataTrigger>
                 </Style.Triggers>
               </Style>
-            </Border.Style>
+            </c:SquircleBorder.Style>
             <TextBlock Text="{Binding BadgeText}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center">
               <TextBlock.Style>
                 <Style TargetType="TextBlock">
@@ -65,7 +65,7 @@
                 </Style>
               </TextBlock.Style>
             </TextBlock>
-          </Border>
+          </c:SquircleBorder>
 
           <!-- 文案 -->
           <TextBlock Grid.Column="1" Text="{Binding Text}" Margin="10,0,0,0"
@@ -84,9 +84,9 @@
           </TextBlock>
 
           <!-- 间隔胶囊 -->
-          <Border Grid.Column="2" Margin="10,0,0,0" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
-            <Border.Style>
-              <Style TargetType="Border">
+          <c:SquircleBorder Grid.Column="2" Margin="10,0,0,0" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
+            <c:SquircleBorder.Style>
+              <Style TargetType="{x:Type c:SquircleBorder}">
                 <Setter Property="Background" Value="{StaticResource HoverBack}" />
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding Enabled}" Value="False">
@@ -94,9 +94,9 @@
                   </DataTrigger>
                 </Style.Triggers>
               </Style>
-            </Border.Style>
+            </c:SquircleBorder.Style>
             <TextBlock Text="{Binding IntervalText}" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
-          </Border>
+          </c:SquircleBorder>
 
           <!-- 启停状态：红绿线条图标 -->
           <Button Grid.Column="3" Margin="10,0,0,0" VerticalAlignment="Center"
@@ -126,13 +126,13 @@
             </Button>
           </StackPanel>
         </Grid>
-      </Border>
+      </c:SquircleBorder>
     </DataTemplate>
   </Window.Resources>
 
-  <!-- Margin 为投影留出的透明空间；内容区 520x600 -->
-  <Grid Margin="28">
-    <Border Background="{StaticResource FormBack}" CornerRadius="16" Effect="{StaticResource WindowShadow}">
+  <!-- 内容区 520x600；不使用窗口投影，避免分层窗口逐帧软件重绘 -->
+  <Grid>
+    <c:SquircleBorder Background="{StaticResource FormBack}" CornerRadius="16">
       <Grid>
         <Grid x:Name="ContentRoot" Margin="20,20,20,18">
           <Grid.RowDefinitions>
@@ -157,7 +157,7 @@
               <TextBlock Text="工作间隙，起身休息一下" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,3,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-              <Border Background="{StaticResource AccentSoft}" CornerRadius="14" Padding="12,6" VerticalAlignment="Center">
+              <c:SquircleBorder Background="{StaticResource AccentSoft}" CornerRadius="14" Padding="12,6" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                   <Grid Width="13" Height="13" VerticalAlignment="Center">
                     <Ellipse Fill="#293E8E5A" />
@@ -166,7 +166,7 @@
                   <TextBlock x:Name="StatusText" Text="运行中" FontSize="12" Foreground="{StaticResource Accent}"
                              Margin="6,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
-              </Border>
+              </c:SquircleBorder>
               <Button Style="{StaticResource ModalCloseButton}" Margin="8,0,0,0" VerticalAlignment="Center"
                       ToolTip="关闭" Click="OnHeaderCloseClick">
                 <c:IconView Width="16" Height="16" StrokeThickness="1.9" Data="{StaticResource IcoClose}" />
@@ -175,7 +175,7 @@
           </Grid>
 
           <!-- ===== 基础设置 ===== -->
-          <Border Grid.Row="1" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,8">
+          <c:SquircleBorder Grid.Row="1" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,8">
             <StackPanel>
               <TextBlock Text="基础设置" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,10,0,6" />
 
@@ -204,7 +204,7 @@
                              Margin="8,1,0,0" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                  <Border BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="10">
+                  <c:SquircleBorder BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="10">
                     <StackPanel Orientation="Horizontal">
                       <Button Style="{StaticResource StepperButton}" Click="OnAutoCloseMinusClick">
                         <TextBlock Text="−" />
@@ -215,15 +215,15 @@
                         <TextBlock Text="+" />
                       </Button>
                     </StackPanel>
-                  </Border>
+                  </c:SquircleBorder>
                   <TextBlock Text="秒" FontSize="12" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
               </Grid>
             </StackPanel>
-          </Border>
+          </c:SquircleBorder>
 
           <!-- ===== 提醒列表 ===== -->
-          <Border Grid.Row="2" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,8">
+          <c:SquircleBorder Grid.Row="2" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,8">
             <StackPanel>
               <Grid Margin="0,10,0,8">
                 <TextBlock Text="提醒列表" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
@@ -239,7 +239,7 @@
                 <ItemsControl x:Name="ReminderList" ItemTemplate="{StaticResource ReminderRowTemplate}" />
               </ScrollViewer>
             </StackPanel>
-          </Border>
+          </c:SquircleBorder>
 
           <!-- ===== Footer ===== -->
           <Grid Grid.Row="3" Margin="0,14,0,0">
@@ -259,10 +259,10 @@
         </Grid>
 
         <!-- ===== 编辑提醒：遮罩 + 弹框 ===== -->
-        <Border x:Name="Scrim" Background="{StaticResource Scrim}" CornerRadius="16" Visibility="Collapsed" />
+        <c:SquircleBorder x:Name="Scrim" Background="{StaticResource Scrim}" CornerRadius="16" Visibility="Collapsed" />
 
-        <Border x:Name="ModalCard" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center"
-                Background="{StaticResource CardBack}" CornerRadius="16" Effect="{StaticResource ModalShadow}"
+        <c:SquircleBorder x:Name="ModalCard" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="{StaticResource CardBack}" CornerRadius="16"
                 Padding="22,20,22,22" Visibility="Collapsed">
           <StackPanel>
             <Grid Margin="0,0,0,18">
@@ -279,21 +279,21 @@
             <!-- 动作类型：分段选择（滑块带轻微回弹 + 颜色延迟切换） -->
             <StackPanel Margin="0,0,0,16">
               <TextBlock Text="动作类型" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" Margin="0,0,0,7" />
-              <Border x:Name="Segmented" Height="40" Background="{StaticResource SegBack}" CornerRadius="12" Padding="3">
+              <c:SquircleBorder x:Name="Segmented" Height="40" Background="{StaticResource SegBack}" CornerRadius="12" Padding="3">
                 <Grid x:Name="SegGrid" SizeChanged="OnSegGridSizeChanged">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                   </Grid.ColumnDefinitions>
-                  <Border x:Name="SegThumb" Grid.Column="0" CornerRadius="9" Effect="{StaticResource ThumbShadow}"
+                  <c:SquircleBorder x:Name="SegThumb" Grid.Column="0" CornerRadius="9" Effect="{StaticResource ThumbShadow}"
                           VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                    <Border.Background>
+                    <c:SquircleBorder.Background>
                       <SolidColorBrush x:Name="SegThumbBrush" Color="{StaticResource AccentSoftColor}" />
-                    </Border.Background>
-                    <Border.RenderTransform>
+                    </c:SquircleBorder.Background>
+                    <c:SquircleBorder.RenderTransform>
                       <TranslateTransform x:Name="SegThumbTransform" X="0" />
-                    </Border.RenderTransform>
-                  </Border>
+                    </c:SquircleBorder.RenderTransform>
+                  </c:SquircleBorder>
                   <Button Grid.Column="0" Style="{StaticResource SegmentButton}" Click="OnSegPopupClick">
                     <StackPanel Orientation="Horizontal">
                       <c:IconView x:Name="SegPopupIcon" Width="14" Height="14" StrokeThickness="1.7" Data="{StaticResource IcoPopup}" />
@@ -307,7 +307,7 @@
                     </StackPanel>
                   </Button>
                 </Grid>
-              </Border>
+              </c:SquircleBorder>
             </StackPanel>
 
             <!-- 文案：限长 24 + 实时计数 -->
@@ -320,13 +320,13 @@
               <Grid>
                 <TextBox x:Name="TextInputBox" Style="{StaticResource InputBox}" MaxLength="24" TextChanged="OnTextInputChanged" />
                 <TextBlock x:Name="TextPlaceholder" Text="提醒时显示的文案" FontSize="13.5"
-                           Foreground="{StaticResource DisabledText}" Margin="14,0,0,0"
+                           Foreground="{StaticResource DisabledText}" Margin="15,0,0,0"
                            VerticalAlignment="Center" IsHitTestVisible="False" />
               </Grid>
             </StackPanel>
 
-            <!-- 地址：仅「打开网页」时展开（展开/收起带延迟） -->
-            <StackPanel x:Name="UrlField" Margin="0,0,0,0" ClipToBounds="True" Visibility="Collapsed">
+            <!-- 地址：仅「打开网页」时显示（直接切换显隐，不做布局动画） -->
+            <StackPanel x:Name="UrlField" Margin="0,0,0,16" Visibility="Collapsed">
               <TextBlock Text="地址" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" Margin="0,0,0,7" />
               <TextBox x:Name="UrlInput" Style="{StaticResource InputBox}" />
               <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
@@ -374,13 +374,13 @@
               <Button Style="{StaticResource PrimaryButton}" Content="保存" Margin="10,0,0,0" Click="OnModalSaveClick" />
             </StackPanel>
           </StackPanel>
-        </Border>
+        </c:SquircleBorder>
 
         <!-- ===== 确认 / 提示：遮罩 + 弹框 ===== -->
-        <Border x:Name="DialogScrim" Background="{StaticResource Scrim}" CornerRadius="16" Visibility="Collapsed" />
+        <c:SquircleBorder x:Name="DialogScrim" Background="{StaticResource Scrim}" CornerRadius="16" Visibility="Collapsed" />
 
-        <Border x:Name="DialogCard" Width="360" HorizontalAlignment="Center" VerticalAlignment="Center"
-                Background="{StaticResource CardBack}" CornerRadius="16" Effect="{StaticResource ModalShadow}"
+        <c:SquircleBorder x:Name="DialogCard" Width="360" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="{StaticResource CardBack}" CornerRadius="16"
                 Padding="22,20,22,20" Visibility="Collapsed">
           <StackPanel>
             <TextBlock x:Name="DialogTitle" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
@@ -393,8 +393,8 @@
                       Margin="10,0,0,0" Click="OnDialogConfirmClick" />
             </StackPanel>
           </StackPanel>
-        </Border>
+        </c:SquircleBorder>
       </Grid>
-    </Border>
+    </c:SquircleBorder>
   </Grid>
 </Window>

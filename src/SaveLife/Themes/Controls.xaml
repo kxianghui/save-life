@@ -38,7 +38,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type c:ToggleSwitch}">
-          <Border x:Name="Track" Width="40" Height="23" CornerRadius="11.5" Background="{StaticResource ToggleOff}">
+          <c:SquircleBorder x:Name="Track" Width="40" Height="23" CornerRadius="11.5" Background="{StaticResource ToggleOff}">
             <Ellipse x:Name="Knob" Width="18" Height="18" Fill="White"
                      HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2.5,0,0,0"
                      Effect="{StaticResource KnobShadow}">
@@ -46,14 +46,14 @@
                 <TranslateTransform x:Name="KnobTransform" X="0" />
               </Ellipse.RenderTransform>
             </Ellipse>
-          </Border>
+          </c:SquircleBorder>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
 
   <!-- ===== 卡片 ===== -->
-  <Style x:Key="Card" TargetType="Border">
+  <Style x:Key="Card" TargetType="{x:Type c:SquircleBorder}">
     <Setter Property="Background" Value="{StaticResource CardBack}" />
     <Setter Property="BorderBrush" Value="{StaticResource Border}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -79,15 +79,15 @@
         <ControlTemplate TargetType="TextBox">
           <Grid>
             <!-- 焦点外环：3px rgba(94,140,106,.16)，绘制在输入框外侧 -->
-            <Border x:Name="Ring" Margin="-3" CornerRadius="15" BorderThickness="3"
+            <c:SquircleBorder x:Name="Ring" Margin="-3" CornerRadius="15" BorderThickness="3"
                     BorderBrush="#295E8C6A" Visibility="Collapsed" IsHitTestVisible="False" />
-            <Border x:Name="Bg" Background="{TemplateBinding Background}"
+            <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="12">
-              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+              <ScrollViewer x:Name="PART_ContentHost"
                             VerticalAlignment="Center" Focusable="False" />
-            </Border>
+            </c:SquircleBorder>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsKeyboardFocused" Value="True">
@@ -119,14 +119,14 @@
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
           <Grid>
-            <Border x:Name="Ring" Margin="-3" CornerRadius="13" BorderThickness="3"
+            <c:SquircleBorder x:Name="Ring" Margin="-3" CornerRadius="13" BorderThickness="3"
                     BorderBrush="#245E8C6A" Visibility="Collapsed" IsHitTestVisible="False" />
-            <Border x:Name="Bg" Background="{TemplateBinding Background}"
+            <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="10">
               <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False" />
-            </Border>
+            </c:SquircleBorder>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsKeyboardFocused" Value="True">
@@ -151,10 +151,10 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
+          <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
                   Padding="{TemplateBinding Padding}" Effect="{StaticResource PrimaryButtonShadow}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
+          </c:SquircleBorder>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentHover}" />
@@ -179,10 +179,10 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
+          <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
                   Padding="{TemplateBinding Padding}" Effect="{StaticResource DangerButtonShadow}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
+          </c:SquircleBorder>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource DangerHover}" />
@@ -209,12 +209,12 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bg" Background="{TemplateBinding Background}"
+          <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}"
                   CornerRadius="10" Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
+          </c:SquircleBorder>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource HoverBack}" />
@@ -238,10 +238,10 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="15"
+          <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="15"
                   Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
+          </c:SquircleBorder>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentSoftHover}" />
@@ -264,10 +264,10 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
+          <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
                   Padding="{TemplateBinding Padding}" Effect="{StaticResource SandButtonShadow}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
+          </c:SquircleBorder>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource SandFillHover}" />
@@ -289,9 +289,9 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border Background="{TemplateBinding Background}" CornerRadius="8">
+          <c:SquircleBorder Background="{TemplateBinding Background}" CornerRadius="8">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
+          </c:SquircleBorder>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
@@ -333,9 +333,9 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border Background="{TemplateBinding Background}" CornerRadius="8">
+          <c:SquircleBorder Background="{TemplateBinding Background}" CornerRadius="8">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
+          </c:SquircleBorder>
         </ControlTemplate>
       </Setter.Value>
     </Setter>

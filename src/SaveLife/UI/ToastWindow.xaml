@@ -17,7 +17,7 @@
         SnapsToDevicePixels="True">
   <!-- Margin 为投影留出的透明空间 -->
   <Grid Margin="28">
-    <Border x:Name="Card"
+    <c:SquircleBorder x:Name="Card"
             Background="{StaticResource CardBack}"
             BorderBrush="{StaticResource Border}"
             BorderThickness="1"
@@ -32,9 +32,9 @@
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
 
-          <Border x:Name="IconBox" Grid.Column="0" Width="42" Height="42" CornerRadius="13" VerticalAlignment="Center">
+          <c:SquircleBorder x:Name="IconBox" Grid.Column="0" Width="42" Height="42" CornerRadius="13" VerticalAlignment="Center">
             <c:IconView x:Name="ToastIcon" Width="22" Height="22" StrokeThickness="1.7" />
-          </Border>
+          </c:SquircleBorder>
 
           <StackPanel Grid.Column="1" Margin="14,0,6,0" VerticalAlignment="Center">
             <TextBlock x:Name="Kicker"
@@ -83,6 +83,6 @@
           </StackPanel>
         </Border>
       </StackPanel>
-    </Border>
+    </c:SquircleBorder>
   </Grid>
 </Window>
