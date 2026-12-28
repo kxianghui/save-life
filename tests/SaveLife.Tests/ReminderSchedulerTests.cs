@@ -113,6 +113,28 @@ public sealed class ReminderSchedulerTests
         Assert.Equal(expected, ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
     }
 
+    // ---- 启停状态 ----
+
+    [Fact]
+    public void ComputeEarliestFire_DisabledItems_AreIgnored()
+    {
+        var now = new DateTime(2026, 1, 5, 9, 0, 0);
+        var config = ConfigWith(30, 60);
+        config.Items[0].Enabled = false;
+
+        Assert.Equal(new DateTime(2026, 1, 5, 10, 0, 0), ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
+    }
+
+    [Fact]
+    public void ComputeEarliestFire_AllDisabled_ReturnsNull()
+    {
+        var now = new DateTime(2026, 1, 5, 9, 0, 0);
+        var config = ConfigWith(30);
+        config.Items[0].Enabled = false;
+
+        Assert.Null(ReminderScheduler.ComputeEarliestFire(now, config, AllWorkdays, paused: false));
+    }
+
     // ---- 不排期场景 ----
 
     [Fact]

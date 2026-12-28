@@ -150,7 +150,7 @@ public sealed class ReminderScheduler : IDisposable
                 {
                     foreach (var item in items)
                     {
-                        if (IsDueAt(item.IntervalMinutes, scheduledFor, config))
+                        if (item.Enabled && IsDueAt(item.IntervalMinutes, scheduledFor, config))
                         {
                             (fired ??= new List<ReminderItem>()).Add(item);
                         }
@@ -254,6 +254,11 @@ public sealed class ReminderScheduler : IDisposable
         DateTime? earliest = null;
         foreach (var item in cfg.Items)
         {
+            if (!item.Enabled)
+            {
+                continue;
+            }
+
             var next = ComputeNextFire(now, item.IntervalMinutes, start, end, isWorkday);
             if (next is not null && (earliest is null || next < earliest))
             {

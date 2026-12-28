@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace SaveLife.Services;
 
 /// <summary>应用数据目录与文件路径（默认 %APPDATA%\SaveLife）。</summary>

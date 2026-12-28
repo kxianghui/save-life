@@ -76,6 +76,12 @@ public sealed class AppConfig
                 return false;
             }
 
+            if (item.Text.Length > ReminderItem.TextMaxLength)
+            {
+                error = $"每条提醒的文案不能超过 {ReminderItem.TextMaxLength} 个字。";
+                return false;
+            }
+
             if (item.IntervalMinutes <= 0)
             {
                 error = "每条提醒的间隔必须大于 0 分钟。";

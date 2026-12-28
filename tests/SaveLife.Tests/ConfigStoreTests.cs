@@ -259,6 +259,58 @@ public sealed class ConfigStoreTests : IDisposable
     }
 
     [Fact]
+    public void LoadConfig_MissingEnabledAndRequireConfirm_DefaultsTrue()
+    {
+        Directory.CreateDirectory(_tempRoot);
+        File.WriteAllText(_paths.ConfigFile,
+            "{\"WindowStart\":\"09:00\",\"WindowEnd\":\"18:00\",\"Items\":[{\"Text\":\"a\",\"Action\":\"OpenUrl\",\"TargetUrl\":\"https://example.com\",\"IntervalMinutes\":30}]}");
+
+        var loaded = _store.LoadConfig();
+
+        Assert.True(loaded.Items[0].Enabled);
+        Assert.True(loaded.Items[0].RequireConfirm);
+    }
+
+    [Fact]
+    public void SaveConfig_ThenLoad_RoundTripsEnabledAndRequireConfirm()
+    {
+        _store.SaveConfig(new AppConfig
+        {
+            Items =
+            {
+                new ReminderItem
+                {
+                    Text = "a",
+                    Action = ReminderAction.OpenUrl,
+                    TargetUrl = "https://example.com",
+                    IntervalMinutes = 30,
+                    Enabled = false,
+                    RequireConfirm = false,
+                },
+            },
+        });
+
+        var loaded = _store.LoadConfig();
+
+        Assert.False(loaded.Items[0].Enabled);
+        Assert.False(loaded.Items[0].RequireConfirm);
+    }
+
+    [Fact]
+    public void TryValidate_TextLengthBoundary()
+    {
+        var config = new AppConfig
+        {
+            Items = { new ReminderItem { Text = new string('字', ReminderItem.TextMaxLength), IntervalMinutes = 45 } },
+        };
+
+        Assert.True(config.TryValidate(out _));
+
+        config.Items[0].Text = new string('字', ReminderItem.TextMaxLength + 1);
+        Assert.False(config.TryValidate(out _));
+    }
+
+    [Fact]
     public void TryValidate_SecondItemInvalid_IsInvalid()
     {
         var config = new AppConfig
