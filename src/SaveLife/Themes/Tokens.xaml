@@ -19,6 +19,8 @@
   <Color x:Key="DisabledTextColor">#A9AFA5</Color>
   <Color x:Key="SuccessColor">#3E8E5A</Color>
   <Color x:Key="DangerColor">#C9594C</Color>
+  <Color x:Key="DangerHoverColor">#B84F43</Color>
+  <Color x:Key="DangerPressedColor">#A8443A</Color>
   <Color x:Key="DangerSoftColor">#FBEBE8</Color>
   <Color x:Key="SandSoftColor">#F3EEE2</Color>
   <Color x:Key="SandForeColor">#8C6D3F</Color>
@@ -27,8 +29,6 @@
   <Color x:Key="SegBackColor">#F1F0E9</Color>
   <Color x:Key="ToggleOffColor">#DCDDD3</Color>
   <Color x:Key="ScrimColor">#572C332E</Color>
-  <Color x:Key="AppIconFromColor">#6C9B78</Color>
-  <Color x:Key="AppIconToColor">#5E8C6A</Color>
 
   <SolidColorBrush x:Key="FormBack" Color="{StaticResource FormBackColor}" />
   <SolidColorBrush x:Key="CardBack" Color="{StaticResource CardBackColor}" />
@@ -47,6 +47,8 @@
   <SolidColorBrush x:Key="DisabledText" Color="{StaticResource DisabledTextColor}" />
   <SolidColorBrush x:Key="Success" Color="{StaticResource SuccessColor}" />
   <SolidColorBrush x:Key="Danger" Color="{StaticResource DangerColor}" />
+  <SolidColorBrush x:Key="DangerHover" Color="{StaticResource DangerHoverColor}" />
+  <SolidColorBrush x:Key="DangerPressed" Color="{StaticResource DangerPressedColor}" />
   <SolidColorBrush x:Key="DangerSoft" Color="{StaticResource DangerSoftColor}" />
   <SolidColorBrush x:Key="SandSoft" Color="{StaticResource SandSoftColor}" />
   <SolidColorBrush x:Key="SandFore" Color="{StaticResource SandForeColor}" />
@@ -55,11 +57,6 @@
   <SolidColorBrush x:Key="SegBack" Color="{StaticResource SegBackColor}" />
   <SolidColorBrush x:Key="ToggleOff" Color="{StaticResource ToggleOffColor}" />
   <SolidColorBrush x:Key="Scrim" Color="{StaticResource ScrimColor}" />
-
-  <LinearGradientBrush x:Key="AppIconBrush" StartPoint="0.2,0" EndPoint="0.8,1">
-    <GradientStop Color="{StaticResource AppIconFromColor}" Offset="0" />
-    <GradientStop Color="{StaticResource AppIconToColor}" Offset="1" />
-  </LinearGradientBrush>
 
   <!-- ===== 字体 ===== -->
   <FontFamily x:Key="UiFont">Microsoft YaHei UI</FontFamily>
@@ -72,6 +69,7 @@
   <DropShadowEffect x:Key="AppIconShadow" Color="#5E8C6A" BlurRadius="14" ShadowDepth="6" Direction="270" Opacity="0.28" />
   <DropShadowEffect x:Key="PrimaryButtonShadow" Color="#5E8C6A" BlurRadius="12" ShadowDepth="4" Direction="270" Opacity="0.28" />
   <DropShadowEffect x:Key="SandButtonShadow" Color="#8C6D3F" BlurRadius="10" ShadowDepth="4" Direction="270" Opacity="0.24" />
+  <DropShadowEffect x:Key="DangerButtonShadow" Color="#C9594C" BlurRadius="12" ShadowDepth="4" Direction="270" Opacity="0.28" />
   <DropShadowEffect x:Key="KnobShadow" Color="#2C332E" BlurRadius="3" ShadowDepth="1" Direction="270" Opacity="0.28" />
   <DropShadowEffect x:Key="ThumbShadow" Color="#2C332E" BlurRadius="3" ShadowDepth="1" Direction="270" Opacity="0.12" />
 

@@ -83,11 +83,9 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
-          <Border Width="28" Height="28" CornerRadius="9"
-                  Background="{StaticResource AppIconBrush}" Effect="{StaticResource AppIconShadow}">
-            <c:IconView Width="16" Height="16" StrokeThickness="2.8"
-                        Foreground="White" Data="{StaticResource IcoAppLogo}" />
-          </Border>
+          <Image Width="28" Height="28" Source="/Assets/app.png"
+                 RenderOptions.BitmapScalingMode="HighQuality"
+                 Effect="{StaticResource AppIconShadow}" />
           <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
             <TextBlock Text="Save Life" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
             <StackPanel Orientation="Horizontal" Margin="0,1,0,0">

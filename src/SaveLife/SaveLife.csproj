@@ -8,6 +8,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <RootNamespace>SaveLife</RootNamespace>
     <AssemblyName>SaveLife</AssemblyName>
     <Version>1.0.0</Version>
@@ -15,6 +16,12 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="SaveLife.Tests" />
+  </ItemGroup>
+
+  <!-- app.ico 作为嵌入资源供托盘加载（WPF Resource 管线会跳过 .ico）；app.png 作为 WPF 资源供窗口头部显示 -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\app.ico" LogicalName="SaveLife.Assets.app.ico" />
+    <Resource Include="Assets\app.png" />
   </ItemGroup>
 
   <!-- 同时启用 WinForms（托盘 NotifyIcon）时，去掉 WinForms 的隐式 using，避免与 WPF 类型名冲突 -->

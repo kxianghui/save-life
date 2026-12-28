@@ -49,7 +49,7 @@ internal sealed class TrayController : IDisposable
 
         _notifyIcon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = LoadTrayIcon(),
             Text = "Save Life",
             Visible = true,
         };
@@ -64,6 +64,25 @@ internal sealed class TrayController : IDisposable
     }
 
     public event EventHandler? ExitRequested;
+
+    /// <summary>从嵌入资源加载托盘图标；失败时回退系统默认图标。</summary>
+    private static Icon LoadTrayIcon()
+    {
+        try
+        {
+            using var stream = typeof(TrayController).Assembly.GetManifestResourceStream("SaveLife.Assets.app.ico");
+            if (stream is not null)
+            {
+                return new Icon(stream, System.Windows.Forms.SystemInformation.SmallIconSize);
+            }
+        }
+        catch
+        {
+            // 图标资源缺失时回退系统默认图标。
+        }
+
+        return SystemIcons.Application;
+    }
 
     private void OnReminderDue(ReminderItem item) => PostToUi(() => _dispatcher.Dispatch(item, _config));
 

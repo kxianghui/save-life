@@ -43,6 +43,9 @@ public sealed partial class SettingsWindow : Window
 
     private int _urlAnimGen;
 
+    // 确认/提示弹框的结果（仅在 UI 线程访问）。
+    private TaskCompletionSource<bool>? _dialogResult;
+
     public SettingsWindow(AppConfig config, bool paused, bool autoStartEnabled)
     {
         InitializeComponent();
@@ -103,7 +106,11 @@ public sealed partial class SettingsWindow : Window
         }
 
         e.Handled = true;
-        if (ModalCard.Visibility == Visibility.Visible)
+        if (DialogCard.Visibility == Visibility.Visible)
+        {
+            CompleteDialog(false);
+        }
+        else if (ModalCard.Visibility == Visibility.Visible)
         {
             CloseModal();
         }
@@ -182,7 +189,19 @@ public sealed partial class SettingsWindow : Window
     }
 
     private void ShowWarning(string message) =>
-        MessageBox.Show(this, message, "Save Life", MessageBoxButton.OK, MessageBoxImage.Warning);
+        _ = ShowDialogAsync("提示", message, "知道了", showCancel: false, danger: false);
+
+    private void OnAboutClick(object sender, RoutedEventArgs e)
+    {
+        var version = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+        var message =
+            "工作间隙，起身休息一下。\n\n" +
+            $"版本：{version}\n" +
+            "开发者：xianghui\n" +
+            "开源协议：MIT License\n" +
+            "节假日数据：holiday-cn（NateScarlet）";
+        _ = ShowDialogAsync("关于 Save Life", message, "知道了", showCancel: false, danger: false);
+    }
 
     // ===== 提醒列表 =====
 
@@ -195,15 +214,56 @@ public sealed partial class SettingsWindow : Window
         OpenModal(_rows.IndexOf(vm), CloneItem(vm.Item));
     }
 
-    private void OnDeleteItemClick(object sender, RoutedEventArgs e)
+    private async void OnDeleteItemClick(object sender, RoutedEventArgs e)
     {
         var vm = (ReminderRowVm)((Button)sender).DataContext;
-        var confirm = MessageBox.Show(this, $"确定删除提醒「{vm.Text}」吗？", "Save Life",
-            MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (confirm == MessageBoxResult.Yes)
+        var confirmed = await ShowDialogAsync("删除提醒", $"确定删除提醒「{vm.Text}」吗？", "删除", showCancel: true, danger: true);
+        if (confirmed)
         {
             _rows.Remove(vm);
         }
+    }
+
+    // ===== 确认 / 提示弹框 =====
+
+    private async Task<bool> ShowDialogAsync(string title, string message, string confirmText, bool showCancel, bool danger)
+    {
+        _dialogResult?.TrySetResult(false);
+
+        var tcs = new TaskCompletionSource<bool>();
+        _dialogResult = tcs;
+
+        DialogTitle.Text = title;
+        DialogMessage.Text = message;
+        DialogCancelButton.Visibility = showCancel ? Visibility.Visible : Visibility.Collapsed;
+        DialogConfirmButton.Content = confirmText;
+        DialogConfirmButton.Style = (Style)FindResource(danger ? "DangerButton" : "PrimaryButton");
+        DialogScrim.Visibility = Visibility.Visible;
+        DialogCard.Visibility = Visibility.Visible;
+
+        _ = Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => DialogConfirmButton.Focus()));
+
+        var result = await tcs.Task;
+        DialogScrim.Visibility = Visibility.Collapsed;
+        DialogCard.Visibility = Visibility.Collapsed;
+        if (ReferenceEquals(_dialogResult, tcs))
+        {
+            _dialogResult = null;
+        }
+
+        return result;
+    }
+
+    private void OnDialogConfirmClick(object sender, RoutedEventArgs e) => CompleteDialog(true);
+
+    private void OnDialogCancelClick(object sender, RoutedEventArgs e) => CompleteDialog(false);
+
+    private void CompleteDialog(bool result) => _dialogResult?.TrySetResult(result);
+
+    protected override void OnClosed(EventArgs e)
+    {
+        CompleteDialog(false);
+        base.OnClosed(e);
     }
 
     private void OnToggleItemClick(object sender, RoutedEventArgs e)
