@@ -95,7 +95,7 @@
                 </Style.Triggers>
               </Style>
             </c:SquircleBorder.Style>
-            <TextBlock Text="{Binding IntervalText}" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ScheduleText}" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
           </c:SquircleBorder>
 
           <!-- 启停状态：红绿线条图标 -->
@@ -265,7 +265,7 @@
                 Background="{StaticResource CardBack}" CornerRadius="16"
                 Padding="22,20,22,22" Visibility="Collapsed">
           <StackPanel>
-            <Grid Margin="0,0,0,18">
+            <Grid Margin="0,0,0,16">
               <StackPanel>
                 <TextBlock x:Name="ModalTitle" Text="编辑提醒" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
                 <TextBlock Text="设置这条提醒的内容与触发频率" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,4,0,0" />
@@ -277,7 +277,7 @@
             </Grid>
 
             <!-- 动作类型：分段选择（滑块带轻微回弹 + 颜色延迟切换） -->
-            <StackPanel Margin="0,0,0,16">
+            <StackPanel Margin="0,0,0,12">
               <TextBlock Text="动作类型" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" Margin="0,0,0,7" />
               <c:SquircleBorder x:Name="Segmented" Height="40" Background="{StaticResource SegBack}" CornerRadius="12" Padding="3">
                 <Grid x:Name="SegGrid" SizeChanged="OnSegGridSizeChanged">
@@ -311,7 +311,7 @@
             </StackPanel>
 
             <!-- 文案：限长 24 + 实时计数 -->
-            <StackPanel Margin="0,0,0,16">
+            <StackPanel Margin="0,0,0,12">
               <Grid Margin="0,0,0,7">
                 <TextBlock Text="文案" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" VerticalAlignment="Center" />
                 <TextBlock x:Name="TextCounter" HorizontalAlignment="Right" FontSize="11"
@@ -326,7 +326,7 @@
             </StackPanel>
 
             <!-- 地址：仅「打开网页」时显示（直接切换显隐，不做布局动画） -->
-            <StackPanel x:Name="UrlField" Margin="0,0,0,16" Visibility="Collapsed">
+            <StackPanel x:Name="UrlField" Margin="0,0,0,12" Visibility="Collapsed">
               <TextBlock Text="地址" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" Margin="0,0,0,7" />
               <TextBox x:Name="UrlInput" Style="{StaticResource InputBox}" />
               <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
@@ -355,17 +355,49 @@
               </Grid>
             </StackPanel>
 
-            <!-- 间隔：滚轮调节 -->
-            <StackPanel Margin="0,0,0,16">
+            <!-- 触发方式：间隔 / 定点（标签行内紧凑分段） -->
+            <StackPanel Margin="0,0,0,12">
               <Grid Margin="0,0,0,7">
-                <TextBlock Text="间隔" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" VerticalAlignment="Center" />
-                <TextBlock Text="在工作时段内重复提醒 · 可用滚轮调节" FontSize="11"
-                           Foreground="{StaticResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                <TextBlock Text="触发方式" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" VerticalAlignment="Center" />
+                <c:SquircleBorder x:Name="ScheduleSegmented" HorizontalAlignment="Right" Height="30"
+                        Background="{StaticResource SegBack}" CornerRadius="10" Padding="2">
+                  <Grid x:Name="ScheduleSegGrid" Width="112">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <c:SquircleBorder x:Name="ScheduleThumb" Grid.Column="0" CornerRadius="8"
+                            Background="{StaticResource AccentSoft}" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="0" Style="{StaticResource SegmentButton}" Click="OnSegIntervalClick">
+                      <TextBlock x:Name="SegIntervalText" Text="间隔" FontSize="12" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Grid.Column="1" Style="{StaticResource SegmentButton}" Click="OnSegFixedClick">
+                      <TextBlock x:Name="SegFixedText" Text="定点" FontSize="12" VerticalAlignment="Center" />
+                    </Button>
+                  </Grid>
+                </c:SquircleBorder>
               </Grid>
-              <StackPanel Orientation="Horizontal">
-                <c:IntervalBox x:Name="IntervalInput" Style="{StaticResource InputBox}" Width="120"
-                               Minimum="1" Maximum="600" Value="45" />
-                <TextBlock Text="分钟" FontSize="13" Foreground="{StaticResource Label}" Margin="8,0,0,0" VerticalAlignment="Center" />
+
+              <!-- 间隔输入 -->
+              <StackPanel x:Name="IntervalField">
+                <StackPanel Orientation="Horizontal">
+                  <c:IntervalBox x:Name="IntervalInput" Style="{StaticResource InputBox}" Width="120"
+                                 Minimum="1" Maximum="600" Value="45" />
+                  <TextBlock Text="分钟" FontSize="13" Foreground="{StaticResource Label}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="在工作时段内重复提醒 · 可用滚轮调节" FontSize="11"
+                           Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
+              </StackPanel>
+
+              <!-- 定点时刻输入 -->
+              <StackPanel x:Name="FixedField" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="每天" FontSize="13" Foreground="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <TextBox x:Name="TimeInputBox" Style="{StaticResource InputBox}" Width="120"
+                           MaxLength="5" TextAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="每天定时提醒 · 不受工作时段限制" FontSize="11"
+                           Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
               </StackPanel>
             </StackPanel>
 

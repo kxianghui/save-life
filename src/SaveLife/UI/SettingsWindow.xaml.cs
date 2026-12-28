@@ -33,6 +33,7 @@ public sealed partial class SettingsWindow : Window
     private readonly SolidColorBrush _popupBrush;
     private readonly SolidColorBrush _webBrush;
     private bool _isWeb;
+    private bool _isFixed;
     private Color _thumbColor;
     private Color _popupColor;
     private Color _webColor;
@@ -88,7 +89,9 @@ public sealed partial class SettingsWindow : Window
         Text = source.Text,
         Action = source.Action,
         TargetUrl = source.TargetUrl,
+        ScheduleKind = source.ScheduleKind,
         IntervalMinutes = source.IntervalMinutes,
+        TimeOfDay = source.TimeOfDay,
         Enabled = source.Enabled,
         RequireConfirm = source.RequireConfirm,
     };
@@ -282,6 +285,8 @@ public sealed partial class SettingsWindow : Window
         UrlInput.Text = item.TargetUrl ?? "";
         ConfirmToggle.IsChecked = item.RequireConfirm;
         IntervalInput.Value = item.IntervalMinutes > 0 ? item.IntervalMinutes : 45;
+        TimeInputBox.Text = string.IsNullOrWhiteSpace(item.TimeOfDay) ? "08:30" : item.TimeOfDay;
+        SetScheduleKind(item.ScheduleKind == ReminderScheduleKind.FixedTime);
 
         var web = item.Action == ReminderAction.OpenUrl;
         Scrim.Visibility = Visibility.Visible;
@@ -330,13 +335,31 @@ public sealed partial class SettingsWindow : Window
             return;
         }
 
+        string? timeOfDay = null;
+        if (_isFixed)
+        {
+            if (!AppConfig.TryParseTime(TimeInputBox.Text.Trim(), out var parsedTime))
+            {
+                ShowWarning("定点提醒的时刻格式必须为 HH:mm。");
+                TimeInputBox.Focus();
+                return;
+            }
+
+            timeOfDay = parsedTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+        }
+
         var isNew = _editingIndex < 0;
         var target = isNew ? new ReminderItem() : _rows[_editingIndex].Item;
         target.Text = text;
         target.Action = _isWeb ? ReminderAction.OpenUrl : ReminderAction.Popup;
         target.TargetUrl = _isWeb ? url : null;
         target.RequireConfirm = ConfirmToggle.IsChecked == true;
-        target.IntervalMinutes = Math.Clamp(IntervalInput.Value, 1, 600);
+        target.ScheduleKind = _isFixed ? ReminderScheduleKind.FixedTime : ReminderScheduleKind.Interval;
+        target.TimeOfDay = _isFixed ? timeOfDay : null;
+        if (!_isFixed)
+        {
+            target.IntervalMinutes = Math.Clamp(IntervalInput.Value, 1, 600);
+        }
 
         if (isNew)
         {
@@ -527,6 +550,27 @@ public sealed partial class SettingsWindow : Window
         _thumbX = _isWeb ? half : 0;
         SegThumbTransform.BeginAnimation(TranslateTransform.XProperty, null);
         SegThumbTransform.X = _thumbX;
+    }
+
+    // ===== 触发方式：间隔 / 定点 =====
+
+    private void OnSegIntervalClick(object sender, RoutedEventArgs e) => SetScheduleKind(fixedTime: false);
+
+    private void OnSegFixedClick(object sender, RoutedEventArgs e) => SetScheduleKind(fixedTime: true);
+
+    private void SetScheduleKind(bool fixedTime)
+    {
+        _isFixed = fixedTime;
+
+        SegIntervalText.FontWeight = fixedTime ? FontWeights.Normal : FontWeights.SemiBold;
+        SegFixedText.FontWeight = fixedTime ? FontWeights.SemiBold : FontWeights.Normal;
+        SegIntervalText.Foreground = (Brush)FindResource(fixedTime ? "Muted" : "Accent");
+        SegFixedText.Foreground = (Brush)FindResource(fixedTime ? "Accent" : "Muted");
+
+        Grid.SetColumn(ScheduleThumb, fixedTime ? 1 : 0);
+
+        IntervalField.Visibility = fixedTime ? Visibility.Collapsed : Visibility.Visible;
+        FixedField.Visibility = fixedTime ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ===== 地址字段：显隐切换 =====

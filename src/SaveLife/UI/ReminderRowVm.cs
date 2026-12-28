@@ -17,9 +17,13 @@ public sealed class ReminderRowVm : INotifyPropertyChanged
 
     public bool IsWeb => Item.Action == ReminderAction.OpenUrl;
 
+    public bool IsFixed => Item.ScheduleKind == ReminderScheduleKind.FixedTime;
+
     public string BadgeText => IsWeb ? "网页" : "弹窗";
 
-    public string IntervalText => $"每 {Item.IntervalMinutes} 分钟";
+    public string ScheduleText => IsFixed
+        ? $"每天 {(string.IsNullOrWhiteSpace(Item.TimeOfDay) ? "—" : Item.TimeOfDay)}"
+        : $"每 {Item.IntervalMinutes} 分钟";
 
     public bool Enabled => Item.Enabled;
 
