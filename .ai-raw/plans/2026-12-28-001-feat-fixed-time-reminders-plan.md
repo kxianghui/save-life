@@ -1,7 +1,7 @@
 ---
 title: feat: 新增定点提醒（每日固定时刻，不受工作时段限制）
 type: feat
-status: active
+status: completed
 date: 2026-12-28
 ---
 
