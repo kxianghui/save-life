@@ -184,6 +184,14 @@ public sealed class ConfigStoreTests : IDisposable
 
     // ---- 逐条校验 ----
 
+    [Fact]
+    public void TryValidate_EmptyItems_IsValid()
+    {
+        var config = new AppConfig();
+
+        Assert.True(config.TryValidate(out _));
+    }
+
     [Theory]
     [InlineData("09:00", "18:00", true)]
     [InlineData("18:00", "09:00", false)]

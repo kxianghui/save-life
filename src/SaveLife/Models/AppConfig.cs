@@ -59,12 +59,6 @@ public sealed class AppConfig
             return false;
         }
 
-        if (Items.Count == 0)
-        {
-            error = "提醒列表至少需要一条。";
-            return false;
-        }
-
         // 首触发在“时段开始 + 间隔”；若某条间隔不小于时段长度，该条将永远不会触发。
         var windowLength = (end - start).TotalMinutes;
 
