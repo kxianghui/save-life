@@ -140,7 +140,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
           </Grid.RowDefinitions>
 
           <!-- ===== Header ===== -->
@@ -241,8 +241,8 @@
             </StackPanel>
           </c:SquircleBorder>
 
-          <!-- ===== Footer ===== -->
-          <Grid Grid.Row="3" Margin="0,14,0,0">
+          <!-- ===== Footer（贴底，保证与顶部内边距一致） ===== -->
+          <Grid Grid.Row="3" Margin="0,14,0,0" VerticalAlignment="Bottom">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <c:ToggleSwitch x:Name="AutoStartToggle" Click="OnAutoStartToggleClick" />
               <TextBlock Text="开机自启" FontSize="13" Foreground="{StaticResource Text}" Margin="9,0,0,0" VerticalAlignment="Center" />

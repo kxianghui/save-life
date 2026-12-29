@@ -196,7 +196,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | `DangerButton` | `Danger` | 白 | `10` / `20,9` / `13` | `DangerHover` | `DangerPressed` | `DangerButtonShadow` |
 | `SandButton` | `SandFill` | 白 | `10` / `16,8` / `12.5 Medium` | `SandFillHover` | — | `SandButtonShadow` |
 | `AddButton` | `AccentSoft` | `Accent` | `15` / `14,7` / `12 Medium` | `AccentSoftHover` | — | — |
-| `StatusToggleButton` | `CardBack` + `Border` 1px | `Text` | `14` / `10,0` / `12` | 背景 `HoverBack` + 边框 `BorderHover` | 背景 `AccentSoftHover` + 边框 `Accent`，文字/图标 `Accent`，缩放 `0.86` | 高 `28` 胶囊，内容为「图标 + 文字」，`Focusable=False`；按压 `0.08s` 缩小（`CubicEase EaseIn`），释放 `0.26s` `BackEase(0.6, EaseOut)` 回弹 |
+| `StatusToggleButton` | `CardBack` + `Border` 1px | `Text` | `14` / `10,0` / `12` | 背景 `HoverBack` + 边框 `BorderHover` | 背景 `Accent` + 边框 `Accent`，文字/图标 `White`，缩放 `0.8` | 高 `28` 胶囊，内容为「图标 + 文字」，`Focusable=False`；按压 `0.07s` 缩小（`CubicEase EaseIn`），释放 `0.32s` `BackEase(0.9, EaseOut)` 回弹，运行中/已暂停两态一致 |
 
 - 所有按钮 `Cursor=Hand`、`FocusVisualStyle={x:Null}`。
 
@@ -297,7 +297,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 分段滑块位移 | 延迟 `0.02s`，`0.32s`，`KeySpline(0.30, 1.28, 0.56, 1)`（动作类型 / 触发方式共用） |
 | 分段滑块底色 | 延迟 `0.06s`，`0.20s` 线性 |
 | 分段文字/图标颜色 | 延迟 `0.07s`，`0.18s`，`KeySpline(0.25, 0.1, 0.25, 1)`（动作类型 / 触发方式共用） |
-| 胶囊按钮按压 | 按下 `0.08s` `CubicEase(EaseIn)` 缩放至 `0.86`；释放 `0.26s` `BackEase(Amplitude 0.6, EaseOut)` 回弹至 `1` |
+| 胶囊按钮按压 | 按下 `0.07s` `CubicEase(EaseIn)` 缩放至 `0.8` 并填充 `Accent`（内容变 `White`）；释放 `0.32s` `BackEase(Amplitude 0.9, EaseOut)` 回弹至 `1` |
 | 地址字段显隐 | 无动画，直接切换 `Visibility` |
 | 间隔滚轮惯性 | 阈值 `40`，停顿重置 `220ms`，每帧 `shown += diff * 0.16`，`|diff| < 0.05` 归位 |
 | 滚轮时间选择器滑动 | 阈值 `120` 一步（余量保留），停顿重置 `220ms`，列表条带 `0.18s` `CubicEase(EaseOut)` 平移，连续滚动从当前视觉位置续接 |
@@ -461,7 +461,7 @@ Window 520 × 600（内容即窗口，无投影留白）
     "segTextColor": { "delay": 0.07, "duration": 0.18, "spline": [0.25, 0.1, 0.25, 1] },
     "intervalWheel": { "threshold": 40, "settleMs": 220, "follow": 0.16, "snapThreshold": 0.05 },
     "pickerWheel": { "stepDelta": 120, "settleMs": 220, "slide": 0.18, "easing": "CubicEase(EaseOut)" },
-    "buttonPress": { "pressDuration": 0.08, "pressScale": 0.86, "pressEasing": "CubicEase(EaseIn)", "releaseDuration": 0.26, "releaseEasing": "BackEase(0.6, EaseOut)" }
+    "buttonPress": { "pressDuration": 0.07, "pressScale": 0.8, "pressEasing": "CubicEase(EaseIn)", "releaseDuration": 0.32, "releaseEasing": "BackEase(0.9, EaseOut)" }
   }
 }
 ```
