@@ -368,7 +368,8 @@
                   <!-- 间隔输入 -->
                   <StackPanel x:Name="IntervalField">
                     <StackPanel Orientation="Horizontal">
-                      <c:IntervalBox x:Name="IntervalInput" Style="{StaticResource InputBox}" Width="72"
+                      <c:IntervalBox x:Name="IntervalInput" Style="{StaticResource InputBox}"
+                                     Width="56" Height="34" Padding="8,0"
                                      TextAlignment="Center"
                                      Minimum="1" Maximum="360" Value="45" />
                       <TextBlock Text="分钟" FontSize="13" Foreground="{StaticResource Label}" Margin="8,0,0,0" VerticalAlignment="Center" />
@@ -381,7 +382,7 @@
                   <StackPanel x:Name="FixedField" Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Text="每天" FontSize="13" Foreground="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                      <Button x:Name="TimePill" Style="{StaticResource TimePillButton}" Width="72" Click="OnFixedTimePillClick" />
+                      <Button x:Name="TimePill" Style="{StaticResource TimePillButton}" Width="64" Click="OnFixedTimePillClick" />
                     </StackPanel>
                     <TextBlock Text="每天定时提醒 · 不受工作时段限制" FontSize="11"
                                Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
@@ -397,7 +398,8 @@
                       <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <c:SquircleBorder x:Name="ScheduleThumb" Grid.Column="0" CornerRadius="8"
-                            Background="{StaticResource AccentSoft}" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                            Background="{StaticResource AccentSoft}" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                            Effect="{StaticResource ThumbShadow}">
                       <c:SquircleBorder.RenderTransform>
                         <TranslateTransform x:Name="ScheduleThumbTransform" X="0" />
                       </c:SquircleBorder.RenderTransform>

@@ -122,7 +122,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 设置行 | `MinHeight = 46`，左右两端对齐 |
 | 行内分隔线 | 高 `1`，`Border`，Opacity `0.8` |
 | 时间胶囊 | `64 × 34`，圆角 `10`，字号 `13` 居中；分隔字「至」`12 Muted`，左右各 `8` |
-| 时间胶囊按钮（`TimePillButton`） | `64 × 34`（定点时刻胶囊宽 `72`），圆角 `10`，内边距 `8, 0`，字号 `13` 居中；hover 边框 `BorderHover`，打开态边框 `Accent` |
+| 时间胶囊按钮（`TimePillButton`） | `64 × 34`（定点时刻胶囊同为 `64 × 34`），圆角 `10`，内边距 `8, 0`，字号 `13` 居中；hover 边框 `BorderHover`，打开态边框 `Accent` |
 | 时间选择器（`TimePicker`） | 卡片圆角 `16`，1px `Border`，内边距 `8, 10`，无投影；列宽 `56`、行高 `32`、视口 `5` 行（列高 `160`）；「:」`15 SemiBold Muted`，左右各 `2`；选中框高 `32`（= 行高）、圆角 `10`、`AccentSoft` 底 + 1px `Accent` 边框；行字号 `13.5`，选中行 `Accent SemiBold` |
 | 开关 | `40 × 23`，圆角 `11.5`；圆点 `18`，边距 `2.5`，行程 `17` |
 | 步进器 | 容器圆角 `10` + 1px 边框；± 按钮 `30 × 30`，字号 `16`；数值宽 `42`，字号 `13`；单位 `12`，左距 `8` |
@@ -140,7 +140,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 触发方式分段 | 高 `30`，圆角 `10`，padding `2`；总宽 `112`（两列各 `56`）；滑块圆角 `8`，`AccentSoft` 底；项字号 `12` |
 | 输入框 | 高 `40`，圆角 `12`，内边距 `13, 0`，字号 `13.5`；占位符左偏移 `15` |
 | 二次确认选项行 | 顶部分隔线；上下间距各 `13`；说明行高 `15.4` |
-| 间隔输入框 | 宽 `120`（复用输入框样式），单位 `13 Label`，左距 `8` |
+| 间隔输入框 | `56 × 34`，内边距 `8, 0`（复用输入框样式）；单位 `13 Label`，左距 `8` |
 | 弹框底部按钮行 | 上距 `22`，按钮间距 `10` |
 | 确认/提示弹框 | 宽 `360`，圆角 `16`，内边距 `22, 20, 22, 20`；正文 `13 Label`，行高 `20`，上距 `10`；按钮行上距 `20` |
 | Toast 卡片 | 内边距 `16`，圆角 `16`，1px 边框（内容宽度依据 `SizeToContent`） |
@@ -196,7 +196,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | `DangerButton` | `Danger` | 白 | `10` / `20,9` / `13` | `DangerHover` | `DangerPressed` | `DangerButtonShadow` |
 | `SandButton` | `SandFill` | 白 | `10` / `16,8` / `12.5 Medium` | `SandFillHover` | — | `SandButtonShadow` |
 | `AddButton` | `AccentSoft` | `Accent` | `15` / `14,7` / `12 Medium` | `AccentSoftHover` | — | — |
-| `StatusToggleButton` | `CardBack` + `Border` 1px | `Text` | `14` / `10,0` / `12` | 背景 `HoverBack` + 边框 `BorderHover` | 背景 `AccentSoftHover` + 边框 `Accent`，缩放 `0.93` | 高 `28` 胶囊，内容为「图标 + 文字」，`Focusable=False`；按压缩小 `0.08s`，释放 `0.18s` `BackEase(0.25, EaseOut)` 回弹 |
+| `StatusToggleButton` | `CardBack` + `Border` 1px | `Text` | `14` / `10,0` / `12` | 背景 `HoverBack` + 边框 `BorderHover` | 背景 `AccentSoftHover` + 边框 `Accent`，文字/图标 `Accent`，缩放 `0.86` | 高 `28` 胶囊，内容为「图标 + 文字」，`Focusable=False`；按压 `0.08s` 缩小（`CubicEase EaseIn`），释放 `0.26s` `BackEase(0.6, EaseOut)` 回弹 |
 
 - 所有按钮 `Cursor=Hand`、`FocusVisualStyle={x:Null}`。
 
@@ -234,7 +234,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 - 滑块位移：`0.32s`，`KeySpline(0.30, 1.28, 0.56, 1)`（轻微回弹），起始延迟 `0.02s`。
 - 滑块底色切换：`0.20s`（延迟 `0.06s`）；文字/图标颜色切换：`0.18s` CSS ease（延迟 `0.07s`）——形成「微迟滞」。
 - 初始/无动画切换直接落位。
-- 触发方式分段（间隔 / 定点）复用同一套滑块回弹 + 文字延迟变色动效：滑块恒为 `AccentSoft`（无底色过渡），位移与文字变色参数同上；弹框打开时直接落位。
+- 触发方式分段（间隔 / 定点）复用同一套滑块回弹 + 文字延迟变色动效：滑块恒为 `AccentSoft`（无底色过渡），带 `ThumbShadow` 阴影立体感，位移与文字变色参数同上；弹框打开时直接落位。
 
 ### 6.6 提醒列表行
 
@@ -254,7 +254,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 
 ### 6.8 间隔输入框（`IntervalBox`）
 
-- 复用输入框样式，宽 `120`；仅接受数字，范围 `1–600`，失焦时空值回退最小值、超限钳制。
+- 复用输入框样式，`56 × 34`，内边距 `8, 0`；仅接受数字，范围 `1–600`，失焦时空值回退最小值、超限钳制。
 - 滚轮：累积阈值 `40` 才步进 ±1；停顿 `220ms` 清空累积；数值以 `0.16` 系数逐帧跟随目标（`diff < 0.05` 归位）。
 
 ### 6.9 Toast 弹框
@@ -286,7 +286,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 - 选中框：固定在列中央的 `SquircleBorder`（高 `32`、圆角 `10`、`AccentSoft` 底 + 1px `Accent` 边框）；列表条带以 `TranslateTransform.Y` 从框内穿过，选中行恒落在选中框内；可见 5 行始终由循环序列填满（如选中 `00` 时上方显示 `23`、`22`，选中 `23` 时下方显示 `00`、`01`），另备 1 行缓冲行供滑动进出。
 - 行样式：行高 `32` 内文字水平、垂直居中；选中行 `Accent` + `SemiBold`；非选中行 `Text`，按与选中行的距离弱化不透明度（±1 行 `0.55`、±2 行 `0.28`、更远 `0`，见 1.2 派生透明度）。
 - 交互：鼠标滚轮作用于指针悬停的列，每 `120` 单位走一步（上滚 +1、下滚 -1，余量保留），停顿 `220ms` 清空累积；两列首尾循环（`00↔23`、`00↔59`）；点击可见行跳到该行；变化即时触发 `TimeChanged`，由宿主写回触发胶囊文本（`HH:mm`）。
-- 触发胶囊 `TimePillButton`：`64 × 34`（定点时刻 `72 × 34`），圆角 `10`，`HoverBack` 底，1px `Border`，字号 `13` 居中；hover 边框 `BorderHover`；打开态（`Tag="Open"`）边框 `Accent`；`Cursor=Hand`、`Focusable=False`。
+- 触发胶囊 `TimePillButton`：`64 × 34`（定点时刻同为 `64 × 34`），圆角 `10`，`HoverBack` 底，1px `Border`，字号 `13` 居中；hover 边框 `BorderHover`；打开态（`Tag="Open"`）边框 `Accent`；`Cursor=Hand`、`Focusable=False`。
 - 浮层：选择器以窗口内 overlay 呈现（宿主根布局中的透明点击捕获层 + 卡片），锚定触发胶囊并在窗口边界内钳制、下方空间不足时上翻；点击外部或 Esc 关闭，关闭不撤销。
 
 ## 7. 动效
@@ -297,7 +297,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 分段滑块位移 | 延迟 `0.02s`，`0.32s`，`KeySpline(0.30, 1.28, 0.56, 1)`（动作类型 / 触发方式共用） |
 | 分段滑块底色 | 延迟 `0.06s`，`0.20s` 线性 |
 | 分段文字/图标颜色 | 延迟 `0.07s`，`0.18s`，`KeySpline(0.25, 0.1, 0.25, 1)`（动作类型 / 触发方式共用） |
-| 胶囊按钮按压 | 按下 `0.08s` 缩放至 `0.93`；释放 `0.18s` `BackEase(Amplitude 0.25, EaseOut)` 回弹至 `1` |
+| 胶囊按钮按压 | 按下 `0.08s` `CubicEase(EaseIn)` 缩放至 `0.86`；释放 `0.26s` `BackEase(Amplitude 0.6, EaseOut)` 回弹至 `1` |
 | 地址字段显隐 | 无动画，直接切换 `Visibility` |
 | 间隔滚轮惯性 | 阈值 `40`，停顿重置 `220ms`，每帧 `shown += diff * 0.16`，`|diff| < 0.05` 归位 |
 | 滚轮时间选择器滑动 | 阈值 `120` 一步（余量保留），停顿重置 `220ms`，列表条带 `0.18s` `CubicEase(EaseOut)` 平移，连续滚动从当前视觉位置续接 |
@@ -430,7 +430,7 @@ Window 520 × 600（内容即窗口，无投影留白）
     "rowMinHeight": 46,
     "rowGap": 10,
     "timePill": { "width": 64, "height": 34, "radius": 10 },
-    "timePillButton": { "width": 64, "height": 34, "modalWidth": 72, "radius": 10 },
+    "timePillButton": { "width": 64, "height": 34, "radius": 10 },
     "timePicker": { "columnWidth": 56, "rowHeight": 32, "visibleRows": 5, "cardRadius": 16, "cardPadding": [8, 10], "selectionRadius": 10 },
     "toggle": { "width": 40, "height": 23, "knob": 18, "knobInset": 2.5, "travel": 17 },
     "stepper": { "button": [30, 30], "valueWidth": 42, "iconFont": 16 },
@@ -447,7 +447,7 @@ Window 520 × 600（内容即窗口，无投影留白）
     "fieldLabelGap": 7,
     "segmented": { "height": 40, "radius": 12, "padding": 3, "thumbRadius": 9 },
     "input": { "height": 40, "radius": 12, "paddingX": 13, "placeholderInset": 15 },
-    "intervalBoxWidth": 120,
+    "intervalBox": { "width": 56, "height": 34, "paddingX": 8 },
     "confirmModal": { "width": 360, "radius": 16, "padding": [22, 20, 22, 20] },
     "toast": { "padding": 16, "radius": 16, "iconBox": 42, "iconBoxRadius": 13, "icon": 22, "close": 26 },
     "toastFoot": { "marginTop": 14, "paddingTop": 12 },
@@ -461,7 +461,7 @@ Window 520 × 600（内容即窗口，无投影留白）
     "segTextColor": { "delay": 0.07, "duration": 0.18, "spline": [0.25, 0.1, 0.25, 1] },
     "intervalWheel": { "threshold": 40, "settleMs": 220, "follow": 0.16, "snapThreshold": 0.05 },
     "pickerWheel": { "stepDelta": 120, "settleMs": 220, "slide": 0.18, "easing": "CubicEase(EaseOut)" },
-    "buttonPress": { "pressDuration": 0.08, "pressScale": 0.93, "releaseDuration": 0.18, "releaseEasing": "BackEase(0.25, EaseOut)" }
+    "buttonPress": { "pressDuration": 0.08, "pressScale": 0.86, "pressEasing": "CubicEase(EaseIn)", "releaseDuration": 0.26, "releaseEasing": "BackEase(0.6, EaseOut)" }
   }
 }
 ```

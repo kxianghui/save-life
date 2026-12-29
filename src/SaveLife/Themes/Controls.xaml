@@ -223,15 +223,24 @@
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentSoftHover}" />
               <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource Accent}" />
+              <Setter Property="Foreground" Value="{StaticResource Accent}" />
               <Trigger.EnterActions>
                 <BeginStoryboard>
                   <Storyboard>
                     <DoubleAnimation Storyboard.TargetName="Bg"
                             Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleX)"
-                            To="0.93" Duration="0:0:0.08" />
+                            To="0.86" Duration="0:0:0.08">
+                      <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseIn" />
+                      </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
                     <DoubleAnimation Storyboard.TargetName="Bg"
                             Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleY)"
-                            To="0.93" Duration="0:0:0.08" />
+                            To="0.86" Duration="0:0:0.08">
+                      <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseIn" />
+                      </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
                   </Storyboard>
                 </BeginStoryboard>
               </Trigger.EnterActions>
@@ -240,16 +249,16 @@
                   <Storyboard>
                     <DoubleAnimation Storyboard.TargetName="Bg"
                             Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleX)"
-                            To="1" Duration="0:0:0.18">
+                            To="1" Duration="0:0:0.26">
                       <DoubleAnimation.EasingFunction>
-                        <BackEase Amplitude="0.25" EasingMode="EaseOut" />
+                        <BackEase Amplitude="0.6" EasingMode="EaseOut" />
                       </DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
                     <DoubleAnimation Storyboard.TargetName="Bg"
                             Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleY)"
-                            To="1" Duration="0:0:0.18">
+                            To="1" Duration="0:0:0.26">
                       <DoubleAnimation.EasingFunction>
-                        <BackEase Amplitude="0.25" EasingMode="EaseOut" />
+                        <BackEase Amplitude="0.6" EasingMode="EaseOut" />
                       </DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
                   </Storyboard>
