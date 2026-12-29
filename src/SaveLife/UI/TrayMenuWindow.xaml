@@ -88,7 +88,7 @@
                  Effect="{StaticResource AppIconShadow}" />
           <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
             <TextBlock Text="Save Life" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
-            <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
+            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
               <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="{StaticResource Success}" VerticalAlignment="Center" />
               <TextBlock x:Name="StatusText" FontSize="11" Foreground="{StaticResource Muted}" Margin="5,0,0,0" />
             </StackPanel>

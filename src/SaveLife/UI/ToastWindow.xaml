@@ -46,7 +46,7 @@
                        FontWeight="SemiBold"
                        Foreground="{StaticResource Text}"
                        TextWrapping="Wrap"
-                       LineHeight="19.8"
+                       LineHeight="21"
                        LineStackingStrategy="BlockLineHeight" />
             <Grid x:Name="UrlRow" Margin="0,6,0,0" Visibility="Collapsed">
               <Grid.ColumnDefinitions>

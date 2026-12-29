@@ -27,13 +27,15 @@
 | `BorderHover` | `#CBC9BC` | 输入框 / 次级按钮 hover 边框 |
 | `Text` | `#2C332E` | 主文本：标题、正文、按钮文字、列表行 |
 | `Muted` | `#73796F` | 次要文本：副标题、提示、单位、表头式说明、占位图标 |
-| `Label` | `#58635B` | 表单字段标签、弹框说明文字、间隔单位 |
+| `Label` | `#58635B` | 表单字段标签、弹框说明文字 |
 | `Accent` | `#5E8C6A` | 主按钮填充、开关开启轨道、选中徽章文字、输入焦点边框、链接式计数 |
 | `AccentHover` | `#4F7C5B` | 主按钮 hover |
 | `AccentPressed` | `#42704E` | 主按钮按下 |
 | `AccentSoft` | `#E7F0E8` | 徽章「弹窗」底、状态胶囊底、图标按钮 hover 底、分段滑块（弹窗态） |
 | `AccentSoftHover` | `#DDEBE0` | 添加按钮 hover |
+| `AccentSoftPressed` | `#D1E4D8` | 添加按钮按下 |
 | `HoverBack` | `#F0F4EE` | 列表行 hover、时间胶囊背景、间隔胶囊背景、次级按钮 hover、步进器 hover |
+| `SecondaryPressed` | `#E9E8E0` | 次级按钮 / 时间胶囊按下 |
 | `DisabledBack` | `#EEEEE8` | 禁用填充 |
 | `DisabledText` | `#A9AFA5` | 禁用文字、输入占位符颜色 |
 | `Success` | `#3E8E5A` | 启用状态图标、状态圆点 |
@@ -45,6 +47,7 @@
 | `SandFore` | `#8C6D3F` | 徽章「网页」文字、网页弹框图标色、分段文字（网页态） |
 | `SandFill` | `#8C6D3F` | 「打开网页」按钮填充 |
 | `SandFillHover` | `#7A5E36` | 「打开网页」按钮 hover |
+| `SandFillPressed` | `#6A5230` | 「打开网页」按钮按下 |
 | `SegBack` | `#F1F0E9` | 分段选择控件轨道背景 |
 | `ToggleOff` | `#DCDDD3` | 开关关闭轨道 |
 | `Scrim` | `#572C332E` | 弹框遮罩（`#2C332E` @ 34% 透明度） |
@@ -117,13 +120,13 @@ Window 520 × 600（内容即窗口，无投影留白）
 | Header 应用图标 | `44 × 44`（源图 `/Assets/app.png`） |
 | Header 标题 / 副标题 | `16 SemiBold` / `12`，副标题上距 `3` |
 | 状态胶囊 | 圆角 `14`，内边距 `12, 6`；圆点 `7`（光晕 `13`），文字距圆点 `6`；运行中 `AccentSoft` 底 + `Accent` 文字，已暂停 `HoverBack` 底 + `Muted` 文字 |
-| 状态切换按钮（`StatusToggleButton`） | 高 `28`，圆角 `14`，内边距 `10, 0`，字号 `12`；图标 `12`（线宽 `2`），距文字 `5`；运行中显示「暂停」+ `IcoPause`，已暂停显示「继续」+ `IcoPlay`；与状态胶囊、关闭按钮间距 `8` |
-| 卡片 | 圆角 `16`，边框 `1px`，内边距 `16, 6, 16, 8`，卡片间距 `14` |
+| 状态切换按钮（`StatusToggleButton`） | 高 `28`，圆角 `14`，内边距 `10, 0`，字号 `12 Medium`；图标 `12`（线宽 `2`），距文字 `5`；运行中显示「暂停」+ `IcoPause`，已暂停显示「继续」+ `IcoPlay`；与状态胶囊、关闭按钮间距 `8` |
+| 卡片 | 圆角 `16`，边框 `1px`；基础设置卡内边距 `16, 6, 16, 0`（末行内容距分隔线与卡片底边均为 `6`），提醒列表卡 `16, 6, 16, 8`；卡片间距 `14` |
 | 卡片标题 | `13 SemiBold`，上 `10` 下 `6`（列表卡片含标题行的上 `10` 下 `8`） |
 | 设置行 | `MinHeight = 46`，左右两端对齐 |
 | 行内分隔线 | 高 `1`，`Border`，Opacity `0.8` |
 | 时间胶囊 | `64 × 34`，圆角 `10`，字号 `13` 居中；分隔字「至」`12 Muted`，左右各 `8` |
-| 时间胶囊按钮（`TimePillButton`） | `64 × 34`（定点时刻胶囊同为 `64 × 34`），圆角 `10`，内边距 `8, 0`，字号 `13` 居中；hover 边框 `BorderHover`，打开态边框 `Accent` |
+| 时间胶囊按钮（`TimePillButton`） | `64 × 34`（定点时刻胶囊同为 `64 × 34`），圆角 `10`，内边距 `8, 0`，字号 `13` 居中；hover 边框 `BorderHover`；按下背景 `SecondaryPressed`；打开态边框 `Accent` |
 | 时间选择器（`TimePicker`） | 卡片圆角 `16`，1px `Border`，内边距 `8, 10`，无投影；列宽 `56`、行高 `32`、视口 `5` 行（列高 `160`）；「:」`15 SemiBold Muted`，左右各 `2`；选中框高 `32`（= 行高）、圆角 `10`、`AccentSoft` 底 + 1px `Accent` 边框；行字号 `13.5`，选中行 `Accent SemiBold` |
 | 开关 | `40 × 23`，圆角 `11.5`；圆点 `18`，边距 `2.5`，行程 `17` |
 | 步进器 | 容器圆角 `10` + 1px 边框；± 按钮 `30 × 30`，字号 `16`；数值宽 `42`，字号 `13`；单位 `12`，左距 `8` |
@@ -135,24 +138,24 @@ Window 520 × 600（内容即窗口，无投影留白）
 | Footer 自启标签 | 字号 `13`，距开关 `9`；关于图标按钮与标签间距 `8` |
 | Footer 按钮 | padding `20, 9`，圆角 `10`，字号 `13`，按钮间距 `10` |
 | 编辑弹框 | 宽 `420`，圆角 `16`，内边距 `22, 20, 22, 22` |
-| 编辑弹框头部 | 下距 `18`；标题 `16 SemiBold`；副标题 `12 Muted`，上距 `4`；关闭按钮 `28`，偏移 `-3, -4` |
+| 编辑弹框头部 | 下距 `18`；标题 `16 SemiBold`；副标题 `12 Muted`，上距 `3`；关闭按钮 `28`，偏移 `-3, -4` |
 | 表单字段 | 字段下距 `16`；标签 `12.5 Medium`（`Label`），下距 `7`；提示/计数 `11`（`Muted`） |
 | 分段选择 | 高 `40`，圆角 `12`，padding `3`；滑块圆角 `9`；项字号 `13`，图标 `14`，间距 `5` |
-| 触发方式分段 | 高 `30`，圆角 `10`，padding `2`；总宽 `112`（两列各 `56`）；滑块圆角 `8`，`AccentSoft` 底；项字号 `12` |
+| 触发方式分段 | 高 `30`，圆角 `10`，padding `2`；总宽 `112`（两列各 `56`）；滑块圆角 `8`，`AccentSoft` 底；项字号 `13`；与左侧 `34` 高输入框垂直居中对齐（上距 `2`） |
 | 输入框 | 高 `40`，圆角 `12`，内边距 `13, 0`，字号 `13.5`；占位符左偏移 `15` |
-| 二次确认选项行 | 顶部分隔线；上下间距各 `13`；说明行高 `15.4` |
-| 间隔输入框 | `56 × 34`，内边距 `8, 0`（复用输入框样式）；单位 `13 Label`，左距 `8` |
+| 二次确认选项行 | 顶部分隔线；上下间距各 `13`；说明行高 `16` |
+| 间隔输入框 | `56 × 34`，内边距 `8, 0`（复用输入框样式）；单位 `12 Muted`，左距 `8`；定点「每天」前缀同为 `12 Muted`，右距 `8` |
 | 字段提示图标 | `20 × 20` 透明区域，图标 `13`（线宽 1.8），`Muted`，距标签 `4`；`InfoTip` 纯 hover 触发，无手型光标、无 hover 高亮；移出即关闭 |
 | 提示小浮框 | 浮框视觉：`CardBack` 底 + 1px `Border` 边框，圆角 `8`，内边距 `10,7`，字号 `12`，行高 `17`，`CardShadow` 轻投影；ToolTip 全局样式保持一致；`InfoTip` 移入立刻在图标正上方居中浮现（间距 `6`），多条提示逐条加 `•` 圆点、条目间距 `4` |
 | 弹框底部按钮行 | 上距 `22`，按钮间距 `10` |
 | 确认/提示弹框 | 宽 `360`，圆角 `16`，内边距 `22, 20, 22, 20`；正文 `13 Label`，行高 `20`，上距 `10`；按钮行上距 `20` |
 | Toast 卡片 | 内边距 `16`，圆角 `16`，1px 边框（内容宽度依据 `SizeToContent`） |
 | Toast 图标框 | `42 × 42`，圆角 `13`；图标 `22`（线宽 1.7） |
-| Toast 正文区 | 左距 `14`，右距 `6`；kicker `11 Muted`（下距 `3`）；正文 `15 SemiBold`，行高 `19.8`；URL 行 `12 Muted`，上距 `6`，链接图标 `13` |
+| Toast 正文区 | 左距 `14`，右距 `6`；kicker `11 Muted`（下距 `3`）；正文 `15 SemiBold`，行高 `21`；URL 行 `12 Muted`，上距 `6`，链接图标 `13` |
 | Toast 关闭按钮 | `26 × 26`，圆角 `8`，偏移 `-2, -2`；图标 `16`（线宽 1.9） |
-| Toast 底部操作区 | 上距 `14`，内边距上 `12`，顶部分隔线；按钮 `12.5 Medium`，padding `16, 8`，图标 `14`，间距 `6` |
+| Toast 底部操作区 | 上距 `14`，内边距上 `12`，顶部分隔线；按钮 `12 Medium`，padding `16, 8`，图标 `14`，间距 `6` |
 | 托盘菜单浮层 | 宽 `204`，圆角 `13`，内边距 `5`（样式稿 236 / 16 / 6，实现调小） |
-| 托盘菜单头部 | 内边距 `8, 6`；图标 `28`；标题 `13 SemiBold`，副标题 `11 Muted`，圆点 `6`，间距 `5` |
+| 托盘菜单头部 | 内边距 `8, 6`；图标 `28`；标题 `13 SemiBold`，副标题 `11 Muted`（上距 `3`），圆点 `6`，间距 `5` |
 | 托盘菜单分隔线 | 高 `1`，`Border`，Opacity `0.85`，`Margin 8, 3` |
 | 托盘菜单项 | padding `9, 6`，圆角 `8`，字号 `13`；图标 `15`，文字左距 `9` |
 
@@ -160,6 +163,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 
 - 字族：全局 `Microsoft YaHei UI`（`UiFont`）。
 - 数字（时间、间隔、步进数值）使用等宽数字对齐（样式稿 `font-variant-numeric: tabular-nums`）。
+- 行高统一约为字号的 `1.4–1.55` 倍：Toast 正文 `15 / 21`、弹框正文 `13 / 20`、提示浮框 `12 / 17`、11 号说明 `11 / 16`。
 
 | 用途 | 字号 | 字重 |
 |---|---|---|
@@ -168,7 +172,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 正则正文、按钮、列表行、菜单项、分段项 | `13` | Regular（按钮中加粗态 Medium / SemiBold） |
 | 输入框正文 | `13.5` | Regular |
 | 表单字段标签 | `12.5` | Medium |
-| 徽章、胶囊、副标题、状态文字、状态胶囊 | `12` | Regular（徽章 Medium） |
+| 徽章、胶囊、副标题、状态文字、状态胶囊、小按钮（Toast 操作 / 状态切换） | `12` | Regular（徽章、小按钮 Medium） |
 | 提示、计数、副标题说明、菜单副标题、Toast kicker | `11` | Regular |
 | 步进器 ± | `16` | Regular |
 
@@ -194,14 +198,16 @@ Window 520 × 600（内容即窗口，无投影留白）
 
 | 样式 Key | 背景 | 文字 | 圆角 / padding / 字号 | Hover | Pressed | 特殊 |
 |---|---|---|---|---|---|---|
-| `PrimaryButton` | `Accent` | 白 | `10` / `20,9` / `13` | `AccentHover` | `AccentPressed` | `PrimaryButtonShadow` |
-| `SecondaryButton` | `CardBack` + `Border` 1px | `Text` | `10` / `20,9` / `13` | 背景 `HoverBack` + 边框 `BorderHover` | — | — |
-| `DangerButton` | `Danger` | 白 | `10` / `20,9` / `13` | `DangerHover` | `DangerPressed` | `DangerButtonShadow` |
-| `SandButton` | `SandFill` | 白 | `10` / `16,8` / `12.5 Medium` | `SandFillHover` | — | `SandButtonShadow` |
-| `AddButton` | `AccentSoft` | `Accent` | `15` / `14,7` / `12 Medium` | `AccentSoftHover` | — | — |
-| `StatusToggleButton` | `CardBack` + `Border` 1px | `Text` | `14` / `10,0` / `12` | 背景 `HoverBack` + 边框 `BorderHover` | 背景 `Accent` + 边框 `Accent`，文字/图标 `White`，缩放 `0.8` | 高 `28` 胶囊，内容为「图标 + 文字」，`Focusable=False`；按压 `0.07s` 缩小（`CubicEase EaseIn`），释放 `0.32s` `BackEase(0.9, EaseOut)` 回弹，运行中/已暂停两态一致 |
+| `PrimaryButton` | `Accent` | 白 | `10` / `20,9` / `13` | `AccentHover` | `AccentPressed` | `PrimaryButtonShadow`；键盘焦点外环 |
+| `SecondaryButton` | `CardBack` + `Border` 1px | `Text` | `10` / `20,9` / `13` | 背景 `HoverBack` + 边框 `BorderHover` | 背景 `SecondaryPressed` + 边框 `BorderHover` | 键盘焦点外环 |
+| `DangerButton` | `Danger` | 白 | `10` / `20,9` / `13` | `DangerHover` | `DangerPressed` | `DangerButtonShadow`；键盘焦点外环 |
+| `SandButton` | `SandFill` | 白 | `10` / `16,8` / `12 Medium` | `SandFillHover` | `SandFillPressed` | `SandButtonShadow` |
+| `AddButton` | `AccentSoft` | `Accent` | `15` / `14,7` / `12 Medium` | `AccentSoftHover` | `AccentSoftPressed` | — |
+| `StatusToggleButton` | `CardBack` + `Border` 1px | `Text` | `14` / `10,0` / `12 Medium` | 背景 `HoverBack` + 边框 `BorderHover` | 背景 `Accent` + 边框 `Accent`，文字/图标 `White`，缩放 `0.8` | 高 `28` 胶囊，内容为「图标 + 文字」，`Focusable=False`；按压 `0.07s` 缩小（`CubicEase EaseIn`），释放 `0.32s` `BackEase(0.9, EaseOut)` 回弹，运行中/已暂停两态一致 |
 
 - 所有按钮 `Cursor=Hand`、`FocusVisualStyle={x:Null}`。
+- 键盘焦点外环：`PrimaryButton` / `SecondaryButton` / `DangerButton` 以 `IsKeyboardFocused` 显示 3px `#295E8C6A` 外环（外扩 3px、圆角 13，同输入框焦点环）；其余按钮 `Focusable=False` 不显示。
+- 按压反馈统一为背景色加深（无缩放、无过渡）；仅 `StatusToggleButton` 保留缩放回弹动效。
 
 ### 6.2 图标按钮 / 状态按钮
 
@@ -290,7 +296,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 - 选中框：固定在列中央的 `SquircleBorder`（高 `32`、圆角 `10`、`AccentSoft` 底 + 1px `Accent` 边框）；列表条带以 `TranslateTransform.Y` 从框内穿过，选中行恒落在选中框内；可见 5 行始终由循环序列填满（如选中 `00` 时上方显示 `23`、`22`，选中 `23` 时下方显示 `00`、`01`），另备 1 行缓冲行供滑动进出。
 - 行样式：行高 `32` 内文字水平、垂直居中；选中行 `Accent` + `SemiBold`；非选中行 `Text`，按与选中行的距离弱化不透明度（±1 行 `0.55`、±2 行 `0.28`、更远 `0`，见 1.2 派生透明度）。
 - 交互：鼠标滚轮作用于指针悬停的列，每 `120` 单位走一步（上滚 +1、下滚 -1，余量保留），停顿 `220ms` 清空累积；两列首尾循环（`00↔23`、`00↔59`）；点击可见行跳到该行；变化即时触发 `TimeChanged`，由宿主写回触发胶囊文本（`HH:mm`）。
-- 触发胶囊 `TimePillButton`：`64 × 34`（定点时刻同为 `64 × 34`），圆角 `10`，`HoverBack` 底，1px `Border`，字号 `13` 居中；hover 边框 `BorderHover`；打开态（`Tag="Open"`）边框 `Accent`；`Cursor=Hand`、`Focusable=False`。
+- 触发胶囊 `TimePillButton`：`64 × 34`（定点时刻同为 `64 × 34`），圆角 `10`，`HoverBack` 底，1px `Border`，字号 `13` 居中；hover 边框 `BorderHover`；按下背景 `SecondaryPressed`；打开态（`Tag="Open"`）边框 `Accent`；`Cursor=Hand`、`Focusable=False`。
 - 浮层：选择器以窗口内 overlay 呈现（宿主根布局中的透明点击捕获层 + 卡片），锚定触发胶囊并在窗口边界内钳制、下方空间不足时上翻；点击外部或 Esc 关闭，关闭不撤销。
 
 ## 7. 动效
@@ -306,6 +312,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 间隔滚轮惯性 | 阈值 `40`，停顿重置 `220ms`，每帧 `shown += diff * 0.16`，`|diff| < 0.05` 归位 |
 | 滚轮时间选择器滑动 | 阈值 `120` 一步（余量保留），停顿重置 `220ms`，列表条带 `0.18s` `CubicEase(EaseOut)` 平移，连续滚动从当前视觉位置续接 |
 | 按钮 / 行 hover | 离散状态切换，无过渡（`.15s` 样式稿过渡在 WPF 中未实现） |
+| 常规按钮按压 | 按下仅切换背景色（`AccentPressed` / `SecondaryPressed` / `DangerPressed` / `AccentSoftPressed` / `SandFillPressed`），无缩放、无过渡 |
 | Toast / 菜单出现 | 无动画 |
 
 ## 8. 已知与样式稿的差异
@@ -347,7 +354,9 @@ Window 520 × 600（内容即窗口，无投影留白）
     "accentPressed": "#42704E",
     "accentSoft": "#E7F0E8",
     "accentSoftHover": "#DDEBE0",
+    "accentSoftPressed": "#D1E4D8",
     "hoverBack": "#F0F4EE",
+    "secondaryPressed": "#E9E8E0",
     "disabledBack": "#EEEEE8",
     "disabledText": "#A9AFA5",
     "success": "#3E8E5A",
@@ -359,6 +368,7 @@ Window 520 × 600（内容即窗口，无投影留白）
     "sandFore": "#8C6D3F",
     "sandFill": "#8C6D3F",
     "sandFillHover": "#7A5E36",
+    "sandFillPressed": "#6A5230",
     "segBack": "#F1F0E9",
     "toggleOff": "#DCDDD3",
     "scrim": "#572C332E"

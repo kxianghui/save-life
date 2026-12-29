@@ -184,7 +184,7 @@
           </Grid>
 
           <!-- ===== 基础设置 ===== -->
-          <c:SquircleBorder Grid.Row="1" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,8">
+          <c:SquircleBorder Grid.Row="1" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,0">
             <StackPanel>
               <TextBlock Text="基础设置" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,10,0,6" />
 
@@ -265,10 +265,10 @@
                 Background="{StaticResource CardBack}" CornerRadius="16"
                 Padding="22,20,22,22" Visibility="Collapsed">
           <StackPanel>
-            <Grid Margin="0,0,0,14">
+            <Grid Margin="0,0,0,18">
               <StackPanel>
                 <TextBlock x:Name="ModalTitle" Text="编辑提醒" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
-                <TextBlock Text="设置这条提醒的内容与触发频率" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,4,0,0" />
+                <TextBlock Text="设置这条提醒的内容与触发频率" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,3,0,0" />
               </StackPanel>
               <Button Style="{StaticResource ModalCloseButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
                       Margin="0,-3,-4,0" ToolTip="关闭" Click="OnModalCloseClick">
@@ -277,7 +277,7 @@
             </Grid>
 
             <!-- 动作类型：分段选择（滑块带轻微回弹 + 颜色延迟切换） -->
-            <StackPanel Margin="0,0,0,10">
+            <StackPanel Margin="0,0,0,16">
               <TextBlock Text="动作类型" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" Margin="0,0,0,7" />
               <c:SquircleBorder x:Name="Segmented" Height="40" Background="{StaticResource SegBack}" CornerRadius="12" Padding="3">
                 <Grid x:Name="SegGrid" SizeChanged="OnSegGridSizeChanged">
@@ -311,7 +311,7 @@
             </StackPanel>
 
             <!-- 文案：限长 24 + 实时计数 -->
-            <StackPanel Margin="0,0,0,10">
+            <StackPanel Margin="0,0,0,16">
               <Grid Margin="0,0,0,7">
                 <TextBlock Text="文案" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" VerticalAlignment="Center" />
                 <TextBlock x:Name="TextCounter" HorizontalAlignment="Right" FontSize="11"
@@ -326,7 +326,7 @@
             </StackPanel>
 
             <!-- 地址：仅「打开网页」时显示（直接切换显隐，不做布局动画） -->
-            <StackPanel x:Name="UrlField" Margin="0,0,0,10" Visibility="Collapsed">
+            <StackPanel x:Name="UrlField" Margin="0,0,0,16" Visibility="Collapsed">
               <TextBlock Text="地址" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" Margin="0,0,0,7" />
               <TextBox x:Name="UrlInput" Style="{StaticResource InputBox}" />
               <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
@@ -337,9 +337,9 @@
               </StackPanel>
 
               <!-- 二次确认选项 -->
-              <Grid Margin="0,11,0,0">
+              <Grid Margin="0,13,0,0">
                 <Border Height="1" Background="{StaticResource Border}" VerticalAlignment="Top" />
-                <Grid Margin="0,11,0,0">
+                <Grid Margin="0,13,0,0">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -347,7 +347,7 @@
                   <StackPanel>
                     <TextBlock Text="打开前需点击确认" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" />
                     <TextBlock FontSize="11" Foreground="{StaticResource Muted}" Margin="0,3,0,0"
-                               LineHeight="15.4" LineStackingStrategy="BlockLineHeight"
+                               LineHeight="16" LineStackingStrategy="BlockLineHeight"
                                Text="开启：弹框显示「打开网页」按钮，点击后才打开&#x0a;关闭：到点自动打开网页，弹框仅显示文案" />
                   </StackPanel>
                   <c:ToggleSwitch x:Name="ConfirmToggle" Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0" />
@@ -356,7 +356,7 @@
             </StackPanel>
 
             <!-- 触发方式：间隔 / 定点（紧凑分段置于输入框右侧，右对齐） -->
-            <StackPanel Margin="0,0,0,10">
+            <StackPanel Margin="0,0,0,16">
               <StackPanel Orientation="Horizontal" Margin="0,0,0,7">
                 <TextBlock Text="触发方式" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" VerticalAlignment="Center" />
                 <c:InfoTip Margin="4,0,0,0" VerticalAlignment="Center" Text="有效值：1–360 分钟" />
@@ -375,7 +375,7 @@
                                      Width="56" Height="34" Padding="8,0"
                                      TextAlignment="Center"
                                      Minimum="1" Maximum="360" Value="45" />
-                      <TextBlock Text="分钟" FontSize="13" Foreground="{StaticResource Label}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                      <TextBlock Text="分钟" FontSize="12" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Text="在工作时段内重复提醒 · 可用滚轮调节" FontSize="11"
                                Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
@@ -384,7 +384,7 @@
                   <!-- 定点时刻：点击胶囊弹出时间选择器 -->
                   <StackPanel x:Name="FixedField" Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal">
-                      <TextBlock Text="每天" FontSize="13" Foreground="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                      <TextBlock Text="每天" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,8,0" VerticalAlignment="Center" />
                       <Button x:Name="TimePill" Style="{StaticResource TimePillButton}" Width="64" Click="OnFixedTimePillClick" />
                     </StackPanel>
                     <TextBlock Text="每天定时提醒 · 不受工作时段限制" FontSize="11"
@@ -392,7 +392,7 @@
                   </StackPanel>
                 </Grid>
 
-                <c:SquircleBorder x:Name="ScheduleSegmented" Grid.Column="1" Height="30" Margin="8,5,0,0"
+                <c:SquircleBorder x:Name="ScheduleSegmented" Grid.Column="1" Height="30" Margin="8,2,0,0"
                         VerticalAlignment="Top"
                         Background="{StaticResource SegBack}" CornerRadius="10" Padding="2">
                   <Grid x:Name="ScheduleSegGrid" Width="112">
@@ -408,10 +408,10 @@
                       </c:SquircleBorder.RenderTransform>
                     </c:SquircleBorder>
                     <Button Grid.Column="0" Style="{StaticResource SegmentButton}" Click="OnSegIntervalClick">
-                      <TextBlock x:Name="SegIntervalText" Text="间隔" FontSize="12" VerticalAlignment="Center" />
+                      <TextBlock x:Name="SegIntervalText" Text="间隔" FontSize="13" VerticalAlignment="Center" />
                     </Button>
                     <Button Grid.Column="1" Style="{StaticResource SegmentButton}" Click="OnSegFixedClick">
-                      <TextBlock x:Name="SegFixedText" Text="定点" FontSize="12" VerticalAlignment="Center" />
+                      <TextBlock x:Name="SegFixedText" Text="定点" FontSize="13" VerticalAlignment="Center" />
                     </Button>
                   </Grid>
                 </c:SquircleBorder>

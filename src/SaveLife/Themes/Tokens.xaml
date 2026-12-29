@@ -14,7 +14,9 @@
   <Color x:Key="AccentPressedColor">#42704E</Color>
   <Color x:Key="AccentSoftColor">#E7F0E8</Color>
   <Color x:Key="AccentSoftHoverColor">#DDEBE0</Color>
+  <Color x:Key="AccentSoftPressedColor">#D1E4D8</Color>
   <Color x:Key="HoverBackColor">#F0F4EE</Color>
+  <Color x:Key="SecondaryPressedColor">#E9E8E0</Color>
   <Color x:Key="DisabledBackColor">#EEEEE8</Color>
   <Color x:Key="DisabledTextColor">#A9AFA5</Color>
   <Color x:Key="SuccessColor">#3E8E5A</Color>
@@ -26,6 +28,7 @@
   <Color x:Key="SandForeColor">#8C6D3F</Color>
   <Color x:Key="SandFillColor">#8C6D3F</Color>
   <Color x:Key="SandFillHoverColor">#7A5E36</Color>
+  <Color x:Key="SandFillPressedColor">#6A5230</Color>
   <Color x:Key="SegBackColor">#F1F0E9</Color>
   <Color x:Key="ToggleOffColor">#DCDDD3</Color>
   <Color x:Key="ScrimColor">#572C332E</Color>
@@ -42,7 +45,9 @@
   <SolidColorBrush x:Key="AccentPressed" Color="{StaticResource AccentPressedColor}" />
   <SolidColorBrush x:Key="AccentSoft" Color="{StaticResource AccentSoftColor}" />
   <SolidColorBrush x:Key="AccentSoftHover" Color="{StaticResource AccentSoftHoverColor}" />
+  <SolidColorBrush x:Key="AccentSoftPressed" Color="{StaticResource AccentSoftPressedColor}" />
   <SolidColorBrush x:Key="HoverBack" Color="{StaticResource HoverBackColor}" />
+  <SolidColorBrush x:Key="SecondaryPressed" Color="{StaticResource SecondaryPressedColor}" />
   <SolidColorBrush x:Key="DisabledBack" Color="{StaticResource DisabledBackColor}" />
   <SolidColorBrush x:Key="DisabledText" Color="{StaticResource DisabledTextColor}" />
   <SolidColorBrush x:Key="Success" Color="{StaticResource SuccessColor}" />
@@ -54,6 +59,7 @@
   <SolidColorBrush x:Key="SandFore" Color="{StaticResource SandForeColor}" />
   <SolidColorBrush x:Key="SandFill" Color="{StaticResource SandFillColor}" />
   <SolidColorBrush x:Key="SandFillHover" Color="{StaticResource SandFillHoverColor}" />
+  <SolidColorBrush x:Key="SandFillPressed" Color="{StaticResource SandFillPressedColor}" />
   <SolidColorBrush x:Key="SegBack" Color="{StaticResource SegBackColor}" />
   <SolidColorBrush x:Key="ToggleOff" Color="{StaticResource ToggleOffColor}" />
   <SolidColorBrush x:Key="Scrim" Color="{StaticResource ScrimColor}" />

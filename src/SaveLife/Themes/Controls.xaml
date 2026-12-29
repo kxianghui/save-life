@@ -265,6 +265,9 @@
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource BorderHover}" />
             </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{StaticResource SecondaryPressed}" />
+            </Trigger>
             <Trigger Property="Tag" Value="Open">
               <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource Accent}" />
             </Trigger>
@@ -278,6 +281,7 @@
   <Style x:Key="StatusToggleButton" TargetType="Button">
     <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
     <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="Foreground" Value="{StaticResource Text}" />
     <Setter Property="Background" Value="{StaticResource CardBack}" />
     <Setter Property="BorderBrush" Value="{StaticResource Border}" />
@@ -366,16 +370,24 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
-                  Padding="{TemplateBinding Padding}" Effect="{StaticResource PrimaryButtonShadow}">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </c:SquircleBorder>
+          <Grid>
+            <!-- 键盘焦点外环：3px rgba(94,140,106,.16)，与输入框一致 -->
+            <c:SquircleBorder x:Name="Ring" Margin="-3" CornerRadius="13" BorderThickness="3"
+                    BorderBrush="#295E8C6A" Visibility="Collapsed" IsHitTestVisible="False" />
+            <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
+                    Padding="{TemplateBinding Padding}" Effect="{StaticResource PrimaryButtonShadow}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </c:SquircleBorder>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentHover}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentPressed}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -394,16 +406,23 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
-                  Padding="{TemplateBinding Padding}" Effect="{StaticResource DangerButtonShadow}">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </c:SquircleBorder>
+          <Grid>
+            <c:SquircleBorder x:Name="Ring" Margin="-3" CornerRadius="13" BorderThickness="3"
+                    BorderBrush="#295E8C6A" Visibility="Collapsed" IsHitTestVisible="False" />
+            <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10"
+                    Padding="{TemplateBinding Padding}" Effect="{StaticResource DangerButtonShadow}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </c:SquircleBorder>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource DangerHover}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource DangerPressed}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -424,16 +443,27 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}"
-                  CornerRadius="10" Padding="{TemplateBinding Padding}">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </c:SquircleBorder>
+          <Grid>
+            <c:SquircleBorder x:Name="Ring" Margin="-3" CornerRadius="13" BorderThickness="3"
+                    BorderBrush="#295E8C6A" Visibility="Collapsed" IsHitTestVisible="False" />
+            <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="10" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </c:SquircleBorder>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource HoverBack}" />
               <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource BorderHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{StaticResource SecondaryPressed}" />
+              <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource BorderHover}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -461,6 +491,9 @@
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentSoftHover}" />
             </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentSoftPressed}" />
+            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -469,7 +502,7 @@
 
   <Style x:Key="SandButton" TargetType="Button">
     <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="Background" Value="{StaticResource SandFill}" />
@@ -486,6 +519,9 @@
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bg" Property="Background" Value="{StaticResource SandFillHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{StaticResource SandFillPressed}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
