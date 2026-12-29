@@ -6,7 +6,8 @@ using System.Windows.Input;
 namespace SaveLife.UI.Controls;
 
 /// <summary>
-/// 字段提示图标：鼠标移入立刻在图标正下方浮现小浮框，移出关闭。
+/// 字段提示图标：鼠标移入立刻在图标正上方浮现小浮框，移出关闭。
+/// Text 含多行时按条目拆分并以圆点项目符号逐条展示。
 /// 无手型光标、无 hover 高亮，纯展示。
 /// </summary>
 public sealed class InfoTip : Control
@@ -18,7 +19,7 @@ public sealed class InfoTip : Control
         nameof(Text), typeof(string), typeof(InfoTip), new PropertyMetadata(string.Empty, OnTextChanged));
 
     private Popup? _popup;
-    private TextBlock? _textBlock;
+    private StackPanel? _lines;
 
     public string Text
     {
@@ -30,7 +31,7 @@ public sealed class InfoTip : Control
     {
         base.OnApplyTemplate();
         _popup = GetTemplateChild("PART_Popup") as Popup;
-        _textBlock = GetTemplateChild("PART_Text") as TextBlock;
+        _lines = GetTemplateChild("PART_Lines") as StackPanel;
         if (_popup != null)
         {
             _popup.PlacementTarget = this;
@@ -65,9 +66,21 @@ public sealed class InfoTip : Control
 
     private void UpdateText()
     {
-        if (_textBlock != null)
+        if (_lines == null)
         {
-            _textBlock.Text = Text;
+            return;
+        }
+
+        _lines.Children.Clear();
+        var items = Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var bullet = items.Length > 1; // 多条提示逐条加圆点，明确是独立条目
+        for (var i = 0; i < items.Length; i++)
+        {
+            _lines.Children.Add(new TextBlock
+            {
+                Text = bullet ? $"• {items[i]}" : items[i],
+                Margin = new Thickness(0, i == 0 ? 0 : 4, 0, 0),
+            });
         }
     }
 
@@ -75,7 +88,7 @@ public sealed class InfoTip : Control
     {
         // 回调中的 popupSize 为浮框卡片尺寸；PopUpRoot 四周另含 ShadowInset 透明边距
         var x = (targetSize.Width - popupSize.Width) / 2 - ShadowInset;
-        var y = targetSize.Height + Gap - ShadowInset;
+        var y = -Gap - popupSize.Height - ShadowInset;
         return [new CustomPopupPlacement(new Point(x, y), PopupPrimaryAxis.Horizontal)];
     }
 }

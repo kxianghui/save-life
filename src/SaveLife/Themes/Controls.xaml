@@ -80,12 +80,17 @@
                                   CornerRadius="8"
                                   Padding="10,7"
                                   Effect="{StaticResource CardShadow}">
-                  <TextBlock x:Name="PART_Text"
-                             FontFamily="{StaticResource UiFont}"
-                             FontSize="12"
-                             Foreground="{StaticResource Text}"
-                             LineHeight="17"
-                             TextWrapping="Wrap" />
+                  <StackPanel x:Name="PART_Lines">
+                    <StackPanel.Resources>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+                        <Setter Property="FontSize" Value="12" />
+                        <Setter Property="Foreground" Value="{StaticResource Text}" />
+                        <Setter Property="LineHeight" Value="17" />
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                      </Style>
+                    </StackPanel.Resources>
+                  </StackPanel>
                 </c:SquircleBorder>
               </Grid>
             </Popup>
