@@ -397,7 +397,11 @@
                       <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <c:SquircleBorder x:Name="ScheduleThumb" Grid.Column="0" CornerRadius="8"
-                            Background="{StaticResource AccentSoft}" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" />
+                            Background="{StaticResource AccentSoft}" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                      <c:SquircleBorder.RenderTransform>
+                        <TranslateTransform x:Name="ScheduleThumbTransform" X="0" />
+                      </c:SquircleBorder.RenderTransform>
+                    </c:SquircleBorder>
                     <Button Grid.Column="0" Style="{StaticResource SegmentButton}" Click="OnSegIntervalClick">
                       <TextBlock x:Name="SegIntervalText" Text="间隔" FontSize="12" VerticalAlignment="Center" />
                     </Button>

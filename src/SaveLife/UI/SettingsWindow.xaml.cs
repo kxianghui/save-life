@@ -49,6 +49,13 @@ public sealed partial class SettingsWindow : Window
     private bool _thumbAnimating;
     private int _segGen;
 
+    // 触发方式分段选择的状态
+    private readonly SolidColorBrush _intervalBrush;
+    private readonly SolidColorBrush _fixedBrush;
+    private Color _intervalColor;
+    private Color _fixedColor;
+    private int _scheduleGen;
+
     // 确认/提示弹框的结果（仅在 UI 线程访问）。
     private TaskCompletionSource<bool>? _dialogResult;
 
@@ -84,6 +91,12 @@ public sealed partial class SettingsWindow : Window
         SegWebIcon.Foreground = _webBrush;
         _popupColor = mutedColor;
         _webColor = mutedColor;
+        _intervalBrush = new SolidColorBrush(mutedColor);
+        _fixedBrush = new SolidColorBrush(mutedColor);
+        SegIntervalText.Foreground = _intervalBrush;
+        SegFixedText.Foreground = _fixedBrush;
+        _intervalColor = mutedColor;
+        _fixedColor = mutedColor;
         _thumbColor = (Color)FindResource("AccentSoftColor");
         SegThumbBrush.Color = _thumbColor;
     }
@@ -546,9 +559,9 @@ public sealed partial class SettingsWindow : Window
             return;
         }
 
-        AnimateBrush(SegThumbBrush, thumbFrom, thumbTo, TimeSpan.FromSeconds(0.20), TimeSpan.FromSeconds(0.06), spline: null, gen);
-        AnimateBrush(_popupBrush, popupFrom, popupTo, TimeSpan.FromSeconds(0.18), TimeSpan.FromSeconds(0.07), EaseSpline, gen);
-        AnimateBrush(_webBrush, webFrom, webTo, TimeSpan.FromSeconds(0.18), TimeSpan.FromSeconds(0.07), EaseSpline, gen);
+        AnimateBrush(SegThumbBrush, thumbFrom, thumbTo, TimeSpan.FromSeconds(0.20), TimeSpan.FromSeconds(0.06), spline: null, gen, () => _segGen);
+        AnimateBrush(_popupBrush, popupFrom, popupTo, TimeSpan.FromSeconds(0.18), TimeSpan.FromSeconds(0.07), EaseSpline, gen, () => _segGen);
+        AnimateBrush(_webBrush, webFrom, webTo, TimeSpan.FromSeconds(0.18), TimeSpan.FromSeconds(0.07), EaseSpline, gen, () => _segGen);
 
         var half = SegGrid.ActualWidth / 2;
         if (half <= 0)
@@ -589,7 +602,7 @@ public sealed partial class SettingsWindow : Window
         brush.Color = color;
     }
 
-    private void AnimateBrush(SolidColorBrush brush, Color from, Color to, TimeSpan duration, TimeSpan delay, KeySpline? spline, int gen)
+    private void AnimateBrush(SolidColorBrush brush, Color from, Color to, TimeSpan duration, TimeSpan delay, KeySpline? spline, int gen, Func<int> currentGen)
     {
         ColorAnimationBase animation;
         if (spline is null)
@@ -614,7 +627,7 @@ public sealed partial class SettingsWindow : Window
 
         animation.Completed += (_, _) =>
         {
-            if (gen != _segGen)
+            if (gen != currentGen())
             {
                 return;
             }
@@ -639,13 +652,13 @@ public sealed partial class SettingsWindow : Window
         SegThumbTransform.X = _thumbX;
     }
 
-    // ===== 触发方式：间隔 / 定点 =====
+    // ===== 触发方式：间隔 / 定点（动效与动作类型分段一致） =====
 
-    private void OnSegIntervalClick(object sender, RoutedEventArgs e) => SetScheduleKind(fixedTime: false);
+    private void OnSegIntervalClick(object sender, RoutedEventArgs e) => SetScheduleKind(fixedTime: false, animate: true);
 
-    private void OnSegFixedClick(object sender, RoutedEventArgs e) => SetScheduleKind(fixedTime: true);
+    private void OnSegFixedClick(object sender, RoutedEventArgs e) => SetScheduleKind(fixedTime: true, animate: true);
 
-    private void SetScheduleKind(bool fixedTime)
+    private void SetScheduleKind(bool fixedTime, bool animate = false)
     {
         if (!fixedTime)
         {
@@ -656,13 +669,81 @@ public sealed partial class SettingsWindow : Window
 
         SegIntervalText.FontWeight = fixedTime ? FontWeights.Normal : FontWeights.SemiBold;
         SegFixedText.FontWeight = fixedTime ? FontWeights.SemiBold : FontWeights.Normal;
-        SegIntervalText.Foreground = (Brush)FindResource(fixedTime ? "Muted" : "Accent");
-        SegFixedText.Foreground = (Brush)FindResource(fixedTime ? "Accent" : "Muted");
 
-        Grid.SetColumn(ScheduleThumb, fixedTime ? 1 : 0);
+        var intervalTo = (Color)FindResource(fixedTime ? "MutedColor" : "AccentColor");
+        var fixedTo = (Color)FindResource(fixedTime ? "AccentColor" : "MutedColor");
+        var intervalFrom = _intervalColor;
+        var fixedFrom = _fixedColor;
+        _intervalColor = intervalTo;
+        _fixedColor = fixedTo;
+
+        var gen = ++_scheduleGen;
+        if (!animate)
+        {
+            ApplyBrush(_intervalBrush, intervalTo);
+            ApplyBrush(_fixedBrush, fixedTo);
+            SnapScheduleThumbX(fixedTime);
+        }
+        else
+        {
+            AnimateBrush(_intervalBrush, intervalFrom, intervalTo, TimeSpan.FromSeconds(0.18), TimeSpan.FromSeconds(0.07), EaseSpline, gen, () => _scheduleGen);
+            AnimateBrush(_fixedBrush, fixedFrom, fixedTo, TimeSpan.FromSeconds(0.18), TimeSpan.FromSeconds(0.07), EaseSpline, gen, () => _scheduleGen);
+            AnimateScheduleThumb(fixedTime, gen);
+        }
 
         IntervalField.Visibility = fixedTime ? Visibility.Collapsed : Visibility.Visible;
         FixedField.Visibility = fixedTime ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private double ScheduleHalfWidth()
+    {
+        // 模态框折叠时 ActualWidth 为 0，回退到 XAML 固定宽度 112
+        var width = ScheduleSegGrid.ActualWidth > 0 ? ScheduleSegGrid.ActualWidth : ScheduleSegGrid.Width;
+        return width / 2;
+    }
+
+    private void SnapScheduleThumbX(bool fixedTime)
+    {
+        var half = ScheduleHalfWidth();
+        if (half <= 0)
+        {
+            return;
+        }
+
+        ScheduleThumb.Width = half;
+        ScheduleThumbTransform.BeginAnimation(TranslateTransform.XProperty, null);
+        ScheduleThumbTransform.X = fixedTime ? half : 0;
+    }
+
+    private void AnimateScheduleThumb(bool fixedTime, int gen)
+    {
+        var half = ScheduleHalfWidth();
+        if (half <= 0)
+        {
+            return;
+        }
+
+        ScheduleThumb.Width = half;
+        var from = ScheduleThumbTransform.X;
+        var target = fixedTime ? half : 0;
+        var slide = new DoubleAnimationUsingKeyFrames
+        {
+            BeginTime = TimeSpan.FromSeconds(0.02),
+            FillBehavior = FillBehavior.HoldEnd,
+        };
+        slide.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        slide.KeyFrames.Add(new SplineDoubleKeyFrame(target, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.32)), ThumbSpline));
+        slide.Completed += (_, _) =>
+        {
+            if (gen != _scheduleGen)
+            {
+                return;
+            }
+
+            ScheduleThumbTransform.BeginAnimation(TranslateTransform.XProperty, null);
+            ScheduleThumbTransform.X = target;
+        };
+        ScheduleThumbTransform.BeginAnimation(TranslateTransform.XProperty, slide);
     }
 
     // ===== 地址字段：显隐切换 =====

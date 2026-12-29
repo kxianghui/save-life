@@ -137,6 +137,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 编辑弹框头部 | 下距 `18`；标题 `16 SemiBold`；副标题 `12 Muted`，上距 `4`；关闭按钮 `28`，偏移 `-3, -4` |
 | 表单字段 | 字段下距 `16`；标签 `12.5 Medium`（`Label`），下距 `7`；提示/计数 `11`（`Muted`） |
 | 分段选择 | 高 `40`，圆角 `12`，padding `3`；滑块圆角 `9`；项字号 `13`，图标 `14`，间距 `5` |
+| 触发方式分段 | 高 `30`，圆角 `10`，padding `2`；总宽 `112`（两列各 `56`）；滑块圆角 `8`，`AccentSoft` 底；项字号 `12` |
 | 输入框 | 高 `40`，圆角 `12`，内边距 `13, 0`，字号 `13.5`；占位符左偏移 `15` |
 | 二次确认选项行 | 顶部分隔线；上下间距各 `13`；说明行高 `15.4` |
 | 间隔输入框 | 宽 `120`（复用输入框样式），单位 `13 Label`，左距 `8` |
@@ -195,7 +196,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | `DangerButton` | `Danger` | 白 | `10` / `20,9` / `13` | `DangerHover` | `DangerPressed` | `DangerButtonShadow` |
 | `SandButton` | `SandFill` | 白 | `10` / `16,8` / `12.5 Medium` | `SandFillHover` | — | `SandButtonShadow` |
 | `AddButton` | `AccentSoft` | `Accent` | `15` / `14,7` / `12 Medium` | `AccentSoftHover` | — | — |
-| `StatusToggleButton` | `CardBack` + `Border` 1px | `Text` | `14` / `10,0` / `12` | 背景 `HoverBack` + 边框 `BorderHover` | — | 高 `28` 胶囊，内容为「图标 + 文字」，`Focusable=False` |
+| `StatusToggleButton` | `CardBack` + `Border` 1px | `Text` | `14` / `10,0` / `12` | 背景 `HoverBack` + 边框 `BorderHover` | 背景 `AccentSoftHover` + 边框 `Accent`，缩放 `0.93` | 高 `28` 胶囊，内容为「图标 + 文字」，`Focusable=False`；按压缩小 `0.08s`，释放 `0.18s` `BackEase(0.25, EaseOut)` 回弹 |
 
 - 所有按钮 `Cursor=Hand`、`FocusVisualStyle={x:Null}`。
 
@@ -225,7 +226,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 - 圆点 `18`，白色，边距 `2.5`，`KnobShadow`；开启时横向位移 `17`。
 - 开/关切换：`0.18s`，`BackEase`（Amplitude `0.25`，EaseOut）；初始应用不做动画。
 
-### 6.5 分段选择（动作类型）
+### 6.5 分段选择（动作类型 / 触发方式）
 
 - 轨道高 `40`，背景 `SegBack`，圆角 `12`，内边距 `3`；两等分列。
 - 滑块圆角 `9`，`ThumbShadow`；弹窗态 `AccentSoft`，网页态 `SandSoft`。
@@ -233,6 +234,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 - 滑块位移：`0.32s`，`KeySpline(0.30, 1.28, 0.56, 1)`（轻微回弹），起始延迟 `0.02s`。
 - 滑块底色切换：`0.20s`（延迟 `0.06s`）；文字/图标颜色切换：`0.18s` CSS ease（延迟 `0.07s`）——形成「微迟滞」。
 - 初始/无动画切换直接落位。
+- 触发方式分段（间隔 / 定点）复用同一套滑块回弹 + 文字延迟变色动效：滑块恒为 `AccentSoft`（无底色过渡），位移与文字变色参数同上；弹框打开时直接落位。
 
 ### 6.6 提醒列表行
 
@@ -292,9 +294,10 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 动效 | 参数 |
 |---|---|
 | 开关滑动 | `0.18s`，`BackEase(Amplitude 0.25, EaseOut)`，位移 `0 ↔ 17` |
-| 分段滑块位移 | 延迟 `0.02s`，`0.32s`，`KeySpline(0.30, 1.28, 0.56, 1)` |
+| 分段滑块位移 | 延迟 `0.02s`，`0.32s`，`KeySpline(0.30, 1.28, 0.56, 1)`（动作类型 / 触发方式共用） |
 | 分段滑块底色 | 延迟 `0.06s`，`0.20s` 线性 |
-| 分段文字/图标颜色 | 延迟 `0.07s`，`0.18s`，`KeySpline(0.25, 0.1, 0.25, 1)` |
+| 分段文字/图标颜色 | 延迟 `0.07s`，`0.18s`，`KeySpline(0.25, 0.1, 0.25, 1)`（动作类型 / 触发方式共用） |
+| 胶囊按钮按压 | 按下 `0.08s` 缩放至 `0.93`；释放 `0.18s` `BackEase(Amplitude 0.25, EaseOut)` 回弹至 `1` |
 | 地址字段显隐 | 无动画，直接切换 `Visibility` |
 | 间隔滚轮惯性 | 阈值 `40`，停顿重置 `220ms`，每帧 `shown += diff * 0.16`，`|diff| < 0.05` 归位 |
 | 滚轮时间选择器滑动 | 阈值 `120` 一步（余量保留），停顿重置 `220ms`，列表条带 `0.18s` `CubicEase(EaseOut)` 平移，连续滚动从当前视觉位置续接 |
@@ -457,7 +460,8 @@ Window 520 × 600（内容即窗口，无投影留白）
     "segThumbColor": { "delay": 0.06, "duration": 0.20 },
     "segTextColor": { "delay": 0.07, "duration": 0.18, "spline": [0.25, 0.1, 0.25, 1] },
     "intervalWheel": { "threshold": 40, "settleMs": 220, "follow": 0.16, "snapThreshold": 0.05 },
-    "pickerWheel": { "stepDelta": 120, "settleMs": 220, "slide": 0.18, "easing": "CubicEase(EaseOut)" }
+    "pickerWheel": { "stepDelta": 120, "settleMs": 220, "slide": 0.18, "easing": "CubicEase(EaseOut)" },
+    "buttonPress": { "pressDuration": 0.08, "pressScale": 0.93, "releaseDuration": 0.18, "releaseEasing": "BackEase(0.25, EaseOut)" }
   }
 }
 ```
