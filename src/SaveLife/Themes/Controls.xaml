@@ -56,6 +56,48 @@
     </Setter>
   </Style>
 
+  <!-- ===== 字段提示图标：移入立刻浮现跟随指针的小浮框 ===== -->
+  <Style TargetType="{x:Type c:InfoTip}">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type c:InfoTip}">
+          <Grid Background="Transparent">
+            <Popup x:Name="PART_Popup"
+                   Placement="Relative"
+                   AllowsTransparency="True"
+                   StaysOpen="True"
+                   IsHitTestVisible="False"
+                   Focusable="False"
+                   PopupAnimation="None">
+              <Grid Margin="10">
+                <c:SquircleBorder Background="{StaticResource CardBack}"
+                                  BorderBrush="{StaticResource Border}"
+                                  BorderThickness="1"
+                                  CornerRadius="8"
+                                  Padding="10,7"
+                                  Effect="{StaticResource CardShadow}">
+                  <TextBlock x:Name="PART_Text"
+                             FontFamily="{StaticResource UiFont}"
+                             FontSize="12"
+                             Foreground="{StaticResource Text}"
+                             LineHeight="17"
+                             TextWrapping="Wrap" />
+                </c:SquircleBorder>
+              </Grid>
+            </Popup>
+            <c:IconView Width="13" Height="13" StrokeThickness="1.8"
+                        Data="{StaticResource IcoInfo}" Foreground="{StaticResource Muted}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- ===== 开关 ===== -->
   <Style TargetType="{x:Type c:ToggleSwitch}">
     <Setter Property="Cursor" Value="Hand" />
