@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using SaveLife.Models;
+using SaveLife.Tray;
 using SaveLife.UI.Controls;
 
 namespace SaveLife.UI;
@@ -17,15 +18,16 @@ namespace SaveLife.UI;
 /// </summary>
 public sealed partial class SettingsWindow : Window
 {
-    private const int AutoCloseStep = 1;
     private const int AutoCloseMax = 60;
 
     private static readonly KeySpline ThumbSpline = new(0.30, 1.28, 0.56, 1); // 轻微回弹
     private static readonly KeySpline EaseSpline = new(0.25, 0.1, 0.25, 1);   // CSS ease
 
     private readonly ObservableCollection<ReminderRowVm> _rows;
+    private readonly Action<List<ReminderItem>> _itemsChanged;
+    private readonly Action<AppConfig> _settingsSaved;
+    private double _windowMinutes;
     private readonly int _legacyInterval;
-    private int _autoCloseSeconds;
 
     private int _editingIndex = -1;
 
@@ -44,10 +46,14 @@ public sealed partial class SettingsWindow : Window
     // 确认/提示弹框的结果（仅在 UI 线程访问）。
     private TaskCompletionSource<bool>? _dialogResult;
 
-    public SettingsWindow(AppConfig config, bool paused, bool autoStartEnabled)
+    public SettingsWindow(AppConfig config, bool paused, bool autoStartEnabled,
+        Action<List<ReminderItem>> itemsChanged, Action<AppConfig> settingsSaved)
     {
         InitializeComponent();
 
+        _itemsChanged = itemsChanged;
+        _settingsSaved = settingsSaved;
+        _windowMinutes = config.TryGetWindow(out var start, out var end) ? (end - start).TotalMinutes : 0;
         _legacyInterval = config.IntervalMinutes;
         _rows = new ObservableCollection<ReminderRowVm>(config.Items.Select(i => new ReminderRowVm(CloneItem(i))));
         ReminderList.ItemsSource = _rows;
@@ -56,8 +62,7 @@ public sealed partial class SettingsWindow : Window
         WindowEndBox.Text = config.WindowEnd;
         SoundToggle.IsChecked = config.PopupSoundEnabled;
         AutoStartToggle.IsChecked = autoStartEnabled;
-        _autoCloseSeconds = Math.Clamp(config.PopupAutoCloseSeconds, 0, AutoCloseMax);
-        UpdateAutoCloseText();
+        AutoCloseInput.Value = Math.Clamp(config.PopupAutoCloseSeconds, 0, AutoCloseMax);
 
         StatusText.Text = paused ? "已暂停" : "运行中";
         StatusDot.Fill = (Brush)FindResource(paused ? "Muted" : "Success");
@@ -74,15 +79,6 @@ public sealed partial class SettingsWindow : Window
         _thumbColor = (Color)FindResource("AccentSoftColor");
         SegThumbBrush.Color = _thumbColor;
     }
-
-    /// <summary>保存后的新配置（仅当 <see cref="Saved"/> 为 true 时有效）。</summary>
-    public AppConfig? ResultConfig { get; private set; }
-
-    /// <summary>保存后的开机自启设置。</summary>
-    public bool ResultAutoStart { get; private set; }
-
-    /// <summary>用户是否点击了保存。</summary>
-    public bool Saved { get; private set; }
 
     private static ReminderItem CloneItem(ReminderItem source) => new()
     {
@@ -127,6 +123,28 @@ public sealed partial class SettingsWindow : Window
             return;
         }
 
+        // 弹框打开时不做窗口拖动（点击遮罩不应拖走设置窗口）。
+        if (Scrim.Visibility == Visibility.Visible || DialogScrim.Visibility == Visibility.Visible)
+        {
+            return;
+        }
+
+        // 仅顶部标题栏带（含四周圆角留白）可拖动窗口。
+        var headerBottom = HeaderBar.TranslatePoint(new Point(0, HeaderBar.ActualHeight), this).Y;
+        if (e.GetPosition(this).Y > headerBottom)
+        {
+            return;
+        }
+
+        // 标题栏内的按钮（如关闭按钮）不触发拖动。
+        for (var d = e.OriginalSource as DependencyObject; d is not null; d = GetParent(d))
+        {
+            if (d is System.Windows.Controls.Primitives.ButtonBase)
+            {
+                return;
+            }
+        }
+
         try
         {
             DragMove();
@@ -137,20 +155,8 @@ public sealed partial class SettingsWindow : Window
         }
     }
 
-    private void OnAutoCloseMinusClick(object sender, RoutedEventArgs e)
-    {
-        _autoCloseSeconds = Math.Max(0, _autoCloseSeconds - AutoCloseStep);
-        UpdateAutoCloseText();
-    }
-
-    private void OnAutoClosePlusClick(object sender, RoutedEventArgs e)
-    {
-        _autoCloseSeconds = Math.Min(AutoCloseMax, _autoCloseSeconds + AutoCloseStep);
-        UpdateAutoCloseText();
-    }
-
-    private void UpdateAutoCloseText() =>
-        AutoCloseValue.Text = _autoCloseSeconds.ToString(CultureInfo.InvariantCulture);
+    private static DependencyObject? GetParent(DependencyObject source) =>
+        source is Visual ? VisualTreeHelper.GetParent(source) : LogicalTreeHelper.GetParent(source);
 
     private void OnHeaderCloseClick(object sender, RoutedEventArgs e) => Close();
 
@@ -171,7 +177,7 @@ public sealed partial class SettingsWindow : Window
             IntervalMinutes = _legacyInterval,
             WindowStart = start.ToString("HH:mm", CultureInfo.InvariantCulture),
             WindowEnd = end.ToString("HH:mm", CultureInfo.InvariantCulture),
-            PopupAutoCloseSeconds = _autoCloseSeconds,
+            PopupAutoCloseSeconds = Math.Clamp(AutoCloseInput.Value, 0, AutoCloseMax),
             PopupSoundEnabled = SoundToggle.IsChecked == true,
             Items = _rows.Select(row => CloneItem(row.Item)).ToList(),
         };
@@ -182,10 +188,22 @@ public sealed partial class SettingsWindow : Window
             return;
         }
 
-        ResultConfig = result;
-        ResultAutoStart = AutoStartToggle.IsChecked == true;
-        Saved = true;
-        Close();
+        _windowMinutes = (end - start).TotalMinutes;
+        _settingsSaved(result);
+    }
+
+    private void OnAutoStartToggleClick(object sender, RoutedEventArgs e)
+    {
+        var enabled = AutoStartToggle.IsChecked == true;
+        if (StartupRegistrar.SetEnabled(enabled))
+        {
+            return;
+        }
+
+        // 写入失败时回退开关状态，避免界面与实际不一致。
+        AutoStartToggle.IsChecked = !enabled;
+        System.Windows.MessageBox.Show("无法写入开机自启注册表（可能被系统策略限制）。", "Save Life",
+            MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void ShowWarning(string message) =>
@@ -221,8 +239,13 @@ public sealed partial class SettingsWindow : Window
         if (confirmed)
         {
             _rows.Remove(vm);
+            NotifyItemsChanged();
         }
     }
+
+    /// <summary>提醒列表变更后立即应用并持久化（不依赖设置页的保存按钮）。</summary>
+    private void NotifyItemsChanged() =>
+        _itemsChanged(_rows.Select(row => CloneItem(row.Item)).ToList());
 
     // ===== 确认 / 提示弹框 =====
 
@@ -271,6 +294,7 @@ public sealed partial class SettingsWindow : Window
         var vm = (ReminderRowVm)((Button)sender).DataContext;
         vm.Item.Enabled = !vm.Item.Enabled;
         vm.Refresh();
+        NotifyItemsChanged();
     }
 
     // ===== 编辑提醒弹框 =====
@@ -348,6 +372,14 @@ public sealed partial class SettingsWindow : Window
             timeOfDay = parsedTime.ToString("HH:mm", CultureInfo.InvariantCulture);
         }
 
+        var interval = _isFixed ? 0 : Math.Clamp(IntervalInput.Value, 1, 600);
+        if (!_isFixed && _windowMinutes > 0 && interval >= _windowMinutes)
+        {
+            ShowWarning("每条提醒的间隔必须小于工作时段长度。");
+            IntervalInput.Focus();
+            return;
+        }
+
         var isNew = _editingIndex < 0;
         var target = isNew ? new ReminderItem() : _rows[_editingIndex].Item;
         target.Text = text;
@@ -358,7 +390,7 @@ public sealed partial class SettingsWindow : Window
         target.TimeOfDay = timeOfDay;
         if (!_isFixed)
         {
-            target.IntervalMinutes = Math.Clamp(IntervalInput.Value, 1, 600);
+            target.IntervalMinutes = interval;
         }
 
         if (isNew)
@@ -370,6 +402,7 @@ public sealed partial class SettingsWindow : Window
             _rows[_editingIndex].Refresh();
         }
 
+        NotifyItemsChanged();
         CloseModal();
     }
 

@@ -173,38 +173,45 @@ internal sealed class TrayController : IDisposable
             return;
         }
 
-        var window = new SettingsWindow(_config, _state.Paused, StartupRegistrar.IsEnabled());
+        var window = new SettingsWindow(_config, _state.Paused, StartupRegistrar.IsEnabled(), OnItemsChanged, OnSettingsSaved);
         _settingsWindow = window;
         try
         {
             window.ShowDialog();
-            if (!window.Saved || window.ResultConfig is null)
-            {
-                return;
-            }
-
-            _config = window.ResultConfig;
-            try
-            {
-                _store.SaveConfig(_config);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"保存配置失败：{ex.Message}", "Save Life", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
-            }
-
-            if (!StartupRegistrar.SetEnabled(window.ResultAutoStart))
-            {
-                MessageBox.Show("无法写入开机自启注册表（可能被系统策略限制）。", "Save Life", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
-            }
-
-            // 应用新配置并重算（按新间隔重新求最早网格点）。
-            _scheduler.UpdateConfig(_config);
         }
         finally
         {
             _settingsWindow = null;
         }
+    }
+
+    /// <summary>提醒列表变更即时生效：写回内存配置、持久化并重算调度。</summary>
+    private void OnItemsChanged(List<ReminderItem> items)
+    {
+        _config.Items = items;
+        SaveConfigAndUpdateScheduler();
+    }
+
+    /// <summary>基础设置点击保存后即时生效（不关闭设置窗口）。</summary>
+    private void OnSettingsSaved(AppConfig config)
+    {
+        _config = config;
+        SaveConfigAndUpdateScheduler();
+    }
+
+    private void SaveConfigAndUpdateScheduler()
+    {
+        try
+        {
+            _store.SaveConfig(_config);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"保存配置失败：{ex.Message}", "Save Life", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+        }
+
+        // 应用新配置并重算（按新间隔重新求最早网格点）。
+        _scheduler.UpdateConfig(_config);
     }
 
     private async Task RefreshHolidaysAsync()

@@ -84,7 +84,7 @@ public sealed partial class ToastWindow : Window
 
     public static ToastWindow CreatePopup(string text, AppConfig config, int stackIndex) =>
         new("Save Life · 提醒", text, url: null, showUrl: false, showOpenButton: false, isWeb: false,
-            cardWidth: 384, config, stackIndex);
+            cardWidth: 400, config, stackIndex);
 
     public static ToastWindow CreateWebConfirm(string text, string url, AppConfig config, int stackIndex) =>
         new("Save Life · 网页提醒", text, url, showUrl: true, showOpenButton: true, isWeb: true,
