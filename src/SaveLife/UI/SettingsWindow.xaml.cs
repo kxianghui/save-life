@@ -121,6 +121,24 @@ public sealed partial class SettingsWindow : Window
         }
     }
 
+    protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseDown(e);
+
+        // 点击当前获得键盘焦点的输入框之外任意位置时，让输入框失去焦点
+        // （大部分按钮/开关等控件 Focusable=False，WPF 默认不会因点击它们转移键盘焦点）
+        if (Keyboard.FocusedElement is FrameworkElement focused)
+        {
+            var point = e.GetPosition(focused);
+            var insideFocused = point.X >= 0 && point.Y >= 0
+                && point.X <= focused.ActualWidth && point.Y <= focused.ActualHeight;
+            if (!insideFocused)
+            {
+                Keyboard.ClearFocus();
+            }
+        }
+    }
+
     private void OnHeaderMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ButtonState != MouseButtonState.Pressed)
