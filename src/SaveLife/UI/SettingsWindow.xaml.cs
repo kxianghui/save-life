@@ -226,6 +226,8 @@ public sealed partial class SettingsWindow : Window
 
     private void OnSaveClick(object sender, RoutedEventArgs e)
     {
+        AutoCloseInput.Commit();
+
         var startText = ((WindowStartPill.Content as string) ?? "").Trim();
         var endText = ((WindowEndPill.Content as string) ?? "").Trim();
         if (!AppConfig.TryParseWindow(startText, out var start) || !AppConfig.TryParseWindow(endText, out var end))
@@ -370,6 +372,7 @@ public sealed partial class SettingsWindow : Window
         ModalTitle.Text = index < 0 ? "添加提醒" : "编辑提醒";
 
         TextInputBox.Text = item.Text;
+        TextInputBox.Tag = null;
         UpdateTextCounter();
         UrlInput.Text = item.TargetUrl ?? "";
         ConfirmToggle.IsChecked = item.RequireConfirm;
@@ -404,10 +407,12 @@ public sealed partial class SettingsWindow : Window
 
     private void OnModalSaveClick(object sender, RoutedEventArgs e)
     {
+        IntervalInput.Commit();
+
         var text = TextInputBox.Text.Trim();
         if (text.Length == 0)
         {
-            ShowWarning("请输入提醒文案。");
+            TextInputBox.Tag = "Error";
             TextInputBox.Focus();
             return;
         }
@@ -473,7 +478,15 @@ public sealed partial class SettingsWindow : Window
         CloseModal();
     }
 
-    private void OnTextInputChanged(object sender, TextChangedEventArgs e) => UpdateTextCounter();
+    private void OnTextInputChanged(object sender, TextChangedEventArgs e)
+    {
+        if (TextInputBox.Text.Trim().Length > 0)
+        {
+            TextInputBox.Tag = null;
+        }
+
+        UpdateTextCounter();
+    }
 
     private void UpdateTextCounter()
     {

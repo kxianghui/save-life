@@ -94,6 +94,12 @@
               <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
               <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource Accent}" />
             </Trigger>
+            <!-- Tag="Error"：必填校验失败时显示红色外圈 -->
+            <Trigger Property="Tag" Value="Error">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+              <Setter TargetName="Ring" Property="BorderBrush" Value="#29C9594C" />
+              <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource Danger}" />
+            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>

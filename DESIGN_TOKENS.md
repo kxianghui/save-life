@@ -54,6 +54,7 @@
 | 用途 | 值 | 来源 |
 |---|---|---|
 | 输入框焦点外环（`InputBox`） | `#295E8C6A`（Accent @ 16%，3px） | `rgba(94,140,106,.16)` |
+| 输入框错误外环（`InputBox` `Tag="Error"`） | `#29C9594C`（Danger @ 16%，3px） | 派生自 `Danger` |
 | 状态圆点光晕 | `#293E8E5A`（Success @ 16%） | `rgba(62,142,90,.16)` |
 | 已暂停状态圆点光晕 | `#2973796F`（Muted @ 16%） | 派生自 `Muted` |
 | 弹框遮罩 `Scrim` | `#572C332E`（Text @ 34%） | `rgba(44,51,46,.34)` |
@@ -215,6 +216,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 |---|---|---|---|
 | Default | `CardBack` | `Border` | — |
 | Focus | 同 Default | `Accent` | 3px `#295E8C6A`，外扩 3px |
+| Error（`Tag="Error"`） | 同 Default | `Danger` | 3px `#29C9594C`，外扩 3px；优先于 Focus |
 | 占位符 | — | — | 文字色 `DisabledText` |
 
 - 光标 `Text`，选区 `Accent`。
@@ -254,7 +256,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 
 ### 6.8 间隔输入框（`IntervalBox`）
 
-- 复用输入框样式，`56 × 34`，内边距 `8, 0`；仅接受数字，范围 `1–600`，失焦时空值回退最小值、超限钳制。
+- 复用输入框样式，`56 × 34`，内边距 `8, 0`；仅接受数字，范围 `1–360`。弹框自动关闭（`0–60`）与间隔输入同规则：失焦时为空或越界则回退最小值；未失焦直接保存时先执行同一校验再保存。
 - 滚轮：累积阈值 `40` 才步进 ±1；停顿 `220ms` 清空累积；数值以 `0.16` 系数逐帧跟随目标（`diff < 0.05` 归位）。
 
 ### 6.9 Toast 弹框
@@ -361,6 +363,7 @@ Window 520 × 600（内容即窗口，无投影留白）
   },
   "derived": {
     "inputFocusRing": { "hex": "#295E8C6A", "width": 3 },
+    "inputErrorRing": { "hex": "#29C9594C", "width": 3 },
     "statusDotHalo": "#293E8E5A",
     "pausedStatusDotHalo": "#2973796F",
     "scrim": { "hex": "#2C332E", "alpha": 87 },

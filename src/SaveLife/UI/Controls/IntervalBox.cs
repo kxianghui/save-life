@@ -142,13 +142,14 @@ public sealed class IntervalBox : TextBox
         }
     }
 
-    private void OnLostFocus(object sender, RoutedEventArgs e)
+    private void OnLostFocus(object sender, RoutedEventArgs e) => Commit();
+
+    /// <summary>校验当前文本：为空或不在 [Minimum, Maximum] 范围内时回退到最小值并回显。</summary>
+    public void Commit()
     {
-        // 失焦时校正并回显（空值回退到最小值）
-        var value = int.TryParse(Text, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed)
-            ? Math.Clamp(parsed, Minimum, Maximum)
-            : Minimum;
-        SnapTo(value);
+        var valid = int.TryParse(Text, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed)
+            && parsed >= Minimum && parsed <= Maximum;
+        SnapTo(valid ? parsed : Minimum);
     }
 
     private void SnapTo(int value)
