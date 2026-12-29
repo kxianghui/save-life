@@ -1,501 +1,455 @@
-# 设计 Token 规范（Portable）
+# 设计 Token 规范（Save Life · Sage 自然配色）
 
-> 本文件自包含：不引用任何工程路径、类名或外部文件。可直接作为设计/实现契约喂给其他 agent。
-> 单位：尺寸为 96 DPI 下的逻辑像素（px），字体为 pt。主题：浅色单主题。
+> 本文件自包含：沉淀自 `design/*.html` 样式稿与 `src/SaveLife/Themes/Tokens.xaml`、`Controls.xaml` 的实际实现。
+> 单位：尺寸为 WPF 设备无关像素（DIP，96 DPI 下的 px），字号为 px。主题：浅色单主题（Sage / 暖白）。
 
 ## 0. 使用规则
 
-1. 组件只允许使用本表中的 token，禁止在组件内写死颜色、圆角、间距、字号。
-2. 一个界面只使用一个主色 `Accent`，仅用于主操作、选中态、焦点态、当前进度。
-3. 语义色（Success / Danger / Pending）只用于状态表达，不用于装饰。
-4. 间距优先复用基础序列 `4 / 8 / 12 / 16 / 24`；出现新数值时先判断能否用序列组合。
-5. 圆角只有三档：控件 8、卡片 12、胶囊 16；胶囊圆角始终等于高度的一半。所有圆角统一由共享圆角路径函数生成，禁止各控件手写圆弧。
-6. 动效只用于解释状态变化，不做装饰；所有动画均为 16ms 或 40ms 定时器驱动的插值。
-7. 新增 token 时，必须同步更新本文档与机器可读 JSON，并写明语义而非具体位置。
-8. 焦点始终可见：键盘焦点用 1px 描边，主按钮上的焦点环使用白色 59% 透明度内嵌 3px。
-9. 弹层（下拉弹层、上下文菜单）必须关闭系统阴影与原生边框，用圆角 Region 裁切 HWND，并将 1px 边框内缩绘制；边框不得贴边，确保四个外圆角完整可见。
+1. 颜色、圆角、间距、字号统一引用 `Themes/Tokens.xaml` 中的资源，禁止在 XAML / C# 中写死（例外：动效插值、半透明叠加等从 token 派生的中间色，须在注释中标明来源）。
+2. 主色 `Accent`（鼠尾草绿）仅用于主操作、选中态、焦点态与启用状态；`Sand*`（沙色）仅用于「网页」类动作；`Danger` 仅用于删除与停用/失败语义。
+3. 语义色只表达状态，不做装饰。
+4. 间距优先使用基础序列 `4 / 8 / 10 / 12 / 14 / 16 / 20 / 22 / 28`。
+5. 圆角分档：控件 `10`、输入框/分段容器 `12`、卡片/弹框/窗口 `16`、胶囊 `= 高度 / 2`；圆角一律由 `SquircleBorder` 按连续圆角曲率绘制。
+6. 投影一律使用 `Tokens.xaml` 中预定义的 `DropShadowEffect` 资源，不临时创建。
+7. 动效只用于解释状态变化（开关滑动、分段滑块、滚轮惯性），不做装饰。
+8. 新增 token 时必须同步更新 `Tokens.xaml` 与本文档（含第 10 节 JSON），并写明语义而非具体位置。
+9. 样式稿 `design/*.html` 是设计意图来源；实现取值以 WPF 代码为准（个别尺寸做过紧凑化，如托盘菜单宽度 236 → 204，见第 3 节）。
 
 ## 1. 颜色
 
 ### 1.1 核心色
 
-| Token | 值 | 语义 / 使用位置 |
+| Token（x:Key） | 值 | 语义 / 使用位置 |
 |---|---|---|
-| `FormBack` | `#F6F8FB` | 窗口背景、标签栏背景、底部操作区背景 |
-| `CardBack` | `#FFFFFF` | 卡片、列表、输入框、弹出菜单、空态背景 |
-| `Border` | `#DFE4EB` | 卡片 1px 边框、输入框默认边框、表头底部分隔线、菜单外框 |
-| `BorderHover` | `#C1CAD6` | 输入框 / 次级按钮 hover 边框 |
-| `Text` | `#1F242C` | 主文本：文件名、按钮文字、菜单项、选中行文字 |
-| `Muted` | `#6E7784` | 次要文本：标签、表头、状态栏、副标题、后缀、提示 |
-| `Accent` | `#2F6BFF` | 主按钮填充、选中标签文字、输入焦点边框、进度条填充 |
-| `AccentHover` | `#1F5BEB` | 主按钮 hover |
-| `AccentPressed` | `#174CCD` | 主按钮按下 |
-| `AccentSoft` | `#EAF1FF` | 标签选中背景、「处理中」pill 背景、菜单 hover 背景 |
-| `SelectedBack` | `#EAF1FF` | 列表选中行背景、下拉选中项背景 |
-| `HoverBack` | `#F4F7FB` | 列表 hover 行、标签 hover、次级按钮 hover 终值 |
-| `DisabledBack` | `#F1F3F6` | 禁用按钮 / 禁用控件填充 |
-| `DisabledText` | `#A6ADB8` | 禁用按钮文字、禁用菜单项文字 |
-| `Success` | `#1F9D55` | 完成状态文字 / 图标 |
-| `SuccessSoft` | `#E8F7EE` | 「完成」pill 背景 |
-| `Danger` | `#D63B3B` | 失败状态文字 |
-| `DangerSoft` | `#FDECEC` | 「失败」pill 背景 |
-| `PendingBack` | `#EEF1F5` | 「等待」pill 背景、滚动条轨道 |
-| `PendingFore` | `#5B6472` | 「等待」pill 文字 |
-| `ScrollTrack` | `#EEF1F5` | 自定义滚动条轨道 |
-| `ScrollThumb` | `#CBD3DE` | 滚动条滑块 |
-| `ScrollThumbHover` | `#A6B1C0` | 滚动条滑块 hover / 拖拽中 |
+| `FormBack` | `#F5F4EF` | 窗口背景、设置页底色、分段容器外背景 |
+| `CardBack` | `#FFFFFF` | 卡片、弹框、输入框、弹层背景 |
+| `Border` | `#E4E3DA` | 卡片 1px 边框、输入框默认边框、分隔线、菜单外框 |
+| `BorderHover` | `#CBC9BC` | 输入框 / 次级按钮 hover 边框 |
+| `Text` | `#2C332E` | 主文本：标题、正文、按钮文字、列表行 |
+| `Muted` | `#73796F` | 次要文本：副标题、提示、单位、表头式说明、占位图标 |
+| `Label` | `#58635B` | 表单字段标签、弹框说明文字、间隔单位 |
+| `Accent` | `#5E8C6A` | 主按钮填充、开关开启轨道、选中徽章文字、输入焦点边框、链接式计数 |
+| `AccentHover` | `#4F7C5B` | 主按钮 hover |
+| `AccentPressed` | `#42704E` | 主按钮按下 |
+| `AccentSoft` | `#E7F0E8` | 徽章「弹窗」底、状态胶囊底、图标按钮 hover 底、分段滑块（弹窗态） |
+| `AccentSoftHover` | `#DDEBE0` | 添加按钮 hover |
+| `HoverBack` | `#F0F4EE` | 列表行 hover、时间胶囊背景、间隔胶囊背景、次级按钮 hover、步进器 hover |
+| `DisabledBack` | `#EEEEE8` | 禁用填充 |
+| `DisabledText` | `#A9AFA5` | 禁用文字、输入占位符颜色 |
+| `Success` | `#3E8E5A` | 启用状态图标、状态圆点 |
+| `Danger` | `#C9594C` | 删除按钮 / 停用状态图标 / 危险菜单项 |
+| `DangerHover` | `#B84F43` | 危险按钮 hover |
+| `DangerPressed` | `#A8443A` | 危险按钮按下 |
+| `DangerSoft` | `#FBEBE8` | 删除图标按钮 hover 底、停用状态按钮 hover 底、危险菜单项 hover 底 |
+| `SandSoft` | `#F3EEE2` | 徽章「网页」底、网页弹框图标底、分段滑块（网页态） |
+| `SandFore` | `#8C6D3F` | 徽章「网页」文字、网页弹框图标色、分段文字（网页态） |
+| `SandFill` | `#8C6D3F` | 「打开网页」按钮填充 |
+| `SandFillHover` | `#7A5E36` | 「打开网页」按钮 hover |
+| `SegBack` | `#F1F0E9` | 分段选择控件轨道背景 |
+| `ToggleOff` | `#DCDDD3` | 开关关闭轨道 |
+| `Scrim` | `#572C332E` | 弹框遮罩（`#2C332E` @ 34% 透明度） |
 
-### 1.2 实现补充色（必须 token 化，不得散落在组件里）
+### 1.2 派生半透明色（代码内联，须注明来源）
 
-| Token | 值 | 语义 / 使用位置 |
+| 用途 | 值 | 来源 |
 |---|---|---|
-| `ControlPressedBack` | `#E8EDF5` | 次级按钮按下填充 |
-| `ProgressTrack` | `#E2E7EF` | 进度条轨道 |
-| `EmptyIconIdle` | `#96A0AF` | 空态图标默认颜色 |
-| `EmptyIconBackIdle` | `#F1F5FA` | 空态图标默认圆形底 |
-| `FocusRingOnAccent` | `#FFFFFF` @ 59% | 主按钮键盘焦点内环 |
-| `DragHighlightBorder` | `Accent` @ 1.6px | 拖拽悬停时卡片边框 |
+| 输入框焦点外环（`InputBox`） | `#295E8C6A`（Accent @ 16%，3px） | `rgba(94,140,106,.16)` |
+| 状态圆点光晕 | `#293E8E5A`（Success @ 16%） | `rgba(62,142,90,.16)` |
+| 弹框遮罩 `Scrim` | `#572C332E`（Text @ 34%） | `rgba(44,51,46,.34)` |
+| 时间选择器非选中行（`WheelColumn`） | `Text` Opacity `0.55`（±1 行）/ `0.28`（±2 行） | 距选中行越远越弱化，±3 及以外不可见 |
 
-### 1.3 状态色映射
+### 1.3 语义色映射
 
-| 状态 | 背景 | 前景 | 附加元素 |
-|---|---|---|---|
-| 等待 | `PendingBack` | `PendingFore` | 无 |
-| 处理中 | `AccentSoft` | `Accent` | 11px 旋转圆弧 |
-| 完成 | `SuccessSoft` | `Success` | 无 |
-| 失败 | `DangerSoft` | `Danger` | 无 |
+| 语义 | 前景 / 图标 | 背景 / 容器 |
+|---|---|---|
+| 启用中 | `Success` | 透明；hover `AccentSoft` |
+| 已停用 | `Danger` | 透明；hover `DangerSoft` |
+| 动作 · 弹窗 | `Accent` | `AccentSoft` |
+| 动作 · 网页 | `SandFore` | `SandSoft` |
+| 危险操作 | `Danger` | hover `DangerSoft`；按钮填充 `Danger` |
+| 运行中状态 | `Accent` 文字 + `Success` 圆点 | `AccentSoft` 胶囊 |
 
 ## 2. 圆角
 
+> 所有圆角容器使用 `UI/Controls/SquircleBorder`（苹果风格连续圆角/超椭圆，指数 `n = 4`）绘制：
+> 直线边与圆角的衔接处曲率平滑归零，过渡比正圆弧（`n = 2`）更自然。
+> 半径为短边一半的胶囊（开关、状态胶囊、添加按钮）退化为标准半圆端。
+> 与 WPF `Border` 的差异：`CornerRadius` 为 `double`（不接受四角独立值），仅取左/上边框宽度。
+
 | Token | 值 | 使用位置 |
 |---|---|---|
-| `RadiusControl` | `8` | 按钮、输入框、下拉框、数字框、菜单外框、菜单项 hover |
-| `RadiusCard` | `12` | 工作区卡片 |
-| `RadiusPill` | `16` | 标签胶囊（高度 32，等于半高） |
-| `RadiusAppIcon` | `14` | 64×64 应用图标本体（58×58，内缩 3） |
-
-> 规则：状态 pill 的圆角 = 高度 / 2（22px 高 → 11）。滚动条滑块圆角 = 宽度 / 2。
+| `RadiusControl` | `10` | 按钮、时间胶囊、步进器容器、网页按钮、菜单浮层（按钮态） |
+| `RadiusInput` | `12` | 输入框、提醒列表行、类型徽章、间隔胶囊、分段容器 |
+| `RadiusSegment` | `9` | 分段滑块与分段项 |
+| `RadiusIcon` | `8` | 图标按钮、状态按钮、菜单项、关闭按钮 |
+| `RadiusCard` | `16` | 卡片、模态框、确认框、设置窗口、Toast 卡片 |
+| `RadiusPill` | `高度 / 2` | 开关（11.5）、状态胶囊（14）、添加按钮（15） |
+| `RadiusAppIcon` | `= 边长 × 0.30` | 应用图标渲染（44 → 13、42 → 13、28 → 8、16 → 5） |
 
 ## 3. 间距与尺寸
 
 ### 3.1 基础间距
 
-`xs=4` · `sm=8` · `md=12` · `lg=16` · `xl=24`
+`4` · `8` · `10` · `12` · `14` · `16` · `20` · `22` · `28`
 
-### 3.2 页面骨架
+### 3.2 页面骨架（设置窗口）
 
 ```
-┌──────────────────────────────────────────────────────┐
-│ TabStrip  h=52, 左起 16, 胶囊 h=32, 间距 4            │
-├──────────────────────────────────────────────────────┤
-│ 外距 16/12/16/8  ┌─────────────────────────────────┐  │
-│                  │ 工具栏 h=52（选项 … | +添加文件）│  │
-│                  │ 内边距 16                        │  │
-│                  │─────────────────────────────────│  │
-│                  │ 表头 h=36                        │  │
-│                  │ 行    h=36                       │  │
-│                  │ …                                │  │
-│                  └─────────────────────────────────┘  │
-├──────────────────────────────────────────────────────┤
-│ 进度条 h=3（底部区顶部，左右 16）                     │
-│ 状态文字 …        计数 …   [清空]  [主操作]    h=56   │
-└──────────────────────────────────────────────────────┘
+Window 520 × 600（内容即窗口，无投影留白）
+└─ 内容卡片 520 × 600，圆角 16，FormBack（无窗口投影）
+   └─ ContentRoot 内边距 20, 20, 20, 18
+      ├─ Header     44 图标 + 标题/副标题 | 状态胶囊 + 关闭按钮
+      ├─ 基础设置    卡片，Margin-Top 14
+      ├─ 提醒列表    卡片，Margin-Top 14，列表区 MaxHeight 152 可滚动
+      └─ Footer     Margin-Top 14：开机自启 + 关于 | 取消 / 保存
 ```
 
 ### 3.3 尺寸
 
-| Token / 项 | 值 |
+| 项 | 值 |
 |---|---|
-| 标签栏高度 | `52` |
-| 标签胶囊高度 | `32` |
-| 标签胶囊水平内边距合计 | `32`（文本宽 + 32） |
-| 标签左起 / 胶囊间距 | `16` / `4` |
-| 工具栏高度 | `52` |
-| 工具栏选项上下留白 | `10` |
-| 选项组：标签与控件间距 | `8` |
-| 选项组之间间距 | `24` |
-| 卡片宿主外距 | `16, 12, 16, 8` |
-| 卡片内边距 | `16` |
-| 卡片边框 | `1px` |
-| 列表表头高度 | `36` |
-| 列表行高 | `36` |
-| 列表单元格左右内边距 | `10` / `8` |
-| 列表选中 / 悬停背景内缩 | 水平 `4` / 垂直 `2` |
-| 列宽规则 | 文件列 `Fill`（占满剩余宽度），状态列固定 `140` |
-| 文件列最小宽度 | `140` |
-| 状态表头 / 状态 pill 对齐 | 水平居中 |
-| 输入控件高度 | `32` |
-| 下拉框宽度 / 窄下拉宽度 | `132` / `120` |
-| 数字框宽度 | `132` |
-| 数字框内边距 | `10` |
-| 添加按钮 | `104 × 32` |
-| 清空按钮 | `96 × 34` |
-| 主操作按钮 | `116 × 34` |
-| 底部操作区高度 | `56` |
-| 底部按钮顶部位置 | `11` |
-| 底部右边距 / 按钮间距 / 计数与按钮间距 | `16` / `8` / `12` |
-| 状态文字位置 | `x=16, y=18` |
-| 计数文字宽 / 对齐 | `160` / 右对齐 |
-| 进度条高度 | `3` |
-| 状态 pill 高度 | `22` |
-| 状态 pill 宽度 | 文本宽 + `22`；“处理中”再加 `15` 给旋转指示 |
-| 旋转指示直径 / 线宽 / 圆弧 | `11` / `2` / `250°` |
-| 滚动条列宽 | `12` |
-| 滚动条可视轨道宽 | `4`（右边距 8，上下内缩 2） |
-| 滚动条滑块最小高度 | `24` |
-| 空态图标直径 | `44` |
-| 空态图标与标题间距 | `14` |
-| 空态标题行高 / 副标题行高 | `26` / `20` |
-| 菜单内边距 | `1, 4, 1, 4` |
-| 菜单项内边距 | `12, 6, 12, 6` |
-| 菜单项 hover 内缩 | 左右 `4`，上下 `1` |
-| 菜单分隔线左右内缩 | `12` |
-| 弹层边框内缩 / 内容内边距 | `1` / `2` |
-| 下拉列表行高 / 最大可见行数 | `30` / `8` |
+| 设置窗口外框 / 内容区 | `520 × 600` / `520 × 600` |
+| 窗口四周投影留白 | Toast `28`；托盘菜单 `24`（设置窗口无投影留白） |
+| 内容区内边距 | `20, 20, 20, 18` |
+| Header 应用图标 | `44 × 44`（源图 `/Assets/app.png`） |
+| Header 标题 / 副标题 | `16 SemiBold` / `12`，副标题上距 `3` |
+| 状态胶囊 | 背景 `AccentSoft`，圆角 `14`，内边距 `12, 6`；圆点 `7`（光晕 `13`），文字距圆点 `6` |
+| 卡片 | 圆角 `16`，边框 `1px`，内边距 `16, 6, 16, 8`，卡片间距 `14` |
+| 卡片标题 | `13 SemiBold`，上 `10` 下 `6`（列表卡片含标题行的上 `10` 下 `8`） |
+| 设置行 | `MinHeight = 46`，左右两端对齐 |
+| 行内分隔线 | 高 `1`，`Border`，Opacity `0.8` |
+| 时间胶囊 | `64 × 34`，圆角 `10`，字号 `13` 居中；分隔字「至」`12 Muted`，左右各 `8` |
+| 时间胶囊按钮（`TimePillButton`） | `64 × 34`（定点时刻胶囊宽 `72`），圆角 `10`，内边距 `8, 0`，字号 `13` 居中；hover 边框 `BorderHover`，打开态边框 `Accent` |
+| 时间选择器（`TimePicker`） | 卡片圆角 `16`，1px `Border`，内边距 `8, 10`，无投影；列宽 `56`、行高 `32`、视口 `5` 行（列高 `160`）；「:」`15 SemiBold Muted`，左右各 `2`；选中框高 `32`（= 行高）、圆角 `10`、`AccentSoft` 底 + 1px `Accent` 边框；行字号 `13.5`，选中行 `Accent SemiBold` |
+| 开关 | `40 × 23`，圆角 `11.5`；圆点 `18`，边距 `2.5`，行程 `17` |
+| 步进器 | 容器圆角 `10` + 1px 边框；± 按钮 `30 × 30`，字号 `16`；数值宽 `42`，字号 `13`；单位 `12`，左距 `8` |
+| 添加按钮 | 高度 ≈ 27（padding `14, 7`），圆角 `15`，字号 `12 Medium`；图标 `13`（线宽 2.4），间距 `4` |
+| 提醒行 | 内边距 `10, 9`，`MinHeight = 46`，圆角 `12`，行下距 `2`；列间距 `10` |
+| 类型徽章 | 圆角 `12`，内边距 `10, 4`，字号 `12 Medium` |
+| 间隔胶囊 | 圆角 `12`，内边距 `10, 4`，字号 `12` |
+| 状态 / 编辑 / 删除按钮 | `28 × 28`，圆角 `8`；状态图标 `18`（线宽 1.8），编辑/删除图标 `16`（线宽 1.7）；编辑与删除间距 `2` |
+| Footer 自启标签 | 字号 `13`，距开关 `9`；关于图标按钮与标签间距 `8` |
+| Footer 按钮 | padding `20, 9`，圆角 `10`，字号 `13`，按钮间距 `10` |
+| 编辑弹框 | 宽 `420`，圆角 `16`，内边距 `22, 20, 22, 22` |
+| 编辑弹框头部 | 下距 `18`；标题 `16 SemiBold`；副标题 `12 Muted`，上距 `4`；关闭按钮 `28`，偏移 `-3, -4` |
+| 表单字段 | 字段下距 `16`；标签 `12.5 Medium`（`Label`），下距 `7`；提示/计数 `11`（`Muted`） |
+| 分段选择 | 高 `40`，圆角 `12`，padding `3`；滑块圆角 `9`；项字号 `13`，图标 `14`，间距 `5` |
+| 输入框 | 高 `40`，圆角 `12`，内边距 `13, 0`，字号 `13.5`；占位符左偏移 `15` |
+| 二次确认选项行 | 顶部分隔线；上下间距各 `13`；说明行高 `15.4` |
+| 间隔输入框 | 宽 `120`（复用输入框样式），单位 `13 Label`，左距 `8` |
+| 弹框底部按钮行 | 上距 `22`，按钮间距 `10` |
+| 确认/提示弹框 | 宽 `360`，圆角 `16`，内边距 `22, 20, 22, 20`；正文 `13 Label`，行高 `20`，上距 `10`；按钮行上距 `20` |
+| Toast 卡片 | 内边距 `16`，圆角 `16`，1px 边框（内容宽度依据 `SizeToContent`） |
+| Toast 图标框 | `42 × 42`，圆角 `13`；图标 `22`（线宽 1.7） |
+| Toast 正文区 | 左距 `14`，右距 `6`；kicker `11 Muted`（下距 `3`）；正文 `15 SemiBold`，行高 `19.8`；URL 行 `12 Muted`，上距 `6`，链接图标 `13` |
+| Toast 关闭按钮 | `26 × 26`，圆角 `8`，偏移 `-2, -2`；图标 `16`（线宽 1.9） |
+| Toast 底部操作区 | 上距 `14`，内边距上 `12`，顶部分隔线；按钮 `12.5 Medium`，padding `16, 8`，图标 `14`，间距 `6` |
+| 托盘菜单浮层 | 宽 `204`，圆角 `13`，内边距 `5`（样式稿 236 / 16 / 6，实现调小） |
+| 托盘菜单头部 | 内边距 `8, 6`；图标 `28`；标题 `13 SemiBold`，副标题 `11 Muted`，圆点 `6`，间距 `5` |
+| 托盘菜单分隔线 | 高 `1`，`Border`，Opacity `0.85`，`Margin 8, 3` |
+| 托盘菜单项 | padding `9, 6`，圆角 `8`，字号 `13`；图标 `15`，文字左距 `9` |
 
 ## 4. 字体
 
-| 用途 | 字族 | 字号 | 字重 |
-|---|---|---|---|
-| 全局 / 正文 / 按钮 / 列表 | `Microsoft YaHei UI` | `9` | Regular |
-| 标签胶囊 | `Microsoft YaHei UI` | `9.5` | Regular |
-| 下拉列表项 | `Microsoft YaHei UI` | `9` | Regular |
-| 表头 | 继承全局 | `9` | Bold |
-| 空态标题 | `Microsoft YaHei UI` | `12` | Bold |
-| 空态副标题 | `Microsoft YaHei UI` | `9.5` | Regular |
+- 字族：全局 `Microsoft YaHei UI`（`UiFont`）。
+- 数字（时间、间隔、步进数值）使用等宽数字对齐（样式稿 `font-variant-numeric: tabular-nums`）。
 
-> 文本测量与绘制统一使用 `TextRenderer`（ClearType），不要与 `Graphics.DrawString` 混用；后者字宽不同会导致对齐漂移。
-
-## 5. 组件状态矩阵
-
-### 5.1 主按钮（Accent）
-
-| 状态 | 填充 | 边框 | 文字 |
-|---|---|---|---|
-| Default | `Accent` | `Accent` | `#FFFFFF` |
-| Hover | `AccentHover`（16ms 插值） | 同填充 | `#FFFFFF` |
-| Pressed | `AccentPressed` | 同填充 | `#FFFFFF` |
-| Disabled | `DisabledBack` | `Border` | `DisabledText` |
-| Focus | — | 内缩 3px 的 `#FFFFFF` 59% 环，圆角 5 | — |
-
-### 5.2 次级按钮
-
-| 状态 | 填充 | 边框 | 文字 |
-|---|---|---|---|
-| Default | `CardBack` | `Border` | `Text` |
-| Hover | 由白向 `HoverBack` 插值 | `Border` → `BorderHover` | `Text` |
-| Pressed | `ControlPressedBack` | `BorderHover` | `Text` |
-| Disabled | `DisabledBack` | `Border` | `DisabledText` |
-| Focus | — | 内缩 3px 的 `Accent` 环，圆角 5 | — |
-
-### 5.3 输入框 / 下拉框 / 数字框
-
-| 状态 | 填充 | 边框 |
+| 用途 | 字号 | 字重 |
 |---|---|---|
-| Default | `CardBack` | `Border` |
-| Hover | `CardBack` | `BorderHover` |
-| Focus / 展开 | `CardBack` | `Accent` |
-| Disabled（扩展时） | `DisabledBack` | `Border`，文字 `DisabledText` |
+| 窗口/弹框主标题、Toast 正文 | `16` / `15` | SemiBold |
+| 卡片标题、菜单标题、状态项标题 | `13` | SemiBold |
+| 正则正文、按钮、列表行、菜单项、分段项 | `13` | Regular（按钮中加粗态 Medium / SemiBold） |
+| 输入框正文 | `13.5` | Regular |
+| 表单字段标签 | `12.5` | Medium |
+| 徽章、胶囊、副标题、状态文字、状态胶囊 | `12` | Regular（徽章 Medium） |
+| 提示、计数、副标题说明、菜单副标题、Toast kicker | `11` | Regular |
+| 步进器 ± | `16` | Regular |
 
-- 文本左内边距：`10`。
-- 下拉箭头：右距 `17`，`Muted`，1.6px，圆头。
-- 数字框后缀：`Muted`，右内边距 `10`。
+## 5. 投影（DropShadowEffect 资源）
 
-### 5.4 标签胶囊
+| 资源 Key | 颜色 | BlurRadius | ShadowDepth | Opacity | 用于 |
+|---|---|---|---|---|---|
+| `CardShadow` | `#2C332E` | 12 | 4 | 0.10 | 设置页卡片 |
+| `ToastShadow` | `#2C332E` | 40 | 16 | 0.16 | Toast 卡片、托盘菜单 |
+| `AppIconShadow` | `#5E8C6A` | 14 | 6 | 0.28 | 应用图标 |
+| `PrimaryButtonShadow` | `#5E8C6A` | 12 | 4 | 0.28 | 主按钮 |
+| `SandButtonShadow` | `#8C6D3F` | 10 | 4 | 0.24 | 「打开网页」按钮 |
+| `DangerButtonShadow` | `#C9594C` | 12 | 4 | 0.28 | 危险按钮 |
+| `KnobShadow` | `#2C332E` | 3 | 1 | 0.28 | 开关圆点 |
+| `ThumbShadow` | `#2C332E` | 3 | 1 | 0.12 | 分段滑块 |
 
-| 状态 | 背景 | 文字 |
-|---|---|---|
-| Default | 透明 | `Muted` |
-| Hover | `HoverBack` | `Text` |
-| Selected | `AccentSoft` | `Accent` |
-
-### 5.5 列表
-
-| 区域 / 状态 | 背景 | 文字 |
-|---|---|---|
-| 表头 | `CardBack` | `Muted`，Bold 9 |
-| 普通行 | `CardBack` | `Text` |
-| Hover 行 | `HoverBack` | `Text` |
-| 选中行 | `SelectedBack` | `Text` |
-| 状态列 | 随行背景 | 由状态 pill 决定 |
-
-- 表头底部 1px 分隔线：`Border`，左右内缩 `12`。
-- 列表无网格线、无行头、无原生滚动条。
-
-### 5.6 上下文菜单
-
-| 状态 | 表现 |
-|---|---|
-| 背景 | `CardBack` |
-| 外框 | `Border` 1px，外圆角 `8`；边框内缩 `1px` 绘制 |
-| HWND | 圆角 `8` 的 Region 裁切，四角完整可见 |
-| 文字 | `Text`；禁用 `DisabledText` |
-| Hover | `AccentSoft` 圆角 `8`，内缩 4 / 1 |
-| 分隔线 | `Border`，左右内缩 `12` |
-| 阴影 / 原生边框 | 全部关闭 |
-
-### 5.7 滚动条
-
-| 状态 | 颜色 |
-|---|---|
-| 轨道 | `ScrollTrack`，宽 4，圆角 2 |
-| 滑块 | `ScrollThumb` |
-| Hover / 拖拽 | `ScrollThumbHover` |
-
-### 5.8 卡片与空态
-
-| 元素 | 状态 | 表现 |
-|---|---|---|
-| 卡片 | Default | `CardBack` 填充，`Border` 1px，圆角 12 |
-| 卡片 | 拖拽悬停 | `Accent` 1.6px 边框 |
-| 空态图标底 | Default / Hover | `EmptyIconBackIdle` / `AccentSoft` |
-| 空态图标 | Default / Hover | `EmptyIconIdle` / `Accent` |
-| 空态标题 | — | `Text`，12 Bold |
-| 空态副标题 | — | `Muted`，9.5 |
-
-### 5.9 进度条
-
-| 部分 | 颜色 | 几何 |
-|---|---|---|
-| 轨道 | `ProgressTrack` | 高 3，圆角 1.5 |
-| 填充 | `Accent` | 高 3，圆角 1.5，最小宽度 = 高度 |
+> 方向统一 `270°`（向下）。
+> 设置窗口是 WPF 分层窗口（`AllowsTransparency`，软件渲染），窗口外框与编辑/确认弹框不使用投影，避免逐帧重算大模糊阴影导致卡顿。
 
 ## 6. 组件配方
 
-### 6.1 按钮
-- 圆角 `8`；高度：工具栏按钮 `32`，底部按钮 `34`。
-- 文字水平垂直居中，无内边距偏移。
-- Hover 通过 16ms 定时器向目标色插值（系数 0.35），差值 < 0.01 时停止。
-- 焦点环：矩形内缩 3px，圆角 `max(4, 8-3)=5`。
+### 6.1 按钮（`Controls.xaml`）
 
-### 6.2 卡片
-- 圆角 `12`，1px 边框，背景 `CardBack`。
-- 绘制矩形内缩 1px，避免边缘抗锯齿被裁切。
-- 卡片内容内边距 `16`；页面在卡片外再留 `16, 12, 16, 8`。
+| 样式 Key | 背景 | 文字 | 圆角 / padding / 字号 | Hover | Pressed | 特殊 |
+|---|---|---|---|---|---|---|
+| `PrimaryButton` | `Accent` | 白 | `10` / `20,9` / `13` | `AccentHover` | `AccentPressed` | `PrimaryButtonShadow` |
+| `SecondaryButton` | `CardBack` + `Border` 1px | `Text` | `10` / `20,9` / `13` | 背景 `HoverBack` + 边框 `BorderHover` | — | — |
+| `DangerButton` | `Danger` | 白 | `10` / `20,9` / `13` | `DangerHover` | `DangerPressed` | `DangerButtonShadow` |
+| `SandButton` | `SandFill` | 白 | `10` / `16,8` / `12.5 Medium` | `SandFillHover` | — | `SandButtonShadow` |
+| `AddButton` | `AccentSoft` | `Accent` | `15` / `14,7` / `12 Medium` | `AccentSoftHover` | — | — |
 
-### 6.3 标签栏
-- 高 `52`，胶囊垂直居中（`(52-32)/2=10`）。
-- 每个胶囊宽度 = 文本测量宽 + `32`，间距 `4`，从 `x=16` 开始。
-- 选中/悬停背景为整颗胶囊，不是下划线。
+- 所有按钮 `Cursor=Hand`、`FocusVisualStyle={x:Null}`。
 
-### 6.4 列表
-- 表头与行高均为 `36`；文件列 `Fill`（最小 `140`），状态列固定 `140`。
-- 状态表头与状态 pill 水平居中；文件名超长用省略号，tooltip 提供完整路径。
-- 行背景在行预处理阶段横跨整行绘制（选中 `SelectedBack` / hover `HoverBack` / 默认 `CardBack`），不得按单元格分裂或在状态列右侧留白。
-- 状态 pill：高 `22`，圆角 = 高 / 2 = `11`，在状态列内水平居中；文字左侧留 `11`。
-- 处理中 pill 在文字前绘制 11px 圆弧（2px 线宽、250°、圆头），每 40ms 旋转 30°，只重绘处理中的行。
-- Hover 通过命中测试记录行号，只重绘旧行与新行。
+### 6.2 图标按钮 / 状态按钮
 
-### 6.5 空态
-- 图标圆直径 `44`，与标题间距 `14`。
-- 标题高 `26`，副标题高 `20`，整体在容器内垂直居中。
-- 整块可点击，等同于“添加文件”；支持 Enter / Space。
+| 样式 Key | 尺寸 | 圆角 | 默认前景 | Hover 背景 / 前景 | 焦点 |
+|---|---|---|---|---|---|
+| `IconButton` | `28 × 28` | `8` | `Muted`（透明底） | `AccentSoft` / `Accent` | `Focusable=False` |
+| `DangerIconButton` | 同上 | `8` | `Muted` | `DangerSoft` / `Danger` | `Focusable=False` |
+| `ModalCloseButton` | 同上 | `8` | `Muted` | `HoverBack` / `Text` | `Focusable=False` |
+| `StateButton` | `28 × 28` | `8` | `Success`；`Enabled=False` 时 `Danger` | 启用：`AccentSoft`；停用：`DangerSoft` | `Focusable=False` |
 
-### 6.6 下拉框
-- 控件本体 `132×32`（窄版 `120×32`），圆角 `8`。
-- 弹出层：列表行高 `30`，最多显示 `8` 行，宽度与控件一致；内容内边距 `2`，外框在内容外再扩 `2` 用于内缩边框。
-- 弹层背景 `CardBack`、边框 `Border`、圆角 `8`，无阴影、无原生边框，HWND 使用圆角 Region。
-- 选中项：`SelectedBack` + `Accent` 文字；hover 项：`HoverBack` + `Text`。
+### 6.3 输入框
 
-### 6.7 数字框
-- 外观与输入框一致；只接受数字，失焦时空值归零、超上限钳制。
-- 后缀以 `Muted` 绘制在右侧，编辑区宽度 = 总宽 - 左右 10 - 后缀宽。
+| 状态 | 背景 | 边框 | 外环 |
+|---|---|---|---|
+| Default | `CardBack` | `Border` | — |
+| Focus | 同 Default | `Accent` | 3px `#295E8C6A`，外扩 3px |
+| 占位符 | — | — | 文字色 `DisabledText` |
 
-### 6.8 滚动条
-- 独立 12px 宽控件，轨道宽 4、右距 8、上下内缩 2、圆角 2。
-- 滑块高度 = 轨道高 × (可见行 / 总行)，最小 `24`。
-- 支持拖动（带鼠标捕获）与点击轨道翻页；滚轮映射为 3 行。
+- 光标 `Text`，选区 `Accent`。
+- 时间输入不再使用文本输入框：工作时段与定点时刻均改用 `TimePillButton` 触发胶囊 + 滚轮时间选择器（见 6.13）。
 
-### 6.9 弹层容器（RoundedPopup）
-- 下拉弹层与上下文菜单共用同一套弹层容器。
-- 关闭 `DropShadowEnabled`，不显示系统阴影；不使用原生边框，由共享渲染器绘制背景与边框。
-- 在打开与尺寸变化时，把 HWND 设为圆角 Region（圆角 = 控件档 `8`）。
-- 边框以 `1px` 内缩绘制，圆角取 `8 - 1 = 7`，避免右侧、底部与四角被 Region 裁切。
-- 背景 `CardBack`、边框 `Border`；内容与边框之间保留 `2px` 内边距。
+### 6.4 开关（`ToggleSwitch`）
 
-### 6.10 应用图标
-- 64×64 画布，透明背景；本体 58×58、内缩 3、圆角 `14`、填充 `Accent`。
-- 白色向上箭头：线宽 `5`，圆头；竖线 `(32,45)→(32,23)`，箭头两翼 `(21,33)→(32,23)`、`(43,33)→(32,23)`。
+- 轨道 `40 × 23`（圆角 11.5）：关 `ToggleOff` / 开 `Accent`。
+- 圆点 `18`，白色，边距 `2.5`，`KnobShadow`；开启时横向位移 `17`。
+- 开/关切换：`0.18s`，`BackEase`（Amplitude `0.25`，EaseOut）；初始应用不做动画。
+
+### 6.5 分段选择（动作类型）
+
+- 轨道高 `40`，背景 `SegBack`，圆角 `12`，内边距 `3`；两等分列。
+- 滑块圆角 `9`，`ThumbShadow`；弹窗态 `AccentSoft`，网页态 `SandSoft`。
+- 选中项文字 `Accent` / `SandFore`，`SemiBold`；未选中 `Muted`；图标随文字变色。
+- 滑块位移：`0.32s`，`KeySpline(0.30, 1.28, 0.56, 1)`（轻微回弹），起始延迟 `0.02s`。
+- 滑块底色切换：`0.20s`（延迟 `0.06s`）；文字/图标颜色切换：`0.18s` CSS ease（延迟 `0.07s`）——形成「微迟滞」。
+- 初始/无动画切换直接落位。
+
+### 6.6 提醒列表行
+
+- 容器：`Padding 10,9`，`MinHeight 46`，圆角 `12`，行距 `2`；默认透明，hover `HoverBack`。
+- 类型徽章：圆角 `12`，`Padding 10,4`，`12 Medium`；弹窗 `AccentSoft`/`Accent`，网页 `SandSoft`/`SandFore`。
+- 文案：`13 Text`，超长省略号；停用态 `Muted`。
+- 间隔胶囊：圆角 `12`，`Padding 10,4`，`12 Muted`，背景 `HoverBack`。
+- 停用态：徽章 Opacity `0.5`，间隔胶囊 Opacity `0.6`，文案 `Muted`。
+- 列间距：文案与徽章 `10`；间隔与状态按钮 `10`；状态按钮与操作区 `10`。
+
+### 6.7 编辑弹框 / 确认弹框
+
+- 遮罩：`Scrim`（`#572C332E`），覆盖内容区并沿用窗口圆角 `16`。
+- 卡片：`CardBack`，圆角 `16`，无投影。
+- 确认框按钮：`取消` = `SecondaryButton`，确认 = `DangerButton`（删除场景）或 `PrimaryButton`（一般确认）。
+- 地址字段：仅「打开网页」时显示，直接切换 `Visibility`（不做 `MaxHeight`/`Margin`/`Opacity` 动画，避免逐帧触发布局与整窗重绘）。
+
+### 6.8 间隔输入框（`IntervalBox`）
+
+- 复用输入框样式，宽 `120`；仅接受数字，范围 `1–600`，失焦时空值回退最小值、超限钳制。
+- 滚轮：累积阈值 `40` 才步进 ±1；停顿 `220ms` 清空累积；数值以 `0.16` 系数逐帧跟随目标（`diff < 0.05` 归位）。
+
+### 6.9 Toast 弹框
+
+- 结构：`[图标框] [kicker / 文案 / URL 行] [关闭]`，底部可选操作区（仅「需确认打开网页」时显示）。
+- 图标框：弹窗提醒 `AccentSoft`/`Accent`（铃铛）；网页提醒 `SandSoft`/`SandFore`（地球）。
+- 关闭按钮 hover：`HoverBack` 底 + `Text`。
+- 底部操作区：顶部分隔线（`Border`），右对齐 `SandButton`「打开网页」。
+
+### 6.10 托盘菜单
+
+- 浮层：`CardBack`，1px `Border`，圆角 `13`，`ToastShadow`，宽 `204`。
+- 菜单项：`Padding 9,6`，圆角 `8`，`13 Text`；hover `AccentSoft` 底 + `Accent` 文字/图标；危险项文字/图标 `Danger`，hover `DangerSoft`。
+- 菜单项之间用 1px 分隔线（Opacity `0.85`，左右缩进 `8`）。
+
+### 6.11 线条图标（`Icons.xaml` / `IconView`）
+
+- 统一 `24 × 24` viewBox 路径，`Stroke = Foreground`，圆头圆角，线宽随尺寸等比缩放。
+- 默认线宽 `1.7`；常用变体：状态图标 `1.8`，加号 `2.4`，关闭 `1.9`，暂停 `2.0`，地球 `1.5`。
+- 现有图标：`IcoPause`、`IcoPlay`、`IcoSettings`、`IcoPower`、`IcoClose`、`IcoBell`、`IcoGlobe`、`IcoLink`、`IcoExternal`、`IcoCheckCircle`、`IcoBanCircle`、`IcoEdit`、`IcoTrash`、`IcoPlus`、`IcoPopup`、`IcoInfo`。
+
+### 6.12 应用图标
+
+- 44×44（设置页 Header）/ 42×42（Toast）/ 28×28（托盘菜单），源图 `Assets/app.png`，`HighQuality` 缩放，附带 `AppIconShadow`（线性渐变 `#6C9B78 → Accent` 底 + 白色向上箭头，见样式稿）。
+
+### 6.13 滚轮时间选择器（`TimePicker` / `WheelColumn`）
+
+- 结构：外层卡片 `CardBack` + 1px `Border` + 圆角 `16`、内边距 `8, 10`、无投影；内部横向排列 小时列（`00–23`）+ 「:」+ 分钟列（`00–59`），列宽 `56`、行高 `32`、视口 5 行（列高 `160`）。
+- 选中框：固定在列中央的 `SquircleBorder`（高 `32`、圆角 `10`、`AccentSoft` 底 + 1px `Accent` 边框）；列表条带以 `TranslateTransform.Y` 从框内穿过，选中行恒落在选中框内；可见 5 行始终由循环序列填满（如选中 `00` 时上方显示 `23`、`22`，选中 `23` 时下方显示 `00`、`01`），另备 1 行缓冲行供滑动进出。
+- 行样式：行高 `32` 内文字水平、垂直居中；选中行 `Accent` + `SemiBold`；非选中行 `Text`，按与选中行的距离弱化不透明度（±1 行 `0.55`、±2 行 `0.28`、更远 `0`，见 1.2 派生透明度）。
+- 交互：鼠标滚轮作用于指针悬停的列，每 `120` 单位走一步（上滚 +1、下滚 -1，余量保留），停顿 `220ms` 清空累积；两列首尾循环（`00↔23`、`00↔59`）；点击可见行跳到该行；变化即时触发 `TimeChanged`，由宿主写回触发胶囊文本（`HH:mm`）。
+- 触发胶囊 `TimePillButton`：`64 × 34`（定点时刻 `72 × 34`），圆角 `10`，`HoverBack` 底，1px `Border`，字号 `13` 居中；hover 边框 `BorderHover`；打开态（`Tag="Open"`）边框 `Accent`；`Cursor=Hand`、`Focusable=False`。
+- 浮层：选择器以窗口内 overlay 呈现（宿主根布局中的透明点击捕获层 + 卡片），锚定触发胶囊并在窗口边界内钳制、下方空间不足时上翻；点击外部或 Esc 关闭，关闭不撤销。
 
 ## 7. 动效
 
 | 动效 | 参数 |
 |---|---|
-| 按钮 hover 渐入 | 每 `16ms` 向目标插值 `35%`：`t += (target - t) * 0.35`；差值 `< 0.01` 时归位并停止 |
-| 按钮按压 | 每 `16ms` 向目标插值 `50%`；按下时圆角矩形内缩 `1px`、文字下移 `1px`；释放后回弹 |
-| Tab hover 渐入 | 每 `16ms` 向目标插值 `35%`，背景在 `FormBack` 与 `HoverBack` 间插值 |
-| Tab 选中指示滑动 | 每 `16ms` 向目标位置/宽度插值 `25%`；位置与宽度差值均 `< 0.5px` 时归位并停止 |
-| 列表行 hover 渐入 | 每 `16ms` 向目标插值 `35%`，背景在 `CardBack` 与 `HoverBack` 间插值；离开时反向淡出 |
-| 状态 pill 切换 | 每 `16ms` 向 `1` 插值 `25%`，背景/前景色在前一状态与当前状态之间插值 |
-| 空态 / 下拉框 hover | 与按钮 hover 相同：`16ms`、`35%`；空态图标色与底色同步插值 |
-| 状态文字渐隐 | 每 `16ms` 前进 `0.035`，约 `457ms` 从语义色回到 `Muted` |
-| 「处理中」旋转 | 每 `40ms` 旋转 `30°`，圆弧 `250°`，线宽 `2`，圆头 |
-| 进度条追赶 | 每 `16ms` 向目标插值 `22%`；差值 `< 0.2` 时归位并停止；插值后差值 `< 0.6` 也立即归位；`Snap()` 立即归位 |
-| 输入框焦点 | 无过渡，立即切换边框色 |
-| 拖拽高亮 | 无过渡，立即切换边框色与线宽 |
+| 开关滑动 | `0.18s`，`BackEase(Amplitude 0.25, EaseOut)`，位移 `0 ↔ 17` |
+| 分段滑块位移 | 延迟 `0.02s`，`0.32s`，`KeySpline(0.30, 1.28, 0.56, 1)` |
+| 分段滑块底色 | 延迟 `0.06s`，`0.20s` 线性 |
+| 分段文字/图标颜色 | 延迟 `0.07s`，`0.18s`，`KeySpline(0.25, 0.1, 0.25, 1)` |
+| 地址字段显隐 | 无动画，直接切换 `Visibility` |
+| 间隔滚轮惯性 | 阈值 `40`，停顿重置 `220ms`，每帧 `shown += diff * 0.16`，`|diff| < 0.05` 归位 |
+| 滚轮时间选择器滑动 | 阈值 `120` 一步（余量保留），停顿重置 `220ms`，列表条带 `0.18s` `CubicEase(EaseOut)` 平移，连续滚动从当前视觉位置续接 |
+| 按钮 / 行 hover | 离散状态切换，无过渡（`.15s` 样式稿过渡在 WPF 中未实现） |
+| Toast / 菜单出现 | 无动画 |
 
-## 8. 机器可读版本
+## 8. 已知与样式稿的差异
 
-> 与 `design-tokens.json` 内容一致；本块可直接复制使用，不依赖任何外部文件。
+| 项 | 样式稿 | 实现 | 原因 |
+|---|---|---|---|
+| 托盘菜单浮层 | 宽 236，圆角 16，内边距 6 | 宽 204，圆角 13，内边距 5 | 紧凑化以贴近系统菜单体量 |
+| 菜单项内边距 | `9, 10` | `9, 6` | 同上 |
+| Toast 固定宽度 | 384 / 400 | 统一 `400`，`SizeToContent` 自适应高度 | 统一宽度，避免不同提醒类型弹框大小不一 |
+| 分段容器高度 | 自适应（约 42） | 固定 `40` | 简化布局 |
+| 卡片 / 按钮投影 | CSS 双层阴影 | 单一 `DropShadowEffect` | WPF 效果能力限制 |
+| 窗口 / 弹框投影 | CSS `--shadow-modal`、窗口外投影 | 无投影 | 分层窗口软件渲染下大模糊阴影逐帧重算导致卡顿 |
+| 按钮 hover 过渡 | CSS `transition .15s` | 无过渡 | 见第 7 节 |
+| 圆角曲线 | CSS 正圆弧 | 连续圆角（`SquircleBorder`，超椭圆 `n = 4`） | 苹果风格平滑过渡，避免直线—圆弧接点生硬 |
+
+## 9. 机器可读版本
+
+> 与 `Themes/Tokens.xaml` 内容一致，可直接复制使用。
 
 ```json
 {
   "meta": {
-    "name": "Toolbox Light",
-    "version": "1.0.0",
+    "name": "Save Life · Sage Natural",
+    "version": "2.0.0",
     "theme": "light",
-    "selfContained": true,
-    "units": { "size": "px@96dpi", "font": "pt" }
+    "source": ["design/*.html", "src/SaveLife/Themes/Tokens.xaml", "src/SaveLife/Themes/Controls.xaml"],
+    "units": { "size": "dip@96dpi", "font": "px" }
   },
   "color": {
-    "formBack": "#F6F8FB",
+    "formBack": "#F5F4EF",
     "cardBack": "#FFFFFF",
-    "border": "#DFE4EB",
-    "borderHover": "#C1CAD6",
-    "text": "#1F242C",
-    "muted": "#6E7784",
-    "accent": "#2F6BFF",
-    "accentHover": "#1F5BEB",
-    "accentPressed": "#174CCD",
-    "accentSoft": "#EAF1FF",
-    "selectedBack": "#EAF1FF",
-    "hoverBack": "#F4F7FB",
-    "disabledBack": "#F1F3F6",
-    "disabledText": "#A6ADB8",
-    "success": "#1F9D55",
-    "successSoft": "#E8F7EE",
-    "danger": "#D63B3B",
-    "dangerSoft": "#FDECEC",
-    "pendingBack": "#EEF1F5",
-    "pendingFore": "#5B6472",
-    "scrollTrack": "#EEF1F5",
-    "scrollThumb": "#CBD3DE",
-    "scrollThumbHover": "#A6B1C0"
+    "border": "#E4E3DA",
+    "borderHover": "#CBC9BC",
+    "text": "#2C332E",
+    "muted": "#73796F",
+    "label": "#58635B",
+    "accent": "#5E8C6A",
+    "accentHover": "#4F7C5B",
+    "accentPressed": "#42704E",
+    "accentSoft": "#E7F0E8",
+    "accentSoftHover": "#DDEBE0",
+    "hoverBack": "#F0F4EE",
+    "disabledBack": "#EEEEE8",
+    "disabledText": "#A9AFA5",
+    "success": "#3E8E5A",
+    "danger": "#C9594C",
+    "dangerHover": "#B84F43",
+    "dangerPressed": "#A8443A",
+    "dangerSoft": "#FBEBE8",
+    "sandSoft": "#F3EEE2",
+    "sandFore": "#8C6D3F",
+    "sandFill": "#8C6D3F",
+    "sandFillHover": "#7A5E36",
+    "segBack": "#F1F0E9",
+    "toggleOff": "#DCDDD3",
+    "scrim": "#572C332E"
   },
-  "colorSupplemental": {
-    "controlPressedBack": "#E8EDF5",
-    "progressTrack": "#E2E7EF",
-    "emptyIconIdle": "#96A0AF",
-    "emptyIconBackIdle": "#F1F5FA",
-    "focusRingOnAccent": { "hex": "#FFFFFF", "alpha": 150 },
-    "dragHighlightBorder": { "ref": "color.accent", "width": 1.6 }
+  "derived": {
+    "inputFocusRing": { "hex": "#295E8C6A", "width": 3 },
+    "statusDotHalo": "#293E8E5A",
+    "scrim": { "hex": "#2C332E", "alpha": 87 },
+    "pickerRowOpacity": { "near": 0.55, "far": 0.28 }
   },
   "semantic": {
-    "status": {
-      "waiting": { "background": "#EEF1F5", "foreground": "#5B6472" },
-      "processing": { "background": "#EAF1FF", "foreground": "#2F6BFF", "spinner": true },
-      "done": { "background": "#E8F7EE", "foreground": "#1F9D55" },
-      "failed": { "background": "#FDECEC", "foreground": "#D63B3B" }
+    "state": {
+      "enabled": { "foreground": "color.success", "hoverBackground": "color.accentSoft" },
+      "disabled": { "foreground": "color.danger", "hoverBackground": "color.dangerSoft" }
+    },
+    "action": {
+      "popup": { "foreground": "color.accent", "background": "color.accentSoft" },
+      "web": { "foreground": "color.sandFore", "background": "color.sandSoft" }
     }
   },
   "radius": {
-    "control": 8,
-    "card": 12,
-    "pill": 16,
-    "appIcon": 14
+    "cornerStyle": "continuous superellipse (exponent 4, capsule falls back to 2)",
+    "control": 10,
+    "input": 12,
+    "segment": 9,
+    "icon": 8,
+    "card": 16,
+    "pill": "height/2",
+    "appIcon": "edge*0.30"
   },
-  "spacing": {
-    "xs": 4,
-    "sm": 8,
-    "md": 12,
-    "lg": 16,
-    "xl": 24
-  },
-  "size": {
-    "tabStripHeight": 52,
-    "tabPillHeight": 32,
-    "tabPillPaddingX": 32,
-    "tabInsetLeft": 16,
-    "tabGap": 4,
-    "toolbarHeight": 52,
-    "toolbarPaddingY": 10,
-    "optionGroupGap": 24,
-    "optionLabelGap": 8,
-    "cardHostPadding": [16, 12, 16, 8],
-    "cardPadding": 16,
-    "cardBorder": 1,
-    "gridHeaderHeight": 36,
-    "gridRowHeight": 36,
-    "gridCellPaddingX": [10, 8],
-    "gridRowHighlightInsetX": 4,
-    "gridRowHighlightInsetY": 2,
-    "columnMinWidthFile": 140,
-    "stateColumnWidth": 140,
-    "controlHeight": 32,
-    "comboWidth": 132,
-    "comboWidthNarrow": 120,
-    "numberBoxWidth": 132,
-    "numberBoxPadding": 10,
-    "addButton": [104, 32],
-    "clearButton": [96, 34],
-    "startButton": [116, 34],
-    "bottomBarHeight": 56,
-    "bottomButtonTop": 11,
-    "bottomRightInset": 16,
-    "bottomButtonGap": 8,
-    "bottomCountGap": 12,
-    "statusTextTop": 18,
-    "countLabelWidth": 160,
-    "progressHeight": 3,
-    "progressInsetX": 16,
-    "statusPillHeight": 22,
-    "statusPillWidthBase": 22,
-    "statusPillSpinnerExtra": 15,
-    "spinnerDiameter": 11,
-    "spinnerStroke": 2,
-    "spinnerArcDegrees": 250,
-    "scrollColumnWidth": 12,
-    "scrollTrackWidth": 4,
-    "scrollTrackInsetRight": 8,
-    "scrollTrackInsetY": 2,
-    "scrollThumbMinHeight": 24,
-    "emptyIconDiameter": 44,
-    "emptyIconGap": 14,
-    "emptyTitleHeight": 26,
-    "emptySubtitleHeight": 20,
-    "menuPadding": [1, 4, 1, 4],
-    "menuItemPadding": [12, 6, 12, 6],
-    "menuHoverInset": [4, 1],
-    "menuSeparatorInset": 12,
-    "popupBorderInset": 1,
-    "popupPadding": 2,
-    "dropdownRowHeight": 30,
-    "dropdownMaxRows": 8
-  },
+  "spacing": [4, 8, 10, 12, 14, 16, 20, 22, 28],
   "font": {
     "family": "Microsoft YaHei UI",
-    "base": 9,
-    "tab": 9.5,
-    "header": 9,
-    "headerWeight": "bold",
-    "emptyTitle": 12,
-    "emptyTitleWeight": "bold",
-    "emptySubtitle": 9.5,
-    "dropdown": 9
+    "size": {
+      "title": 16,
+      "toastText": 15,
+      "body": 13,
+      "input": 13.5,
+      "fieldLabel": 12.5,
+      "small": 12,
+      "hint": 11
+    },
+    "weight": {
+      "title": "SemiBold",
+      "cardTitle": "SemiBold",
+      "fieldLabel": "Medium",
+      "body": "Regular"
+    }
+  },
+  "shadow": {
+    "card": { "color": "#2C332E", "blur": 12, "depth": 4, "opacity": 0.10 },
+    "toast": { "color": "#2C332E", "blur": 40, "depth": 16, "opacity": 0.16 },
+    "appIcon": { "color": "#5E8C6A", "blur": 14, "depth": 6, "opacity": 0.28 },
+    "primaryButton": { "color": "#5E8C6A", "blur": 12, "depth": 4, "opacity": 0.28 },
+    "sandButton": { "color": "#8C6D3F", "blur": 10, "depth": 4, "opacity": 0.24 },
+    "dangerButton": { "color": "#C9594C", "blur": 12, "depth": 4, "opacity": 0.28 },
+    "knob": { "color": "#2C332E", "blur": 3, "depth": 1, "opacity": 0.28 },
+    "thumb": { "color": "#2C332E", "blur": 3, "depth": 1, "opacity": 0.12 }
+  },
+  "size": {
+    "settingsWindow": [520, 600],
+    "settingsContent": [520, 600],
+    "toastShadowMargin": 28,
+    "contentPadding": [20, 20, 20, 18],
+    "headerIcon": 44,
+    "statusChip": { "radius": 14, "padding": [12, 6], "dot": 7, "halo": 13, "dotGap": 6 },
+    "card": { "radius": 16, "border": 1, "padding": [16, 6, 16, 8], "gap": 14 },
+    "cardTitleMargin": [0, 10, 0, 6],
+    "rowMinHeight": 46,
+    "rowGap": 10,
+    "timePill": { "width": 64, "height": 34, "radius": 10 },
+    "timePillButton": { "width": 64, "height": 34, "modalWidth": 72, "radius": 10 },
+    "timePicker": { "columnWidth": 56, "rowHeight": 32, "visibleRows": 5, "cardRadius": 16, "cardPadding": [8, 10], "selectionRadius": 10 },
+    "toggle": { "width": 40, "height": 23, "knob": 18, "knobInset": 2.5, "travel": 17 },
+    "stepper": { "button": [30, 30], "valueWidth": 42, "iconFont": 16 },
+    "addButtonPadding": [14, 7],
+    "addButtonIcon": 13,
+    "reminderRow": { "padding": [10, 9], "minHeight": 46, "radius": 12, "marginBottom": 2 },
+    "badge": { "radius": 12, "padding": [10, 4] },
+    "chip": { "radius": 12, "padding": [10, 4] },
+    "iconButton": [28, 28],
+    "footerButtonPadding": [20, 9],
+    "footerButtonGap": 10,
+    "editModal": { "width": 420, "radius": 16, "padding": [22, 20, 22, 22], "headGap": 18 },
+    "fieldGap": 16,
+    "fieldLabelGap": 7,
+    "segmented": { "height": 40, "radius": 12, "padding": 3, "thumbRadius": 9 },
+    "input": { "height": 40, "radius": 12, "paddingX": 13, "placeholderInset": 15 },
+    "intervalBoxWidth": 120,
+    "confirmModal": { "width": 360, "radius": 16, "padding": [22, 20, 22, 20] },
+    "toast": { "padding": 16, "radius": 16, "iconBox": 42, "iconBoxRadius": 13, "icon": 22, "close": 26 },
+    "toastFoot": { "marginTop": 14, "paddingTop": 12 },
+    "sandButtonPadding": [16, 8],
+    "trayMenu": { "width": 204, "radius": 13, "padding": 5, "itemPadding": [9, 6], "itemRadius": 8, "itemGap": 9, "icon": 15, "headerIcon": 28, "sepMargin": [8, 3] }
   },
   "motion": {
-    "hoverFrameMs": 16,
-    "hoverLerp": 0.35,
-    "hoverStopThreshold": 0.01,
-    "pressFrameMs": 16,
-    "pressLerp": 0.5,
-    "pressInset": 1,
-    "tabIndicatorFrameMs": 16,
-    "tabIndicatorLerp": 0.25,
-    "tabIndicatorStopThreshold": 0.5,
-    "rowHoverFrameMs": 16,
-    "rowHoverLerp": 0.35,
-    "statePillFrameMs": 16,
-    "statePillLerp": 0.25,
-    "statusFadeFrameMs": 16,
-    "statusFadeStep": 0.035,
-    "spinnerFrameMs": 40,
-    "spinnerDegrees": 30,
-    "progressFrameMs": 16,
-    "progressLerp": 0.22,
-    "progressStopThreshold": 0.2,
-    "progressSnapThreshold": 0.6,
-    "scrollWheelRows": 3
+    "toggle": { "duration": 0.18, "easing": "BackEase(0.25, EaseOut)" },
+    "segThumbSlide": { "delay": 0.02, "duration": 0.32, "spline": [0.30, 1.28, 0.56, 1] },
+    "segThumbColor": { "delay": 0.06, "duration": 0.20 },
+    "segTextColor": { "delay": 0.07, "duration": 0.18, "spline": [0.25, 0.1, 0.25, 1] },
+    "intervalWheel": { "threshold": 40, "settleMs": 220, "follow": 0.16, "snapThreshold": 0.05 },
+    "pickerWheel": { "stepDelta": 120, "settleMs": 220, "slide": 0.18, "easing": "CubicEase(EaseOut)" }
   }
 }
 ```
