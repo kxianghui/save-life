@@ -79,6 +79,7 @@ public sealed partial class SettingsWindow : Window
         WindowEndPill.Content = config.WindowEnd;
         PickerControl.TimeChanged += OnPickerTimeChanged;
         SoundToggle.IsChecked = config.PopupSoundEnabled;
+        HolidayToggle.IsChecked = config.HolidayCheckEnabled;
         AutoStartToggle.IsChecked = autoStartEnabled;
         AutoCloseInput.Value = Math.Clamp(config.PopupAutoCloseSeconds, 0, AutoCloseMax);
 
@@ -245,6 +246,7 @@ public sealed partial class SettingsWindow : Window
             WindowEnd = end.ToString("HH:mm", CultureInfo.InvariantCulture),
             PopupAutoCloseSeconds = Math.Clamp(AutoCloseInput.Value, 0, AutoCloseMax),
             PopupSoundEnabled = SoundToggle.IsChecked == true,
+            HolidayCheckEnabled = HolidayToggle.IsChecked == true,
             Items = _rows.Select(row => CloneItem(row.Item)).ToList(),
         };
 
@@ -256,6 +258,7 @@ public sealed partial class SettingsWindow : Window
 
         _windowMinutes = (end - start).TotalMinutes;
         _settingsSaved(result);
+        _ = ShowDialogAsync("保存成功", "设置已保存并生效。", "知道了", showCancel: false, danger: false);
     }
 
     private void OnAutoStartToggleClick(object sender, RoutedEventArgs e)
@@ -270,6 +273,14 @@ public sealed partial class SettingsWindow : Window
         AutoStartToggle.IsChecked = !enabled;
         System.Windows.MessageBox.Show("无法写入开机自启注册表（可能被系统策略限制）。", "Save Life",
             MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    private void OnAdvancedToggleClick(object sender, RoutedEventArgs e)
+    {
+        var expanded = AdvancedSection.Visibility != Visibility.Visible;
+        AdvancedSection.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+        AdvancedChevronRotate.Angle = expanded ? 180 : 0;
+        AdvancedToggleButton.ToolTip = expanded ? "收起" : "更多设置";
     }
 
     private void ShowWarning(string message) =>
@@ -308,7 +319,7 @@ public sealed partial class SettingsWindow : Window
     // ===== 提醒列表 =====
 
     private void OnAddItemClick(object sender, RoutedEventArgs e) =>
-        OpenModal(-1, new ReminderItem { IntervalMinutes = 45, Enabled = true, RequireConfirm = true });
+        OpenModal(-1, new ReminderItem { IntervalMinutes = 30, Enabled = true, RequireConfirm = true });
 
     private void OnEditItemClick(object sender, RoutedEventArgs e)
     {
@@ -408,7 +419,7 @@ public sealed partial class SettingsWindow : Window
         UpdateTextCounter();
         UrlInput.Text = item.TargetUrl ?? "";
         ConfirmToggle.IsChecked = item.RequireConfirm;
-        IntervalInput.Value = item.IntervalMinutes > 0 ? item.IntervalMinutes : 45;
+        IntervalInput.Value = item.IntervalMinutes > 0 ? item.IntervalMinutes : 30;
         TimePill.Content = AppConfig.TryParseTime(item.TimeOfDay, out var fixedTime)
             ? fixedTime.ToString("HH:mm", CultureInfo.InvariantCulture)
             : "08:30";
@@ -811,10 +822,10 @@ public sealed partial class SettingsWindow : Window
     private PickerTarget _pickerTarget = PickerTarget.None;
 
     private void OnWorkStartPillClick(object sender, RoutedEventArgs e) =>
-        OpenPickerForPill((Button)sender, PickerTarget.WorkStart, "09:00");
+        OpenPickerForPill((Button)sender, PickerTarget.WorkStart, "08:30");
 
     private void OnWorkEndPillClick(object sender, RoutedEventArgs e) =>
-        OpenPickerForPill((Button)sender, PickerTarget.WorkEnd, "18:00");
+        OpenPickerForPill((Button)sender, PickerTarget.WorkEnd, "17:30");
 
     private void OnFixedTimePillClick(object sender, RoutedEventArgs e) =>
         OpenPickerForPill((Button)sender, PickerTarget.FixedTime, "08:30");

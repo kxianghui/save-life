@@ -55,7 +55,7 @@ public sealed class ConfigStoreTests : IDisposable
         var loaded = _store.LoadConfig();
 
         Assert.Single(loaded.Items);
-        Assert.Equal(45, loaded.Items[0].IntervalMinutes);
+        Assert.Equal(30, loaded.Items[0].IntervalMinutes);
     }
 
     [Fact]

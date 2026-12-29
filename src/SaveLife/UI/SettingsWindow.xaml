@@ -10,7 +10,8 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterScreen"
         Width="520"
-        Height="600"
+        SizeToContent="Height"
+        MaxHeight="600"
         FontFamily="{StaticResource UiFont}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -139,8 +140,8 @@
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
 
           <!-- ===== Header ===== -->
@@ -186,7 +187,18 @@
           <!-- ===== 基础设置 ===== -->
           <c:SquircleBorder Grid.Row="1" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,0">
             <StackPanel>
-              <TextBlock Text="基础设置" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,10,0,6" />
+              <Grid Margin="0,10,0,6">
+                <TextBlock Text="基础设置" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
+                <Button x:Name="AdvancedToggleButton" Style="{StaticResource IconButton}" HorizontalAlignment="Right"
+                        VerticalAlignment="Center" Margin="0,-2,-6,0" ToolTip="更多设置" Click="OnAdvancedToggleClick">
+                  <c:IconView Width="14" Height="14" StrokeThickness="2" Data="{StaticResource IcoChevronDown}"
+                              RenderTransformOrigin="0.5,0.5">
+                    <c:IconView.RenderTransform>
+                      <RotateTransform x:Name="AdvancedChevronRotate" Angle="0" />
+                    </c:IconView.RenderTransform>
+                  </c:IconView>
+                </Button>
+              </Grid>
 
               <Grid MinHeight="46">
                 <TextBlock Text="工作时段" FontSize="13" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
@@ -200,17 +212,10 @@
               <Border Height="1" Background="{StaticResource Border}" Opacity="0.8" />
 
               <Grid MinHeight="46">
-                <TextBlock Text="弹窗播放提示音" FontSize="13" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
-                <c:ToggleSwitch x:Name="SoundToggle" HorizontalAlignment="Right" VerticalAlignment="Center" />
-              </Grid>
-
-              <Border Height="1" Background="{StaticResource Border}" Opacity="0.8" />
-
-              <Grid MinHeight="46">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                   <TextBlock Text="弹框自动关闭" FontSize="13" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
                   <c:InfoTip Margin="4,0,0,0" VerticalAlignment="Center"
-                             Text="0 = 不自动关闭，需手动点 ×&#x0a;有效值：0–60 秒" />
+                             Text="0 = 不自动关闭，需手动点 ×&#x0a;有效值：0–60 秒，支持鼠标滚轮调节" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                   <c:IntervalBox x:Name="AutoCloseInput" Style="{StaticResource InputBox}"
@@ -219,13 +224,34 @@
                   <TextBlock Text="秒" FontSize="12" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
               </Grid>
+
+              <!-- 折叠区：默认收起，仅显示工作时段与弹框自动关闭 -->
+              <StackPanel x:Name="AdvancedSection" Visibility="Collapsed">
+                <Border Height="1" Background="{StaticResource Border}" Opacity="0.8" />
+
+                <Grid MinHeight="46">
+                  <TextBlock Text="节假日判断" FontSize="13" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
+                  <c:ToggleSwitch x:Name="HolidayToggle" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+
+                <Border Height="1" Background="{StaticResource Border}" Opacity="0.8" />
+
+                <Grid MinHeight="46">
+                  <TextBlock Text="弹窗播放提示音" FontSize="13" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
+                  <c:ToggleSwitch x:Name="SoundToggle" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </StackPanel>
             </StackPanel>
           </c:SquircleBorder>
 
           <!-- ===== 提醒列表 ===== -->
           <c:SquircleBorder Grid.Row="2" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,8">
-            <StackPanel>
-              <Grid Margin="0,10,0,8">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <Grid Grid.Row="0" Margin="0,10,0,8">
                 <TextBlock Text="提醒列表" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
                 <Button Style="{StaticResource AddButton}" HorizontalAlignment="Right" Click="OnAddItemClick">
                   <StackPanel Orientation="Horizontal">
@@ -235,10 +261,10 @@
                 </Button>
               </Grid>
 
-              <ScrollViewer MaxHeight="152" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ScrollViewer Grid.Row="1" MaxHeight="152" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl x:Name="ReminderList" ItemTemplate="{StaticResource ReminderRowTemplate}" />
               </ScrollViewer>
-            </StackPanel>
+            </Grid>
           </c:SquircleBorder>
 
           <!-- ===== Footer（贴底，保证与顶部内边距一致） ===== -->
@@ -359,7 +385,7 @@
             <StackPanel Margin="0,0,0,16">
               <StackPanel Orientation="Horizontal" Margin="0,0,0,7">
                 <TextBlock Text="触发方式" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" VerticalAlignment="Center" />
-                <c:InfoTip Margin="4,0,0,0" VerticalAlignment="Center" Text="有效值：1–360 分钟" />
+                <c:InfoTip Margin="4,0,0,0" VerticalAlignment="Center" Text="有效值：1–360 分钟，支持鼠标滚轮调节" />
               </StackPanel>
               <Grid>
                 <Grid.ColumnDefinitions>
@@ -374,7 +400,7 @@
                       <c:IntervalBox x:Name="IntervalInput" Style="{StaticResource InputBox}"
                                      Width="56" Height="34" Padding="8,0"
                                      TextAlignment="Center"
-                                     Minimum="1" Maximum="360" Value="45" />
+                                     Minimum="1" Maximum="360" Value="30" />
                       <TextBlock Text="分钟" FontSize="12" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Text="在工作时段内重复提醒 · 可用滚轮调节" FontSize="11"

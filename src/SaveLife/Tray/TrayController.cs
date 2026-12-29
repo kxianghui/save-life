@@ -42,7 +42,7 @@ internal sealed class TrayController : IDisposable
         _holidayFetcher = new HttpHolidayFetcher();
         _holidays = new HolidayService(_paths, _holidayFetcher);
         _dispatcher = new ActionDispatcher();
-        _scheduler = new ReminderScheduler(_config, _state, () => DateTime.Now, _holidays.IsWorkday);
+        _scheduler = new ReminderScheduler(_config, _state, () => DateTime.Now, IsEffectiveWorkday);
 
         _scheduler.ReminderDue += OnReminderDue;
         _scheduler.StateChanged += OnStateChanged;
@@ -85,6 +85,10 @@ internal sealed class TrayController : IDisposable
     }
 
     private void OnReminderDue(ReminderItem item) => PostToUi(() => _dispatcher.Dispatch(item, _config));
+
+    /// <summary>生效的工作日判定：关闭节假日判断后，每天都视为工作日。</summary>
+    private bool IsEffectiveWorkday(DateOnly date) =>
+        !_config.HolidayCheckEnabled || _holidays.IsWorkday(date);
 
     private void OnStateChanged() => _store.SaveState(_state);
 
@@ -136,7 +140,7 @@ internal sealed class TrayController : IDisposable
         }
 
         var now = DateTime.Now;
-        var next = ReminderScheduler.ComputeEarliestFire(now, _config, _holidays.IsWorkday, paused: false);
+        var next = ReminderScheduler.ComputeEarliestFire(now, _config, IsEffectiveWorkday, paused: false);
         if (next is null)
         {
             return "运行中";

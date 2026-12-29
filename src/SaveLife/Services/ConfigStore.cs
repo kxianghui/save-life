@@ -29,14 +29,15 @@ public sealed class ConfigStore
     {
         return new AppConfig
         {
-            IntervalMinutes = 45,
-            WindowStart = "09:00",
-            WindowEnd = "18:00",
+            IntervalMinutes = 30,
+            WindowStart = "08:30",
+            WindowEnd = "17:30",
             PopupAutoCloseSeconds = 0,
-            PopupSoundEnabled = true,
+            PopupSoundEnabled = false,
+            HolidayCheckEnabled = true,
             Items = new List<ReminderItem>
             {
-                new() { Text = "该起身活动一下了", Action = ReminderAction.Popup, IntervalMinutes = 45 },
+                new() { Text = "该起身活动一下了", Action = ReminderAction.Popup, IntervalMinutes = 30 },
             },
         };
     }

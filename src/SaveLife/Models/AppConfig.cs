@@ -9,16 +9,19 @@ public sealed class AppConfig
     public int IntervalMinutes { get; set; } = 45;
 
     /// <summary>每日工作时段开始，"HH:mm"。</summary>
-    public string WindowStart { get; set; } = "09:00";
+    public string WindowStart { get; set; } = "08:30";
 
     /// <summary>每日工作时段结束，"HH:mm"。</summary>
-    public string WindowEnd { get; set; } = "18:00";
+    public string WindowEnd { get; set; } = "17:30";
 
     /// <summary>弹窗卡片自动关闭秒数；0 表示不自动关闭、需手动关闭。</summary>
     public int PopupAutoCloseSeconds { get; set; } = 0;
 
     /// <summary>弹窗卡片是否播放轻提示音。</summary>
-    public bool PopupSoundEnabled { get; set; } = true;
+    public bool PopupSoundEnabled { get; set; } = false;
+
+    /// <summary>是否按法定节假日/调休判断工作日；关闭后每天（时段内）都提醒。</summary>
+    public bool HolidayCheckEnabled { get; set; } = true;
 
     /// <summary>提醒列表，有序。</summary>
     public List<ReminderItem> Items { get; set; } = new();
