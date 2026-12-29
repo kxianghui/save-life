@@ -55,6 +55,7 @@
 |---|---|---|
 | 输入框焦点外环（`InputBox`） | `#295E8C6A`（Accent @ 16%，3px） | `rgba(94,140,106,.16)` |
 | 状态圆点光晕 | `#293E8E5A`（Success @ 16%） | `rgba(62,142,90,.16)` |
+| 已暂停状态圆点光晕 | `#2973796F`（Muted @ 16%） | 派生自 `Muted` |
 | 弹框遮罩 `Scrim` | `#572C332E`（Text @ 34%） | `rgba(44,51,46,.34)` |
 | 时间选择器非选中行（`WheelColumn`） | `Text` Opacity `0.55`（±1 行）/ `0.28`（±2 行） | 距选中行越远越弱化，±3 及以外不可见 |
 
@@ -68,6 +69,7 @@
 | 动作 · 网页 | `SandFore` | `SandSoft` |
 | 危险操作 | `Danger` | hover `DangerSoft`；按钮填充 `Danger` |
 | 运行中状态 | `Accent` 文字 + `Success` 圆点 | `AccentSoft` 胶囊 |
+| 已暂停状态 | `Muted` 文字 + `Muted` 圆点 | `HoverBack` 胶囊 |
 
 ## 2. 圆角
 
@@ -98,7 +100,7 @@
 Window 520 × 600（内容即窗口，无投影留白）
 └─ 内容卡片 520 × 600，圆角 16，FormBack（无窗口投影）
    └─ ContentRoot 内边距 20, 20, 20, 18
-      ├─ Header     44 图标 + 标题/副标题 | 状态胶囊 + 关闭按钮
+      ├─ Header     44 图标 + 标题/副标题 | 状态胶囊 + 暂停/继续按钮 + 关闭按钮
       ├─ 基础设置    卡片，Margin-Top 14
       ├─ 提醒列表    卡片，Margin-Top 14，列表区 MaxHeight 152 可滚动
       └─ Footer     Margin-Top 14：开机自启 + 关于 | 取消 / 保存
@@ -113,7 +115,8 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 内容区内边距 | `20, 20, 20, 18` |
 | Header 应用图标 | `44 × 44`（源图 `/Assets/app.png`） |
 | Header 标题 / 副标题 | `16 SemiBold` / `12`，副标题上距 `3` |
-| 状态胶囊 | 背景 `AccentSoft`，圆角 `14`，内边距 `12, 6`；圆点 `7`（光晕 `13`），文字距圆点 `6` |
+| 状态胶囊 | 圆角 `14`，内边距 `12, 6`；圆点 `7`（光晕 `13`），文字距圆点 `6`；运行中 `AccentSoft` 底 + `Accent` 文字，已暂停 `HoverBack` 底 + `Muted` 文字 |
+| 状态切换按钮（`StatusToggleButton`） | 高 `28`，圆角 `14`，内边距 `10, 0`，字号 `12`；图标 `12`（线宽 `2`），距文字 `5`；运行中显示「暂停」+ `IcoPause`，已暂停显示「继续」+ `IcoPlay`；与状态胶囊、关闭按钮间距 `8` |
 | 卡片 | 圆角 `16`，边框 `1px`，内边距 `16, 6, 16, 8`，卡片间距 `14` |
 | 卡片标题 | `13 SemiBold`，上 `10` 下 `6`（列表卡片含标题行的上 `10` 下 `8`） |
 | 设置行 | `MinHeight = 46`，左右两端对齐 |
@@ -192,6 +195,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | `DangerButton` | `Danger` | 白 | `10` / `20,9` / `13` | `DangerHover` | `DangerPressed` | `DangerButtonShadow` |
 | `SandButton` | `SandFill` | 白 | `10` / `16,8` / `12.5 Medium` | `SandFillHover` | — | `SandButtonShadow` |
 | `AddButton` | `AccentSoft` | `Accent` | `15` / `14,7` / `12 Medium` | `AccentSoftHover` | — | — |
+| `StatusToggleButton` | `CardBack` + `Border` 1px | `Text` | `14` / `10,0` / `12` | 背景 `HoverBack` + 边框 `BorderHover` | — | 高 `28` 胶囊，内容为「图标 + 文字」，`Focusable=False` |
 
 - 所有按钮 `Cursor=Hand`、`FocusVisualStyle={x:Null}`。
 
@@ -355,13 +359,16 @@ Window 520 × 600（内容即窗口，无投影留白）
   "derived": {
     "inputFocusRing": { "hex": "#295E8C6A", "width": 3 },
     "statusDotHalo": "#293E8E5A",
+    "pausedStatusDotHalo": "#2973796F",
     "scrim": { "hex": "#2C332E", "alpha": 87 },
     "pickerRowOpacity": { "near": 0.55, "far": 0.28 }
   },
   "semantic": {
     "state": {
       "enabled": { "foreground": "color.success", "hoverBackground": "color.accentSoft" },
-      "disabled": { "foreground": "color.danger", "hoverBackground": "color.dangerSoft" }
+      "disabled": { "foreground": "color.danger", "hoverBackground": "color.dangerSoft" },
+      "running": { "foreground": "color.accent", "dot": "color.success", "background": "color.accentSoft" },
+      "paused": { "foreground": "color.muted", "dot": "color.muted", "background": "color.hoverBack" }
     },
     "action": {
       "popup": { "foreground": "color.accent", "background": "color.accentSoft" },
@@ -414,6 +421,7 @@ Window 520 × 600（内容即窗口，无投影留白）
     "contentPadding": [20, 20, 20, 18],
     "headerIcon": 44,
     "statusChip": { "radius": 14, "padding": [12, 6], "dot": 7, "halo": 13, "dotGap": 6 },
+    "statusToggleButton": { "height": 28, "radius": 14, "padding": [10, 0], "icon": 12, "iconGap": 5, "gap": 8 },
     "card": { "radius": 16, "border": 1, "padding": [16, 6, 16, 8], "gap": 14 },
     "cardTitleMargin": [0, 10, 0, 6],
     "rowMinHeight": 46,

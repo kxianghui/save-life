@@ -155,6 +155,12 @@ internal sealed class TrayController : IDisposable
         _store.SaveState(_state);
     }
 
+    private bool TogglePauseAndReadState()
+    {
+        TogglePause();
+        return _state.Paused;
+    }
+
     private void OpenSettings()
     {
         if (_disposed)
@@ -173,7 +179,7 @@ internal sealed class TrayController : IDisposable
             return;
         }
 
-        var window = new SettingsWindow(_config, _state.Paused, StartupRegistrar.IsEnabled(), OnItemsChanged, OnSettingsSaved);
+        var window = new SettingsWindow(_config, _state.Paused, StartupRegistrar.IsEnabled(), OnItemsChanged, OnSettingsSaved, TogglePauseAndReadState);
         _settingsWindow = window;
         try
         {

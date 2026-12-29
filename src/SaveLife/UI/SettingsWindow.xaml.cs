@@ -20,12 +20,18 @@ public sealed partial class SettingsWindow : Window
 {
     private const int AutoCloseMax = 60;
 
+    // 状态圆点光晕：运行中 Success @ 16%、已暂停 Muted @ 16%（派生半透明色，见 DESIGN_TOKENS.md §1.2）
+    private static readonly SolidColorBrush RunningHaloBrush = new(Color.FromArgb(0x29, 0x3E, 0x8E, 0x5A));
+    private static readonly SolidColorBrush PausedHaloBrush = new(Color.FromArgb(0x29, 0x73, 0x79, 0x6F));
+
     private static readonly KeySpline ThumbSpline = new(0.30, 1.28, 0.56, 1); // 轻微回弹
     private static readonly KeySpline EaseSpline = new(0.25, 0.1, 0.25, 1);   // CSS ease
 
     private readonly ObservableCollection<ReminderRowVm> _rows;
     private readonly Action<List<ReminderItem>> _itemsChanged;
     private readonly Action<AppConfig> _settingsSaved;
+    private readonly Func<bool> _togglePause;
+    private bool _paused;
     private double _windowMinutes;
     private readonly int _legacyInterval;
 
@@ -47,12 +53,14 @@ public sealed partial class SettingsWindow : Window
     private TaskCompletionSource<bool>? _dialogResult;
 
     public SettingsWindow(AppConfig config, bool paused, bool autoStartEnabled,
-        Action<List<ReminderItem>> itemsChanged, Action<AppConfig> settingsSaved)
+        Action<List<ReminderItem>> itemsChanged, Action<AppConfig> settingsSaved, Func<bool> togglePause)
     {
         InitializeComponent();
 
         _itemsChanged = itemsChanged;
         _settingsSaved = settingsSaved;
+        _togglePause = togglePause;
+        _paused = paused;
         _windowMinutes = config.TryGetWindow(out var start, out var end) ? (end - start).TotalMinutes : 0;
         _legacyInterval = config.IntervalMinutes;
         _rows = new ObservableCollection<ReminderRowVm>(config.Items.Select(i => new ReminderRowVm(CloneItem(i))));
@@ -65,8 +73,7 @@ public sealed partial class SettingsWindow : Window
         AutoStartToggle.IsChecked = autoStartEnabled;
         AutoCloseInput.Value = Math.Clamp(config.PopupAutoCloseSeconds, 0, AutoCloseMax);
 
-        StatusText.Text = paused ? "已暂停" : "运行中";
-        StatusDot.Fill = (Brush)FindResource(paused ? "Muted" : "Success");
+        ApplyPausedState();
 
         var mutedColor = (Color)FindResource("MutedColor");
         _popupBrush = new SolidColorBrush(mutedColor);
@@ -182,6 +189,25 @@ public sealed partial class SettingsWindow : Window
         source is Visual ? VisualTreeHelper.GetParent(source) : LogicalTreeHelper.GetParent(source);
 
     private void OnHeaderCloseClick(object sender, RoutedEventArgs e) => Close();
+
+    private void OnPauseToggleClick(object sender, RoutedEventArgs e)
+    {
+        _paused = _togglePause();
+        ApplyPausedState();
+    }
+
+    /// <summary>按暂停状态刷新标题栏状态胶囊与暂停/继续切换按钮。</summary>
+    private void ApplyPausedState()
+    {
+        StatusText.Text = _paused ? "已暂停" : "运行中";
+        StatusDot.Fill = (Brush)FindResource(_paused ? "Muted" : "Success");
+        StatusHalo.Fill = _paused ? PausedHaloBrush : RunningHaloBrush;
+        StatusPill.Background = (Brush)FindResource(_paused ? "HoverBack" : "AccentSoft");
+        StatusText.Foreground = (Brush)FindResource(_paused ? "Muted" : "Accent");
+        PauseToggleText.Text = _paused ? "继续" : "暂停";
+        PauseToggleIcon.Data = (Geometry)FindResource(_paused ? "IcoPlay" : "IcoPause");
+        PauseToggleButton.ToolTip = _paused ? "继续提醒" : "暂停提醒";
+    }
 
     private void OnCancelClick(object sender, RoutedEventArgs e) => Close();
 
