@@ -41,7 +41,9 @@ public sealed class IntervalBox : TextBox
         PreviewMouseWheel += OnPreviewMouseWheel;
         PreviewTextInput += OnPreviewTextInput;
         TextChanged += OnTextChanged;
-        LostFocus += OnLostFocus;
+        LostFocus += OnFocusLost;
+        // 点击非聚焦控件时窗口会调用 Keyboard.ClearFocus()，此时只有键盘焦点离开（逻辑焦点不变）
+        LostKeyboardFocus += OnFocusLost;
         DataObject.AddPastingHandler(this, OnPasting);
     }
 
@@ -142,7 +144,7 @@ public sealed class IntervalBox : TextBox
         }
     }
 
-    private void OnLostFocus(object sender, RoutedEventArgs e) => Commit();
+    private void OnFocusLost(object sender, RoutedEventArgs e) => Commit();
 
     /// <summary>校验当前文本：为空或不在 [Minimum, Maximum] 范围内时回退到最小值并回显。</summary>
     public void Commit()
