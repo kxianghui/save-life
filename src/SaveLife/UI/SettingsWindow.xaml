@@ -248,7 +248,7 @@
               <TextBlock Text="开机自启" FontSize="13" Foreground="{StaticResource Text}" Margin="9,0,0,0" VerticalAlignment="Center" />
               <Button Style="{StaticResource IconButton}" ToolTip="关于" Margin="8,0,0,0"
                       Click="OnAboutClick">
-                <c:IconView Width="16" Height="16" StrokeThickness="1.7" Data="{StaticResource IcoInfo}" />
+                <c:IconView Width="16" Height="16" StrokeThickness="1.7" Data="{StaticResource IcoHelp}" />
               </Button>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

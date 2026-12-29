@@ -38,6 +38,11 @@
     <Setter Property="FontSize" Value="12" />
     <Setter Property="HasDropShadow" Value="False" />
     <Setter Property="OverridesDefaultStyle" Value="True" />
+    <!-- 显示在目标元素上方，与 InfoTip 保持一致（间距 6）-->
+    <Setter Property="Placement" Value="Top" />
+    <!-- 抵消模板为投影预留的 10px 透明边距：水平左对齐目标，垂直留 6px 间距 -->
+    <Setter Property="HorizontalOffset" Value="-10" />
+    <Setter Property="VerticalOffset" Value="4" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToolTip">

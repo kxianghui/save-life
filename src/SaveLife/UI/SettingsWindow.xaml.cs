@@ -2,11 +2,13 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using SaveLife.Models;
+using SaveLife.Services;
 using SaveLife.Tray;
 using SaveLife.UI.Controls;
 
@@ -276,13 +278,31 @@ public sealed partial class SettingsWindow : Window
     private void OnAboutClick(object sender, RoutedEventArgs e)
     {
         var version = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
-        var message =
-            "工作间隙，起身休息一下。\n\n" +
-            $"版本：{version}\n" +
-            "开发者：xianghui\n" +
-            "开源协议：MIT License\n" +
-            "节假日数据：holiday-cn（NateScarlet）";
-        _ = ShowDialogAsync("关于 Save Life", message, "知道了", showCancel: false, danger: false);
+        var sourceLink = new Hyperlink(new Run("holiday-cn（NateScarlet）"))
+        {
+            NavigateUri = new Uri("https://github.com/NateScarlet/holiday-cn"),
+            Foreground = (Brush)FindResource("Accent"),
+            TextDecorations = TextDecorations.Underline,
+            Cursor = Cursors.Hand,
+        };
+        sourceLink.RequestNavigate += (_, args) =>
+        {
+            ActionDispatcher.OpenUrl(args.Uri.AbsoluteUri);
+            args.Handled = true;
+        };
+        Inline[] inlines =
+        [
+            new Run("工作间隙，起身休息一下。"),
+            new LineBreak(),
+            new LineBreak(),
+            new Run($"版本：{version}"),
+            new LineBreak(),
+            new Run("开发者：xianghui"),
+            new LineBreak(),
+            new Run("节假日数据："),
+            sourceLink,
+        ];
+        _ = ShowDialogAsync("关于 Save Life", string.Empty, "知道了", showCancel: false, danger: false, inlines);
     }
 
     // ===== 提醒列表 =====
@@ -313,7 +333,8 @@ public sealed partial class SettingsWindow : Window
 
     // ===== 确认 / 提示弹框 =====
 
-    private async Task<bool> ShowDialogAsync(string title, string message, string confirmText, bool showCancel, bool danger)
+    private async Task<bool> ShowDialogAsync(string title, string message, string confirmText, bool showCancel, bool danger,
+        Inline[]? inlines = null)
     {
         CloseTimePicker();
         _dialogResult?.TrySetResult(false);
@@ -322,7 +343,18 @@ public sealed partial class SettingsWindow : Window
         _dialogResult = tcs;
 
         DialogTitle.Text = title;
-        DialogMessage.Text = message;
+        DialogMessage.Inlines.Clear();
+        if (inlines != null)
+        {
+            foreach (var inline in inlines)
+            {
+                DialogMessage.Inlines.Add(inline);
+            }
+        }
+        else
+        {
+            DialogMessage.Text = message;
+        }
         DialogCancelButton.Visibility = showCancel ? Visibility.Visible : Visibility.Collapsed;
         DialogConfirmButton.Content = confirmText;
         DialogConfirmButton.Style = (Style)FindResource(danger ? "DangerButton" : "PrimaryButton");

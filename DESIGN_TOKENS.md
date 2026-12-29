@@ -278,7 +278,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 
 - 统一 `24 × 24` viewBox 路径，`Stroke = Foreground`，圆头圆角，线宽随尺寸等比缩放。
 - 默认线宽 `1.7`；常用变体：状态图标 `1.8`，加号 `2.4`，关闭 `1.9`，暂停 `2.0`，地球 `1.5`。
-- 现有图标：`IcoPause`、`IcoPlay`、`IcoSettings`、`IcoPower`、`IcoClose`、`IcoBell`、`IcoGlobe`、`IcoLink`、`IcoExternal`、`IcoCheckCircle`、`IcoBanCircle`、`IcoEdit`、`IcoTrash`、`IcoPlus`、`IcoPopup`、`IcoInfo`。
+- 现有图标：`IcoPause`、`IcoPlay`、`IcoSettings`、`IcoPower`、`IcoClose`、`IcoBell`、`IcoGlobe`、`IcoLink`、`IcoExternal`、`IcoCheckCircle`、`IcoBanCircle`、`IcoEdit`、`IcoTrash`、`IcoPlus`、`IcoPopup`、`IcoInfo`、`IcoHelp`。
 
 ### 6.12 应用图标
 
