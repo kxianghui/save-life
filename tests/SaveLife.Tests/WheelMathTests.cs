@@ -38,6 +38,15 @@ public sealed class WheelMathTests
         Assert.Equal(expected, WheelMath.Step(value, min, max, delta));
     }
 
+    [Theory]
+    [InlineData(1, 1, 12, -1, 12)]
+    [InlineData(12, 1, 12, 1, 1)]
+    [InlineData(5, 5, 5, 3, 5)]
+    public void Step_NonZeroMinimumAndSingleValue_RangeRespected(int value, int min, int max, int delta, int expected)
+    {
+        Assert.Equal(expected, WheelMath.Step(value, min, max, delta));
+    }
+
     [Fact]
     public void Step_EmptyRange_ReturnsValue()
     {

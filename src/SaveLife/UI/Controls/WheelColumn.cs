@@ -253,6 +253,7 @@ public sealed class WheelColumn : Control
         for (var i = 0; i < _rows.Count; i++)
         {
             var row = _rows[i];
+            // 非选中行按距离派生 Text 透明度（±1 = 0.55、±2 = 0.28、更远 = 0），派生值见 DESIGN_TOKENS.md §1.2 派生半透明色
             switch (Math.Abs(i - selected))
             {
                 case 0:
