@@ -139,6 +139,94 @@
     </Setter>
   </Style>
 
+  <!-- ===== 滚轮时间选择器 ===== -->
+  <Style TargetType="{x:Type c:WheelColumn}">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type c:WheelColumn}">
+          <Grid x:Name="Viewport" ClipToBounds="True" Background="Transparent">
+            <!-- 固定居中的选中框：AccentSoft 底 + 1px Accent 边框 + 圆角 10 -->
+            <c:SquircleBorder x:Name="SelectionBox"
+                    Height="{Binding RowHeight, RelativeSource={RelativeSource TemplatedParent}}"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource AccentSoft}"
+                    BorderBrush="{StaticResource Accent}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    IsHitTestVisible="False" />
+            <StackPanel x:Name="Strip" VerticalAlignment="Center"
+                        TextElement.FontFamily="{StaticResource UiFont}"
+                        TextElement.FontSize="13.5">
+              <StackPanel.RenderTransform>
+                <TranslateTransform x:Name="StripTransform" Y="0" />
+              </StackPanel.RenderTransform>
+            </StackPanel>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="{x:Type c:TimePicker}">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type c:TimePicker}">
+          <c:SquircleBorder Background="{StaticResource CardBack}"
+                  BorderBrush="{StaticResource Border}"
+                  BorderThickness="1"
+                  CornerRadius="16"
+                  Padding="8,10">
+            <StackPanel Orientation="Horizontal">
+              <c:WheelColumn x:Name="HourColumn" Minimum="0" Maximum="23" />
+              <TextBlock Text=":" FontFamily="{StaticResource UiFont}" FontSize="15" FontWeight="SemiBold"
+                         Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="2,0" />
+              <c:WheelColumn x:Name="MinuteColumn" Minimum="0" Maximum="59" />
+            </StackPanel>
+          </c:SquircleBorder>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- 时间胶囊触发按钮：点击弹出滚轮时间选择器（Tag="Open" 时为打开态边框） -->
+  <Style x:Key="TimePillButton" TargetType="Button">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{StaticResource Text}" />
+    <Setter Property="Background" Value="{StaticResource HoverBack}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Width" Value="64" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <c:SquircleBorder x:Name="Bg" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="10" Padding="8,0">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </c:SquircleBorder>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource BorderHover}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Open">
+              <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource Accent}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- ===== 按钮 ===== -->
   <Style x:Key="PrimaryButton" TargetType="Button">
     <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
