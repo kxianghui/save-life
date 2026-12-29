@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SaveLife 设置页 · 自然配色样式稿</title>
+<style>
+  :root {
+    /* —— 自然配色（Sage / 暖白） —— */
+    --form-back: #F5F4EF;
+    --card-back: #FFFFFF;
+    --border: #E4E3DA;
+    --border-hover: #CBC9BC;
+    --text: #2C332E;
+    --muted: #73796F;
+    --accent: #5E8C6A;
+    --accent-hover: #4F7C5B;
+    --accent-pressed: #42704E;
+    --accent-soft: #E7F0E8;
+    --hover-back: #F0F4EE;
+    --disabled-back: #EEEEE8;
+    --disabled-text: #A9AFA5;
+    --success: #3E8E5A;
+    --danger: #C9594C;
+    --danger-soft: #FBEBE8;
+    --sand-soft: #F3EEE2;
+    --sand-fore: #8C6D3F;
+    --radius-control: 10px;
+    --radius-card: 16px;
+    --radius-pill: 999px;
+    --shadow-card: 0 1px 2px rgba(44, 51, 46, .04), 0 8px 24px rgba(44, 51, 46, .06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    background: var(--form-back);
+    -webkit-font-smoothing: antialiased;
+  }
+  .window {
+    width: 520px;
+    padding: 20px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* —— Header —— */
+  .app-header { display: flex; align-items: center; gap: 12px; padding: 2px 2px 2px; }
+  .app-icon {
+    width: 44px; height: 44px; border-radius: 13px;
+    background: linear-gradient(160deg, #6C9B78, var(--accent));
+    display: grid; place-items: center;
+    box-shadow: 0 6px 14px rgba(94, 140, 106, .28);
+    flex: none;
+  }
+  .app-title { flex: 1; min-width: 0; }
+  .app-title h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: .2px; }
+  .app-title p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--accent);
+    background: var(--accent-soft);
+    padding: 6px 12px; border-radius: var(--radius-pill);
+  }
+  .status-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgba(62, 142, 90, .16); }
+
+  /* —— Card —— */
+  .card {
+    background: var(--card-back);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 6px 16px 8px;
+    box-shadow: var(--shadow-card);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 8px; }
+  .card-title { font-size: 13px; font-weight: 600; margin: 0; color: var(--text); }
+  .card-pad-title { padding: 10px 0 6px; }
+
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 46px; gap: 12px;
+  }
+  .row-label { font-size: 13px; color: var(--text); display: flex; align-items: baseline; gap: 8px; }
+  .hint { font-size: 11px; color: var(--muted); }
+  .divider { height: 1px; background: var(--border); opacity: .8; }
+
+  /* 时间胶囊 */
+  .time-group { display: flex; align-items: center; gap: 8px; }
+  .time-pill {
+    font-size: 13px; font-variant-numeric: tabular-nums;
+    background: var(--hover-back);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    padding: 7px 14px; color: var(--text);
+  }
+  .time-pill.focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(94, 140, 106, .14); }
+  .time-sep { font-size: 12px; color: var(--muted); }
+
+  /* Toggle */
+  .toggle {
+    width: 40px; height: 23px; border-radius: var(--radius-pill);
+    background: #DCDDD3; position: relative; display: inline-block; flex: none;
+  }
+  .toggle::after {
+    content: ""; position: absolute; top: 2.5px; left: 2.5px;
+    width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(44, 51, 46, .28); transition: .2s;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { left: 19.5px; }
+
+  /* 步进器 */
+  .stepper-wrap { display: flex; align-items: center; gap: 8px; }
+  .stepper {
+    display: inline-flex; align-items: center;
+    border: 1px solid var(--border); border-radius: var(--radius-control);
+    overflow: hidden; background: var(--card-back);
+  }
+  .stepper button {
+    width: 30px; height: 30px; border: 0; background: transparent;
+    font-size: 16px; color: var(--muted); cursor: pointer; line-height: 1;
+  }
+  .stepper button:hover { background: var(--hover-back); color: var(--text); }
+  .stepper .val { width: 42px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .unit { font-size: 12px; color: var(--muted); }
+
+  /* 提醒列表 */
+  .reminder-list { display: flex; flex-direction: column; gap: 2px; padding-bottom: 4px; }
+  .reminder-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 12px;
+    background: transparent; transition: background .15s;
+  }
+  .reminder-row:hover { background: var(--hover-back); }
+  .reminder-row.disabled .type-badge { opacity: .5; }
+  .reminder-row.disabled .reminder-text { color: var(--muted); }
+  .reminder-row.disabled .interval-chip { opacity: .6; }
+  /* 启停状态：红绿线条图标 */
+  .state-btn {
+    width: 28px; height: 28px; flex: none;
+    border: 0; background: transparent; border-radius: 8px;
+    display: grid; place-items: center; cursor: pointer;
+    color: var(--success);
+  }
+  .state-btn:hover { background: var(--accent-soft); }
+  .state-btn.off { color: var(--danger); }
+  .state-btn.off:hover { background: var(--danger-soft); }
+  .type-badge {
+    font-size: 12px; padding: 4px 10px; border-radius: var(--radius-pill);
+    flex: none; font-weight: 500;
+  }
+  .type-badge.popup { background: var(--accent-soft); color: var(--accent); }
+  .type-badge.web { background: var(--sand-soft); color: var(--sand-fore); }
+  .reminder-text { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .interval-chip {
+    font-size: 12px; color: var(--muted); background: var(--hover-back);
+    padding: 4px 10px; border-radius: var(--radius-pill); flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .row-actions { display: flex; gap: 2px; flex: none; }
+  .icon-btn {
+    width: 28px; height: 28px; border: 0; background: transparent; border-radius: 8px;
+    display: grid; place-items: center; cursor: pointer; color: var(--muted);
+  }
+  .icon-btn:hover { background: var(--accent-soft); color: var(--accent); }
+  .icon-btn.danger:hover { background: #FBEBE8; color: #C9594C; }
+
+  .btn-add {
+    border: 0; cursor: pointer;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 12px; font-weight: 500;
+    padding: 7px 14px; border-radius: var(--radius-pill);
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: inherit;
+  }
+  .btn-add:hover { background: #DDEBE0; }
+
+  /* Footer */
+  .footer { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 0; }
+  .autostart { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text); cursor: pointer; }
+  .footer-actions { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    font-family: inherit; font-size: 13px; cursor: pointer;
+    padding: 9px 20px; border-radius: var(--radius-control); border: 1px solid transparent;
+    transition: background .15s, border-color .15s;
+  }
+  .btn.secondary { background: var(--card-back); border-color: var(--border); color: var(--text); }
+  .btn.secondary:hover { border-color: var(--border-hover); background: var(--hover-back); }
+  .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(94, 140, 106, .28); }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .btn.primary:active { background: var(--accent-pressed); }
+</style>
+</head>
+<body>
+<div class="window">
+
+  <header class="app-header">
+    <div class="app-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 18.5V6.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M6.4 12.6 12 7l5.6 5.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="app-title">
+      <h1>Save Life</h1>
+      <p>工作间隙，起身休息一下</p>
+    </div>
+    <span class="status-chip"><i class="dot"></i>运行中</span>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title card-pad-title">基础设置</h2>
+
+    <div class="row">
+      <div class="row-label">工作时段</div>
+      <div class="time-group">
+        <span class="time-pill">09:00</span>
+        <span class="time-sep">至</span>
+        <span class="time-pill">18:00</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="row">
+      <div class="row-label">弹窗播放提示音</div>
+      <span class="toggle on"></span>
+    </div>
+    <div class="divider"></div>
+
+    <div class="row">
+      <div class="row-label">弹框自动关闭 <span class="hint">0 = 不自动关闭，需手动点 ×</span></div>
+      <div class="stepper-wrap">
+        <span class="stepper">
+          <button>−</button><span class="val">30</span><button>+</button>
+        </span>
+        <span class="unit">秒</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">提醒列表</h2>
+      <button class="btn-add">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        添加
+      </button>
+    </div>
+
+    <div class="reminder-list">
+      <div class="reminder-row">
+        <span class="type-badge popup">弹窗</span>
+        <span class="reminder-text">喝水</span>
+        <span class="interval-chip">每 45 分钟</span>
+        <button class="state-btn" title="启用中（点击停用）">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 12.3l2.5 2.5 4.9-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="row-actions">
+          <button class="icon-btn" title="编辑">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn danger" title="删除">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </span>
+      </div>
+
+      <div class="reminder-row disabled">
+        <span class="type-badge popup">弹窗</span>
+        <span class="reminder-text">起身活动，远眺放松眼睛</span>
+        <span class="interval-chip">每 60 分钟</span>
+        <button class="state-btn off" title="已停用（点击启用）">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M6.6 6.6l10.8 10.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <span class="row-actions">
+          <button class="icon-btn" title="编辑">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn danger" title="删除">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </span>
+      </div>
+
+      <div class="reminder-row">
+        <span class="type-badge web">网页</span>
+        <span class="reminder-text">填写每日工作日报</span>
+        <span class="interval-chip">每 120 分钟</span>
+        <button class="state-btn" title="启用中（点击停用）">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 12.3l2.5 2.5 4.9-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="row-actions">
+          <button class="icon-btn" title="编辑">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn danger" title="删除">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <label class="autostart"><span class="toggle on"></span>开机自启</label>
+    <div class="footer-actions">
+      <button class="btn secondary">取消</button>
+      <button class="btn primary">保存</button>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

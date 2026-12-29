@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SaveLife 编辑提醒弹框（可交互）· 样式稿</title>
+<style>
+  :root {
+    --form-back: #F5F4EF;
+    --card-back: #FFFFFF;
+    --border: #E4E3DA;
+    --border-hover: #CBC9BC;
+    --text: #2C332E;
+    --muted: #73796F;
+    --label: #58635B;
+    --accent: #5E8C6A;
+    --accent-soft: #E7F0E8;
+    --hover-back: #F0F4EE;
+    --disabled-text: #A9AFA5;
+    --success: #3E8E5A;
+    --danger: #C9594C;
+    --danger-soft: #FBEBE8;
+    --sand-soft: #F3EEE2;
+    --sand-fore: #8C6D3F;
+    --seg-back: #F1F0E9;
+    --radius-control: 10px;
+    --radius-card: 16px;
+    --radius-pill: 999px;
+    --shadow-card: 0 1px 2px rgba(44, 51, 46, .04), 0 8px 24px rgba(44, 51, 46, .06);
+    --shadow-modal: 0 4px 10px rgba(44, 51, 46, .08), 0 24px 56px rgba(44, 51, 46, .24);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    background: var(--form-back);
+    -webkit-font-smoothing: antialiased;
+  }
+  .window {
+    width: 520px; height: 600px;
+    padding: 20px 20px 18px;
+    display: flex; flex-direction: column; gap: 14px;
+    overflow: hidden;
+  }
+
+  /* —— 设置页（背景层，仅作遮罩背景） —— */
+  .app-header { display: flex; align-items: center; gap: 12px; }
+  .app-icon {
+    width: 44px; height: 44px; border-radius: 13px;
+    background: linear-gradient(160deg, #6C9B78, var(--accent));
+    display: grid; place-items: center; flex: none;
+    box-shadow: 0 6px 14px rgba(94, 140, 106, .28);
+  }
+  .app-title { flex: 1; }
+  .app-title h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .app-title p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--accent); background: var(--accent-soft);
+    padding: 6px 12px; border-radius: var(--radius-pill);
+  }
+  .status-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+
+  .card {
+    background: var(--card-back); border: 1px solid var(--border);
+    border-radius: var(--radius-card); padding: 6px 16px 8px;
+    box-shadow: var(--shadow-card);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 8px; }
+  .card-title { font-size: 13px; font-weight: 600; margin: 0; }
+  .card-pad-title { padding: 10px 0 6px; }
+  .row { display: flex; align-items: center; justify-content: space-between; min-height: 46px; }
+  .row-label { font-size: 13px; }
+  .hint { font-size: 11px; color: var(--muted); }
+  .divider { height: 1px; background: var(--border); opacity: .8; }
+  .time-group { display: flex; align-items: center; gap: 8px; }
+  .time-pill { font-size: 13px; font-variant-numeric: tabular-nums; background: var(--hover-back); border: 1px solid var(--border); border-radius: var(--radius-control); padding: 7px 14px; }
+  .time-sep { font-size: 12px; color: var(--muted); }
+  .toggle { width: 40px; height: 23px; border-radius: var(--radius-pill); background: #DCDDD3; position: relative; display: inline-block; flex: none; cursor: pointer; }
+  .toggle::after { content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(44, 51, 46, .28); transition: left .18s cubic-bezier(.3, 1.2, .6, 1); }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { left: 19.5px; }
+  .stepper-wrap { display: flex; align-items: center; gap: 8px; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-control); overflow: hidden; }
+  .stepper button { width: 30px; height: 30px; border: 0; background: transparent; font-size: 16px; color: var(--muted); }
+  .stepper .val { width: 42px; text-align: center; font-size: 13px; }
+  .unit { font-size: 12px; color: var(--muted); }
+  .reminder-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; }
+  .reminder-row.disabled .type-badge { opacity: .5; }
+  .reminder-row.disabled .reminder-text { color: var(--muted); }
+  .reminder-row.disabled .interval-chip { opacity: .6; }
+  /* 启停状态：红绿线条图标 */
+  .state-btn {
+    width: 28px; height: 28px; flex: none;
+    border: 0; background: transparent; border-radius: 8px;
+    display: grid; place-items: center; cursor: pointer;
+    color: var(--success);
+  }
+  .state-btn:hover { background: var(--accent-soft); }
+  .state-btn.off { color: var(--danger); }
+  .state-btn.off:hover { background: var(--danger-soft); }
+  .type-badge { font-size: 12px; padding: 4px 10px; border-radius: var(--radius-pill); flex: none; font-weight: 500; }
+  .type-badge.popup { background: var(--accent-soft); color: var(--accent); }
+  .type-badge.web { background: var(--sand-soft); color: var(--sand-fore); }
+  .reminder-text { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .interval-chip { font-size: 12px; color: var(--muted); background: var(--hover-back); padding: 4px 10px; border-radius: var(--radius-pill); flex: none; }
+  .row-actions { display: flex; gap: 2px; flex: none; }
+  .icon-btn { width: 28px; height: 28px; border: 0; background: transparent; border-radius: 8px; display: grid; place-items: center; color: var(--muted); }
+  .btn-add { border: 0; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 500; padding: 7px 14px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 4px; }
+  .footer { display: flex; align-items: center; justify-content: space-between; }
+  .autostart { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; }
+  .footer-actions { display: flex; gap: 10px; }
+  .btn { font-family: inherit; font-size: 13px; cursor: pointer; padding: 9px 20px; border-radius: var(--radius-control); border: 1px solid transparent; }
+  .btn.secondary { background: var(--card-back); border-color: var(--border); color: var(--text); }
+  .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(94, 140, 106, .28); }
+
+  /* —— 遮罩 + 弹框 —— */
+  .scrim {
+    position: fixed; inset: 0;
+    background: rgba(44, 51, 46, .34);
+    display: grid; place-items: center;
+  }
+  .modal {
+    width: 420px;
+    background: var(--card-back);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-modal);
+    padding: 20px 22px 22px;
+  }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+  .modal-title { font-size: 16px; font-weight: 600; margin: 0; }
+  .modal-sub { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  .modal-close {
+    width: 28px; height: 28px; border: 0; background: transparent; border-radius: 8px;
+    color: var(--muted); cursor: pointer; display: grid; place-items: center; margin: -3px -4px 0 0;
+  }
+  .modal-close:hover { background: var(--hover-back); color: var(--text); }
+
+  .field { margin-bottom: 16px; }
+  .field-label { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; color: var(--label); margin-bottom: 7px; }
+  .field-hint { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .field-hint.limit { color: var(--accent); font-weight: 600; }
+
+  /* 分段选择（动作类型）：滑块带轻微回弹 + 文字色延迟切换，形成"微迟滞" */
+  .segmented {
+    position: relative;
+    display: flex; padding: 3px;
+    background: var(--seg-back);
+    border-radius: 12px;
+  }
+  .seg-thumb {
+    position: absolute; top: 3px; left: 3px;
+    width: calc(50% - 3px); height: calc(100% - 6px);
+    border-radius: 9px;
+    background: var(--accent-soft);
+    box-shadow: 0 1px 3px rgba(44, 51, 46, .12);
+    pointer-events: none;
+    transition:
+      transform .32s cubic-bezier(.30, 1.28, .56, 1) .02s,
+      background-color .20s linear .06s;
+  }
+  .segmented.web .seg-thumb {
+    transform: translateX(100%);
+    background: var(--sand-soft);
+  }
+  .seg {
+    position: relative; z-index: 1;
+    flex: 1; text-align: center; font-size: 13px;
+    padding: 8px 0; border-radius: 9px;
+    color: var(--muted); cursor: pointer; user-select: none;
+    transition: color .18s ease .07s;
+  }
+  .seg .seg-ico { display: inline-grid; place-items: center; vertical-align: -3px; margin-right: 5px; }
+  .seg.active { font-weight: 600; }
+  .seg.active[data-action="popup"] { color: var(--accent); }
+  .seg.active[data-action="web"] { color: var(--sand-fore); }
+
+  /* 输入框（可真实输入） */
+  .input {
+    width: 100%; height: 40px;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--card-back); padding: 0 13px;
+    font-family: inherit; font-size: 13.5px; color: var(--text);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .input::placeholder { color: var(--disabled-text); }
+  .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(94, 140, 106, .16); }
+
+  /* 地址字段：展开/收起带延迟，让切换先走滑块再收展字段（迟滞感） */
+  .url-field {
+    max-height: 220px; opacity: 1; overflow: hidden;
+    transition:
+      max-height .28s ease .07s,
+      opacity .22s ease .07s,
+      margin-bottom .28s ease .07s;
+  }
+  .url-field.collapsed {
+    max-height: 0; opacity: 0; margin-bottom: 0; pointer-events: none;
+  }
+  .field-hint-line { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; align-items: center; gap: 5px; }
+  .field-hint-line svg { flex: none; }
+
+  /* 二次确认选项（仅网页动作显示） */
+  .option-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    margin-top: 13px; padding-top: 13px;
+    border-top: 1px solid var(--border);
+  }
+  .option-title { font-size: 12.5px; font-weight: 500; color: var(--label); }
+  .option-hint { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  /* 间隔：滚轮调节 + 惯性滑行 */
+  .interval-row { display: flex; align-items: center; gap: 8px; }
+  .interval-input { width: 120px; font-variant-numeric: tabular-nums; }
+  .interval-row .unit { font-size: 13px; color: var(--label); }
+
+  .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+  /* 初始载入时关闭过渡，避免首屏就播放动画 */
+  .no-anim * { transition: none !important; }
+</style>
+</head>
+<body>
+  <div class="window">
+    <!-- 背景：设置页（与 settings.html 相同，用作遮罩背景） -->
+    <header class="app-header">
+      <div class="app-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 18.5V6.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M6.4 12.6 12 7l5.6 5.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="app-title">
+        <h1>Save Life</h1>
+        <p>工作间隙，起身休息一下</p>
+      </div>
+      <span class="status-chip"><i class="dot"></i>运行中</span>
+    </header>
+
+    <section class="card">
+      <h2 class="card-title card-pad-title">基础设置</h2>
+      <div class="row">
+        <div class="row-label">工作时段</div>
+        <div class="time-group"><span class="time-pill">09:00</span><span class="time-sep">至</span><span class="time-pill">18:00</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <div class="row-label">弹窗播放提示音</div>
+        <span class="toggle on"></span>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <div class="row-label">弹框自动关闭 <span class="hint">0 = 不自动关闭，需手动点 ×</span></div>
+        <div class="stepper-wrap"><span class="stepper"><button>−</button><span class="val">30</span><button>+</button></span><span class="unit">秒</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">提醒列表</h2>
+        <button class="btn-add">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          添加
+        </button>
+      </div>
+      <div class="reminder-row">
+        <span class="type-badge web">网页</span>
+        <span class="reminder-text">填写每日工作日报</span>
+        <span class="interval-chip">每 120 分钟</span>
+        <button class="state-btn" title="启用中（点击停用）">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 12.3l2.5 2.5 4.9-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="row-actions">
+          <button class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
+          <button class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <label class="autostart"><span class="toggle on"></span>开机自启</label>
+      <div class="footer-actions"><button class="btn secondary">取消</button><button class="btn primary">保存</button></div>
+    </footer>
+  </div>
+
+  <!-- 编辑提醒弹框 -->
+  <div class="scrim">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">编辑提醒</h2>
+          <p class="modal-sub">设置这条提醒的内容与触发频率</p>
+        </div>
+        <button class="modal-close" title="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <!-- 动作类型：分段选择 -->
+      <div class="field">
+        <div class="field-label">动作类型</div>
+        <div class="segmented" id="segmented">
+          <div class="seg-thumb"></div>
+          <div class="seg" data-action="popup">
+            <span class="seg-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7 10h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            弹窗
+          </div>
+          <div class="seg" data-action="web">
+            <span class="seg-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M4 12h16M12 4c2.4 2.2 3.6 5 3.6 8s-1.2 5.8-3.6 8c-2.4-2.2-3.6-5-3.6-8S9.6 6.2 12 4Z" stroke="currentColor" stroke-width="1.5"/></svg></span>
+            打开网页
+          </div>
+        </div>
+      </div>
+
+      <!-- 文案：限长 + 计数 -->
+      <div class="field">
+        <div class="field-label">
+          文案
+          <span class="field-hint" id="textCounterWrap"><span id="textCount">0</span> / 24</span>
+        </div>
+        <input class="input" id="textInput" maxlength="24" value="填写每日工作日报" placeholder="提醒时显示的文案">
+      </div>
+
+      <!-- 地址：仅「打开网页」时展开 -->
+      <div class="field url-field" id="urlField">
+        <div class="field-label">地址</div>
+        <input class="input" id="urlInput" value="https://report.example.com/daily" autofocus>
+        <div class="field-hint-line">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          支持网页 URL，或本地文件 / 页面路径
+        </div>
+
+        <!-- 网页动作的二次确认选项 -->
+        <div class="option-row">
+          <div class="option-text">
+            <div class="option-title">打开前需点击确认</div>
+            <div class="option-hint">开启：弹框显示「打开网页」按钮，点击后才打开<br>关闭：到点自动打开网页，弹框仅显示文案</div>
+          </div>
+          <span class="toggle on" id="confirmToggle" role="switch" aria-checked="true" title="打开前需点击确认"></span>
+        </div>
+      </div>
+
+      <!-- 间隔：滚轮调节 -->
+      <div class="field">
+        <div class="field-label">间隔 <span class="field-hint">在工作时段内重复提醒 · 可用滚轮调节</span></div>
+        <div class="interval-row">
+          <input class="input interval-input" id="intervalInput" inputmode="numeric" value="120">
+          <span class="unit">分钟</span>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn secondary">取消</button>
+        <button class="btn primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TEXT_MAX = 24; // 文案上限：适配固定通知弹框宽度（约两行中文）
+
+  /* ---------- 动作类型：分段切换 ---------- */
+  var segmented = document.getElementById('segmented');
+  var segEls = Array.prototype.slice.call(segmented.querySelectorAll('.seg'));
+  var urlField = document.getElementById('urlField');
+  var action = new URLSearchParams(location.search).get('action') || 'web';
+
+  function applyAction(next) {
+    action = next;
+    segEls.forEach(function (el) {
+      el.classList.toggle('active', el.dataset.action === next);
+    });
+    segmented.classList.toggle('web', next === 'web');
+    urlField.classList.toggle('collapsed', next !== 'web');
+  }
+
+  segEls.forEach(function (el) {
+    el.addEventListener('click', function () {
+      if (el.dataset.action !== action) {
+        applyAction(el.dataset.action);
+      }
+    });
+  });
+
+  /* ---------- 文案：字数上限 + 实时计数 ---------- */
+  var textInput = document.getElementById('textInput');
+  var textCount = document.getElementById('textCount');
+  var textCounterWrap = document.getElementById('textCounterWrap');
+
+  function updateCount() {
+    var len = textInput.value.length;
+    textCount.textContent = len;
+    textCounterWrap.classList.toggle('limit', len >= TEXT_MAX);
+  }
+  textInput.addEventListener('input', updateCount);
+  updateCount();
+
+  /* ---------- 网页动作：二次确认开关 ---------- */
+  var confirmToggle = document.getElementById('confirmToggle');
+  confirmToggle.addEventListener('click', function () {
+    var on = confirmToggle.classList.toggle('on');
+    confirmToggle.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+
+  /* ---------- 间隔：滚轮调节（惯性滑行 + 停顿迟滞） ---------- */
+  var intervalInput = document.getElementById('intervalInput');
+  var MIN = 1, MAX = 600;
+  var target = 120, shown = 120;
+  var acc = 0;          // 滚轮累积量（超过阈值才步进 → 迟滞）
+  var settleTimer = null;
+  var rafId = null;
+
+  function clamp(v) { return Math.max(MIN, Math.min(MAX, v)); }
+
+  function render() { intervalInput.value = Math.round(shown); }
+
+  function tick() {
+    var diff = target - shown;
+    if (Math.abs(diff) < 0.05) {
+      shown = target;
+      render();
+      rafId = null;
+      return;
+    }
+    shown += diff * 0.16; // 惯性跟随
+    render();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startAnim() {
+    if (rafId == null) rafId = requestAnimationFrame(tick);
+  }
+
+  intervalInput.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    acc += e.deltaY;
+
+    // 累积超过阈值才走一格：轻滑/误触不改变数值
+    if (Math.abs(acc) >= 40) {
+      var dir = acc > 0 ? 1 : -1;
+      target = clamp(target - dir); // 上滚 +1，下滚 -1
+      acc = 0;
+    }
+
+    startAnim();
+
+    // 停顿后清空累积量：再次滚动需重新累积（停顿迟滞）
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function () { acc = 0; }, 220);
+  }, { passive: false });
+
+  // 允许直接键入
+  intervalInput.addEventListener('input', function () {
+    if (rafId != null) { cancelAnimationFrame(rafId); rafId = null; }
+    var n = parseInt(intervalInput.value, 10);
+    if (!isNaN(n)) {
+      target = clamp(n);
+      shown = target;
+    }
+  });
+  intervalInput.addEventListener('blur', function () {
+    target = clamp(parseInt(intervalInput.value, 10) || MIN);
+    shown = target;
+    render();
+  });
+
+  /* ---------- 初始化（首屏不播放过渡） ---------- */
+  document.body.classList.add('no-anim');
+  applyAction(action);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      document.body.classList.remove('no-anim');
+    });
+  });
+})();
+</script>
+</body>
+</html>

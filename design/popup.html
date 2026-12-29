@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SaveLife 桌面通知弹框 · 样式稿</title>
+<style>
+  :root {
+    --card-back: #FFFFFF;
+    --border: #E4E3DA;
+    --text: #2C332E;
+    --muted: #73796F;
+    --accent: #5E8C6A;
+    --accent-soft: #E7F0E8;
+    --hover-back: #F0F4EE;
+    --radius-card: 16px;
+    --radius-pill: 999px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    height: 100vh;
+    background:
+      radial-gradient(120% 120% at 80% 90%, #E9EDE3 0%, #DCE3D8 45%, #CDD6CB 100%);
+    display: grid; place-items: center;
+  }
+
+  .toast {
+    width: 384px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 16px 16px 16px;
+    background: var(--card-back);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: 0 2px 6px rgba(44, 51, 46, .06), 0 16px 40px rgba(44, 51, 46, .16);
+    position: relative;
+  }
+  .toast-icon {
+    width: 42px; height: 42px; border-radius: 13px; flex: none;
+    background: var(--accent-soft);
+    display: grid; place-items: center; color: var(--accent);
+  }
+  .toast-body { flex: 1; min-width: 0; padding-right: 6px; }
+  .toast-kicker { font-size: 11px; color: var(--muted); letter-spacing: .4px; margin-bottom: 3px; }
+  .toast-text { font-size: 15px; font-weight: 600; line-height: 1.32; color: var(--text); }
+  .toast-close {
+    width: 26px; height: 26px; flex: none; align-self: flex-start;
+    border: 0; background: transparent; border-radius: 8px;
+    color: var(--muted); cursor: pointer; display: grid; place-items: center;
+    margin: -2px -2px 0 0;
+  }
+  .toast-close:hover { background: var(--hover-back); color: var(--text); }
+</style>
+</head>
+<body>
+  <div class="toast">
+    <div class="toast-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 4a5.5 5.5 0 0 0-5.5 5.5c0 4.2-1.5 5.8-2 6.5h15c-.5-.7-2-2.3-2-6.5A5.5 5.5 0 0 0 12 4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="toast-body">
+        <div class="toast-kicker">Save Life · 提醒</div>
+        <div class="toast-text">起身活动一下，喝口水吧</div>
+      </div>
+      <button class="toast-close" title="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+</body>
+</html>

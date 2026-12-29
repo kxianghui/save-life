@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SaveLife 网页提醒弹框（两态）· 样式稿</title>
+<style>
+  :root {
+    --card-back: #FFFFFF;
+    --border: #E4E3DA;
+    --text: #2C332E;
+    --muted: #73796F;
+    --hover-back: #F0F4EE;
+    --sand-soft: #F3EEE2;
+    --sand-fore: #8C6D3F;
+    --sand-fill: #8C6D3F;
+    --sand-fill-hover: #7A5E36;
+    --radius-card: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    background:
+      radial-gradient(120% 120% at 80% 90%, #E9EDE3 0%, #DCE3D8 45%, #CDD6CB 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 22px; padding: 28px 0;
+  }
+
+  .variant { display: flex; flex-direction: column; gap: 9px; }
+  .caption { font-size: 12px; color: #5C665E; letter-spacing: .2px; display: flex; align-items: center; gap: 6px; }
+  .caption b { font-weight: 600; color: #3F4A42; }
+  .caption .tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, .7); color: var(--sand-fore);
+  }
+
+  .toast {
+    width: 400px;
+    background: var(--card-back);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(44, 51, 46, .06), 0 16px 40px rgba(44, 51, 46, .16);
+  }
+
+  .toast-main { display: flex; align-items: flex-start; gap: 14px; }
+  .toast-icon {
+    width: 42px; height: 42px; border-radius: 13px; flex: none;
+    background: var(--sand-soft);
+    display: grid; place-items: center; color: var(--sand-fore);
+  }
+  .toast-body { flex: 1; min-width: 0; padding-right: 4px; }
+  .toast-kicker { font-size: 11px; color: var(--muted); letter-spacing: .4px; margin-bottom: 3px; }
+  .toast-text { font-size: 15px; font-weight: 600; line-height: 1.32; color: var(--text); }
+  .toast-url {
+    display: flex; align-items: center; gap: 5px;
+    margin-top: 6px; font-size: 12px; color: var(--muted);
+  }
+  .toast-url svg { flex: none; }
+  .toast-url span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .toast-close {
+    width: 26px; height: 26px; flex: none;
+    border: 0; background: transparent; border-radius: 8px;
+    color: var(--muted); cursor: pointer; display: grid; place-items: center;
+    margin: -2px -2px 0 0;
+  }
+  .toast-close:hover { background: var(--hover-back); color: var(--text); }
+
+  .toast-foot {
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-web {
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+    color: #fff; background: var(--sand-fill);
+    border: 0; border-radius: 10px;
+    padding: 8px 16px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 10px rgba(140, 109, 63, .24);
+    transition: background .15s;
+  }
+  .btn-web:hover { background: var(--sand-fill-hover); }
+</style>
+</head>
+<body>
+
+  <!-- 变体 1：二次确认开启 —— 弹框显示按钮，点击后打开 -->
+  <div class="variant">
+    <div class="caption"><b>二次确认 开启</b><span class="tag">需点击按钮</span> 弹框显示「打开网页」按钮，点击后才打开</div>
+    <div class="toast">
+      <div class="toast-main">
+        <div class="toast-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M3.8 12h16.4M12 3.8c2.5 2.3 3.7 5.2 3.7 8.2s-1.2 5.9-3.7 8.2c-2.5-2.3-3.7-5.2-3.7-8.2S9.5 6.1 12 3.8Z" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="toast-body">
+          <div class="toast-kicker">Save Life · 网页提醒</div>
+          <div class="toast-text">填写每日工作日报</div>
+          <div class="toast-url">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+              <path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span>https://report.example.com/daily</span>
+          </div>
+        </div>
+        <button class="toast-close" title="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="toast-foot">
+        <button class="btn-web">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M14 5h5v5M19 5l-8 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          打开网页
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 变体 2：二次确认关闭 —— 自动打开网页，弹框仅显示文案 -->
+  <div class="variant">
+    <div class="caption"><b>二次确认 关闭</b><span class="tag">自动打开</span> 到点自动打开网页，弹框仅显示文案</div>
+    <div class="toast">
+      <div class="toast-main">
+        <div class="toast-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M3.8 12h16.4M12 3.8c2.5 2.3 3.7 5.2 3.7 8.2s-1.2 5.9-3.7 8.2c-2.5-2.3-3.7-5.2-3.7-8.2S9.5 6.1 12 3.8Z" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="toast-body">
+          <div class="toast-kicker">Save Life · 网页提醒</div>
+          <div class="toast-text">填写每日工作日报</div>
+        </div>
+        <button class="toast-close" title="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
