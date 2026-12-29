@@ -7,12 +7,12 @@ using System.Windows.Media.Animation;
 namespace SaveLife.UI.Controls;
 
 /// <summary>
-/// 开关：40x28 胶囊轨道 + 22 圆点，状态切换时圆点带轻微回弹滑动
+/// 开关：40x23 胶囊轨道 + 18 圆点，状态切换时圆点带轻微回弹滑动
 /// （对应样式稿的 <c>transition: left .18s cubic-bezier(.3, 1.2, .6, 1)</c>）。初始状态/主题应用时不做动画。
 /// </summary>
 public sealed class ToggleSwitch : ToggleButton
 {
-    private const double KnobTravel = 12; // 40 - 3*2 - 22
+    private const double KnobTravel = 17; // 40 - 2.5*2 - 18
 
     private SquircleBorder? _track;
     private TranslateTransform? _knob;
