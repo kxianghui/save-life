@@ -17,6 +17,9 @@ TestResults/
 *.coverage
 coverage*.json
 
+# 本地临时页面
+pages/
+
 # 系统
 Thumbs.db
 .DS_Store
