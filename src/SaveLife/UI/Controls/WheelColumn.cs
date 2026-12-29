@@ -9,14 +9,14 @@ namespace SaveLife.UI.Controls;
 
 /// <summary>
 /// 滚轮竖列：在 [Minimum, Maximum] 内循环选取整数。鼠标滚轮（指针悬停即作用）或点击可见行选择，
-/// 行内容按首尾循环排列（视口始终被循环序列填满），步进时条带以 TranslateTransform.Y 平滑滑动，
-/// 选中行始终落在居中的选中框内；非选中行按距离衰减不透明度。
+/// 行内容按首尾循环排列（视口始终被循环序列填满），选中行始终落在居中的选中框内；
+/// 非选中行按距离衰减不透明度。滚动时以连续位置驱动条带平移，连续输入从当前视觉位置续接。
 /// </summary>
 public sealed class WheelColumn : Control
 {
     private const double WheelStepDelta = 120; // 一个物理刻度 = 一步；细粒度增量累积后余量保留
     private const long SettleMs = 220;           // 停顿后清空累积量
-    private const double SlideSeconds = 0.18;    // 列表滑动时长
+    private const double SlideSeconds = 0.18;    // 单步滑动时长
 
     public static readonly DependencyProperty MinimumProperty = DependencyProperty.Register(
         nameof(Minimum), typeof(int), typeof(WheelColumn), new PropertyMetadata(0, OnRangeChanged));
@@ -34,6 +34,10 @@ public sealed class WheelColumn : Control
     public static readonly DependencyProperty VisibleRowsProperty = DependencyProperty.Register(
         nameof(VisibleRows), typeof(int), typeof(WheelColumn), new PropertyMetadata(5, OnLayoutChanged));
 
+    // 当前视口中心对应的连续序列位置（整数 = 某一行居中，小数部分 = 滑动中的行内偏移）
+    private static readonly DependencyProperty ViewPositionProperty = DependencyProperty.Register(
+        "ViewPosition", typeof(double), typeof(WheelColumn), new PropertyMetadata(0.0, OnViewPositionChanged));
+
     /// <summary>选中值变化后触发（滚轮、点击行或外部赋值均会触发）。</summary>
     public event EventHandler? SelectedValueChanged;
 
@@ -48,8 +52,7 @@ public sealed class WheelColumn : Control
     private bool _fromUser;
     private bool _silent;
     private int _selectedSeq;   // 选中项在展开的循环序列中的序号（值 = Low + 序号 mod 周期）
-    private int _topSeq;        // 条带第 0 行当前承载的序列序号
-    private bool _sliding;
+    private int _baseSeq;       // 条带第 0 行对应的整数序列序号（= floor(ViewPosition) - HalfRows）
     private int _slideGeneration;
 
     static WheelColumn()
@@ -187,12 +190,14 @@ public sealed class WheelColumn : Control
             column._silent = false;
         }
 
-        column.CompleteSlide();
         column._selectedSeq = Math.Clamp(column.SelectedValue, low, high) - low;
-        column._topSeq = column._selectedSeq - column.HalfRows;
-        column.ResetStripOffset();
-        column.RefreshRows();
+        column.SnapTo(column._selectedSeq);
         column.SelectedValueChanged?.Invoke(column, EventArgs.Empty);
+    }
+
+    private static void OnViewPositionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        ((WheelColumn)d).UpdateView((double)e.NewValue);
     }
 
     /// <summary>按循环步进 delta 步并更新选中值（滚轮与点击行共用）。</summary>
@@ -204,12 +209,11 @@ public sealed class WheelColumn : Control
             return;
         }
 
-        CompleteSlide();
         _selectedSeq += delta;
         _fromUser = true;
         SetCurrentValue(SelectedValueProperty, next);
         _fromUser = false;
-        PlayUserTransition(delta);
+        AnimateToSelected();
         SelectedValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -231,34 +235,33 @@ public sealed class WheelColumn : Control
         _strip.Children.Clear();
         _rows.Clear();
 
-        // 多建一行缓冲行，供滑入/滑出时从视口边缘进入
+        // 多建一行缓冲行，供滑动时从视口边缘进入；每行用固定高度容器使文字垂直居中
         for (var i = 0; i < VisibleRows + 1; i++)
         {
+            var cell = new Grid { Height = RowHeight };
             var row = new TextBlock
             {
                 TextAlignment = TextAlignment.Center,
-                LineHeight = RowHeight,
-                LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                VerticalAlignment = VerticalAlignment.Center,
             };
-            _strip.Children.Add(row);
+            cell.Children.Add(row);
+            _strip.Children.Add(cell);
             _rows.Add(row);
         }
 
         _selectedSeq = Math.Clamp(SelectedValue, Low, High) - Low;
-        _topSeq = _selectedSeq - HalfRows;
-        _sliding = false;
-        ResetStripOffset();
+        _baseSeq = _selectedSeq;
         RefreshRows();
+        SnapTo(_selectedSeq);
     }
 
     private void RefreshRows()
     {
+        var firstSeq = _baseSeq - HalfRows;
         for (var i = 0; i < _rows.Count; i++)
         {
-            _rows[i].Text = FormatValue(_topSeq + i);
+            _rows[i].Text = FormatValue(firstSeq + i);
         }
-
-        UpdateRowVisuals();
     }
 
     private string FormatValue(int seq)
@@ -268,97 +271,104 @@ public sealed class WheelColumn : Control
         return (Low + offset).ToString("00", CultureInfo.InvariantCulture);
     }
 
-    private void UpdateRowVisuals()
+    /// <summary>按连续位置刷新文案窗口、透明度与条带偏移；位置跨过整数时整体前移/后移一行。</summary>
+    private void UpdateView(double pos)
+    {
+        if (_rows.Count == 0)
+        {
+            return;
+        }
+
+        var baseSeq = (int)Math.Floor(pos);
+        if (baseSeq != _baseSeq)
+        {
+            _baseSeq = baseSeq;
+            RefreshRows();
+        }
+
+        ApplyRowVisuals(pos);
+        UpdateStripOffset(pos);
+    }
+
+    private void ApplyRowVisuals(double pos)
     {
         if (_accent is null || _text is null)
         {
             return;
         }
 
-        var selectedRow = _selectedSeq - _topSeq;
+        var firstSeq = _baseSeq - HalfRows;
+        // 离当前视口中心最近的一行作为选中行高亮（滑动过半时高亮交给下一行）
+        var centerRow = (int)Math.Floor(pos + 0.5) - firstSeq;
         for (var i = 0; i < _rows.Count; i++)
         {
             var row = _rows[i];
+            var distance = Math.Abs(firstSeq + i - pos);
             // 非选中行按距离派生 Text 透明度（±1 = 0.55、±2 = 0.28、更远 = 0），派生值见 DESIGN_TOKENS.md §1.2 派生半透明色
-            switch (Math.Abs(i - selectedRow))
+            double opacity;
+            if (distance <= 1)
             {
-                case 0:
-                    row.Foreground = _accent;
-                    row.FontWeight = FontWeights.SemiBold;
-                    row.Opacity = 1;
-                    break;
-                case 1:
-                    row.Foreground = _text;
-                    row.FontWeight = FontWeights.Normal;
-                    row.Opacity = 0.55;
-                    break;
-                case 2:
-                    row.Foreground = _text;
-                    row.FontWeight = FontWeights.Normal;
-                    row.Opacity = 0.28;
-                    break;
-                default:
-                    row.Opacity = 0;
-                    break;
+                opacity = 1 - 0.45 * distance;
             }
-        }
-    }
-
-    private void PlayUserTransition(int delta)
-    {
-        if (_stripTransform is null)
-        {
-            _topSeq = _selectedSeq - HalfRows;
-            RefreshRows();
-            return;
-        }
-
-        if (delta == 1)
-        {
-            // 前进一步：缓冲行从底部滑入视口，滑完后内容整体前移一行并归位
-            UpdateRowVisuals();
-            AnimateStrip(0, -RowHeight, () =>
+            else if (distance <= 2)
             {
-                _topSeq += 1;
-                RefreshRows();
-            });
-            return;
-        }
+                opacity = 0.55 - 0.27 * (distance - 1);
+            }
+            else if (distance < 3)
+            {
+                opacity = 0.28 * (3 - distance);
+            }
+            else
+            {
+                opacity = 0;
+            }
 
-        if (delta == -1)
-        {
-            // 后退一步：先把内容前移一行（条第 0 行承载新的前一行）并上偏一行呈现原画面，再下滑归位
-            _topSeq -= 1;
-            _stripTransform.BeginAnimation(TranslateTransform.YProperty, null);
-            _stripTransform.Y = -RowHeight;
-            RefreshRows();
-            AnimateStrip(-RowHeight, 0, RefreshRows);
-            return;
-        }
+            if (i == centerRow)
+            {
+                row.Foreground = _accent;
+                row.FontWeight = FontWeights.SemiBold;
+            }
+            else
+            {
+                row.Foreground = _text;
+                row.FontWeight = FontWeights.Normal;
+            }
 
-        // 多步或大跨度：直接定位，不做滑动
-        _topSeq = _selectedSeq - HalfRows;
-        ResetStripOffset();
-        RefreshRows();
+            row.Opacity = opacity;
+        }
     }
 
-    private void AnimateStrip(double from, double to, Action onCompleted)
+    private void UpdateStripOffset(double pos)
     {
         if (_stripTransform is null)
         {
-            onCompleted();
             return;
         }
 
+        var frac = pos - Math.Floor(pos);
+        _stripTransform.Y = -frac * RowHeight;
+    }
+
+    /// <summary>从当前视觉位置滑动到选中目标；中途再次输入时直接续接新目标。</summary>
+    private void AnimateToSelected()
+    {
+        var target = (double)_selectedSeq;
+        var current = (double)GetValue(ViewPositionProperty);
+        var distance = Math.Abs(target - current);
+        if (distance < 0.001)
+        {
+            SnapTo(_selectedSeq);
+            return;
+        }
+
+        // 单步 0.18s，跨多步时按行数略增时长（上限 0.30s）
+        var seconds = SlideSeconds + 0.06 * Math.Min(Math.Max(distance - 1, 0), 2);
         var generation = ++_slideGeneration;
-        _sliding = true;
-        _stripTransform.BeginAnimation(TranslateTransform.YProperty, null);
-        _stripTransform.Y = from;
         var slide = new DoubleAnimation
         {
-            From = from,
-            To = to,
-            Duration = TimeSpan.FromSeconds(SlideSeconds),
+            From = current,
+            To = target,
+            Duration = TimeSpan.FromSeconds(seconds),
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         };
         slide.Completed += (_, _) =>
@@ -368,37 +378,19 @@ public sealed class WheelColumn : Control
                 return;
             }
 
-            _sliding = false;
-            _stripTransform.BeginAnimation(TranslateTransform.YProperty, null);
-            _stripTransform.Y = 0;
-            onCompleted();
+            SetValue(ViewPositionProperty, target);
+            BeginAnimation(ViewPositionProperty, null);
+            UpdateView(target);
         };
-        _stripTransform.BeginAnimation(TranslateTransform.YProperty, slide);
+        BeginAnimation(ViewPositionProperty, slide);
     }
 
-    /// <summary>立即结束正在进行的滑动并落到目标位置（连续输入时从稳定态续接）。</summary>
-    private void CompleteSlide()
+    /// <summary>立即跳到目标位置并取消进行中的滑动（外部赋值时使用）。</summary>
+    private void SnapTo(int seq)
     {
-        if (!_sliding)
-        {
-            return;
-        }
-
-        _sliding = false;
         _slideGeneration++;
-        ResetStripOffset();
-        _topSeq = _selectedSeq - HalfRows;
-        RefreshRows();
-    }
-
-    private void ResetStripOffset()
-    {
-        if (_stripTransform is null)
-        {
-            return;
-        }
-
-        _stripTransform.BeginAnimation(TranslateTransform.YProperty, null);
-        _stripTransform.Y = 0;
+        SetValue(ViewPositionProperty, (double)seq);
+        BeginAnimation(ViewPositionProperty, null);
+        UpdateView(seq);
     }
 }
