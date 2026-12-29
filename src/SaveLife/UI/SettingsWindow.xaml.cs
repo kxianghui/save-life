@@ -256,6 +256,7 @@ public sealed partial class SettingsWindow : Window
 
     private async Task<bool> ShowDialogAsync(string title, string message, string confirmText, bool showCancel, bool danger)
     {
+        CloseTimePicker();
         _dialogResult?.TrySetResult(false);
 
         var tcs = new TaskCompletionSource<bool>();
@@ -307,6 +308,7 @@ public sealed partial class SettingsWindow : Window
 
     private void OpenModal(int index, ReminderItem item)
     {
+        CloseTimePicker();
         _editingIndex = index;
         ModalTitle.Text = index < 0 ? "添加提醒" : "编辑提醒";
 
@@ -315,7 +317,9 @@ public sealed partial class SettingsWindow : Window
         UrlInput.Text = item.TargetUrl ?? "";
         ConfirmToggle.IsChecked = item.RequireConfirm;
         IntervalInput.Value = item.IntervalMinutes > 0 ? item.IntervalMinutes : 45;
-        TimeInputBox.Text = string.IsNullOrWhiteSpace(item.TimeOfDay) ? "08:30" : item.TimeOfDay;
+        TimePill.Content = AppConfig.TryParseTime(item.TimeOfDay, out var fixedTime)
+            ? fixedTime.ToString("HH:mm", CultureInfo.InvariantCulture)
+            : "08:30";
         SetScheduleKind(item.ScheduleKind == ReminderScheduleKind.FixedTime);
 
         var web = item.Action == ReminderAction.OpenUrl;
@@ -333,6 +337,7 @@ public sealed partial class SettingsWindow : Window
 
     private void CloseModal()
     {
+        CloseTimePicker();
         _editingIndex = -1;
         Scrim.Visibility = Visibility.Collapsed;
         ModalCard.Visibility = Visibility.Collapsed;
@@ -368,10 +373,9 @@ public sealed partial class SettingsWindow : Window
         string? timeOfDay = null;
         if (_isFixed)
         {
-            if (!AppConfig.TryParseTime(TimeInputBox.Text.Trim(), out var parsedTime))
+            if (!AppConfig.TryParseTime(TimePill.Content as string, out var parsedTime))
             {
                 ShowWarning("定点提醒的时刻格式必须为 HH:mm。");
-                TimeInputBox.Focus();
                 return;
             }
 
@@ -599,6 +603,11 @@ public sealed partial class SettingsWindow : Window
 
     private void SetScheduleKind(bool fixedTime)
     {
+        if (!fixedTime)
+        {
+            CloseTimePicker();
+        }
+
         _isFixed = fixedTime;
 
         SegIntervalText.FontWeight = fixedTime ? FontWeights.Normal : FontWeights.SemiBold;
@@ -626,17 +635,21 @@ public sealed partial class SettingsWindow : Window
         None,
         WorkStart,
         WorkEnd,
+        FixedTime,
     }
 
     private PickerTarget _pickerTarget = PickerTarget.None;
 
     private void OnWorkStartPillClick(object sender, RoutedEventArgs e) =>
-        OpenWorkPicker((Button)sender, PickerTarget.WorkStart, "09:00");
+        OpenPickerForPill((Button)sender, PickerTarget.WorkStart, "09:00");
 
     private void OnWorkEndPillClick(object sender, RoutedEventArgs e) =>
-        OpenWorkPicker((Button)sender, PickerTarget.WorkEnd, "18:00");
+        OpenPickerForPill((Button)sender, PickerTarget.WorkEnd, "18:00");
 
-    private void OpenWorkPicker(Button pill, PickerTarget target, string fallback)
+    private void OnFixedTimePillClick(object sender, RoutedEventArgs e) =>
+        OpenPickerForPill((Button)sender, PickerTarget.FixedTime, "08:30");
+
+    private void OpenPickerForPill(Button pill, PickerTarget target, string fallback)
     {
         if (!AppConfig.TryParseTime((pill.Content as string)?.Trim(), out var time))
         {
@@ -678,6 +691,7 @@ public sealed partial class SettingsWindow : Window
     {
         PickerTarget.WorkStart => WindowStartPill,
         PickerTarget.WorkEnd => WindowEndPill,
+        PickerTarget.FixedTime => TimePill,
         _ => null,
     };
 

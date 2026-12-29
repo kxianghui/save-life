@@ -369,12 +369,11 @@
                                Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
                   </StackPanel>
 
-                  <!-- 定点时刻输入 -->
+                  <!-- 定点时刻：点击胶囊弹出时间选择器 -->
                   <StackPanel x:Name="FixedField" Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Text="每天" FontSize="13" Foreground="{StaticResource Label}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                      <TextBox x:Name="TimeInputBox" Style="{StaticResource InputBox}" Width="72" Padding="8,0"
-                               MaxLength="5" TextAlignment="Center" />
+                      <Button x:Name="TimePill" Style="{StaticResource TimePillButton}" Width="72" Click="OnFixedTimePillClick" />
                     </StackPanel>
                     <TextBlock Text="每天定时提醒 · 不受工作时段限制" FontSize="11"
                                Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
