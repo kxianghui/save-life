@@ -7,8 +7,8 @@ using System.Windows.Media.Animation;
 namespace SaveLife.UI.Controls;
 
 /// <summary>
-/// 开关：40x23 胶囊轨道 + 18 圆点，状态切换时圆点带轻微回弹滑动（对应样式稿的
-/// <c>transition: left .18s cubic-bezier(.3, 1.2, .6, 1)</c>）。初始状态/主题应用时不做动画。
+/// 开关：默认 40x23 胶囊轨道 + 18 圆点（编辑弹框的确认开关使用 40x28 变体模板），状态切换时圆点带轻微回弹滑动
+/// （对应样式稿的 <c>transition: left .18s cubic-bezier(.3, 1.2, .6, 1)</c>）。初始状态/主题应用时不做动画。
 /// </summary>
 public sealed class ToggleSwitch : ToggleButton
 {
@@ -16,6 +16,7 @@ public sealed class ToggleSwitch : ToggleButton
 
     private SquircleBorder? _track;
     private TranslateTransform? _knob;
+    private double _knobTravel = KnobTravel;
     private bool _applied;
 
     static ToggleSwitch()
@@ -27,7 +28,13 @@ public sealed class ToggleSwitch : ToggleButton
     {
         base.OnApplyTemplate();
         _track = GetTemplateChild("Track") as SquircleBorder;
-        _knob = (GetTemplateChild("Knob") as System.Windows.Shapes.Ellipse)?.RenderTransform as TranslateTransform;
+        var knobShape = GetTemplateChild("Knob") as System.Windows.Shapes.Ellipse;
+        _knob = knobShape?.RenderTransform as TranslateTransform;
+        // 行程 = 轨道宽 - 圆点宽 - 左右边距（取自模板尺寸，兼容不同规格的开关模板）。
+        _knobTravel = _track is not null && knobShape is not null
+                && !double.IsNaN(_track.Width) && !double.IsNaN(knobShape.Width)
+            ? _track.Width - knobShape.Width - knobShape.Margin.Left * 2
+            : KnobTravel;
         _applied = true;
         ApplyState(animate: false);
     }
@@ -63,7 +70,7 @@ public sealed class ToggleSwitch : ToggleButton
             return;
         }
 
-        var target = on ? KnobTravel : 0d;
+        var target = on ? _knobTravel : 0d;
         _knob.BeginAnimation(TranslateTransform.XProperty, null);
         if (animate)
         {

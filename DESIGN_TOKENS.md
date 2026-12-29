@@ -99,7 +99,7 @@
 ```
 Window 520 × 600（内容即窗口，无投影留白）
 └─ 内容卡片 520 × 600，圆角 16，FormBack（无窗口投影）
-   └─ ContentRoot 内边距 20, 20, 20, 18
+   └─ ContentRoot 内边距 20, 20, 20, 20
       ├─ Header     44 图标 + 标题/副标题 | 状态胶囊 + 暂停/继续按钮 + 关闭按钮
       ├─ 基础设置    卡片，Margin-Top 14
       ├─ 提醒列表    卡片，Margin-Top 14，列表区 MaxHeight 152 可滚动
@@ -112,7 +112,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 |---|---|
 | 设置窗口外框 / 内容区 | `520 × 600` / `520 × 600` |
 | 窗口四周投影留白 | Toast `28`；托盘菜单 `24`（设置窗口无投影留白） |
-| 内容区内边距 | `20, 20, 20, 18` |
+| 内容区内边距 | `20, 20, 20, 20` |
 | Header 应用图标 | `44 × 44`（源图 `/Assets/app.png`） |
 | Header 标题 / 副标题 | `16 SemiBold` / `12`，副标题上距 `3` |
 | 状态胶囊 | 圆角 `14`，内边距 `12, 6`；圆点 `7`（光晕 `13`），文字距圆点 `6`；运行中 `AccentSoft` 底 + `Accent` 文字，已暂停 `HoverBack` 底 + `Muted` 文字 |
@@ -124,7 +124,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 | 时间胶囊 | `64 × 34`，圆角 `10`，字号 `13` 居中；分隔字「至」`12 Muted`，左右各 `8` |
 | 时间胶囊按钮（`TimePillButton`） | `64 × 34`（定点时刻胶囊同为 `64 × 34`），圆角 `10`，内边距 `8, 0`，字号 `13` 居中；hover 边框 `BorderHover`，打开态边框 `Accent` |
 | 时间选择器（`TimePicker`） | 卡片圆角 `16`，1px `Border`，内边距 `8, 10`，无投影；列宽 `56`、行高 `32`、视口 `5` 行（列高 `160`）；「:」`15 SemiBold Muted`，左右各 `2`；选中框高 `32`（= 行高）、圆角 `10`、`AccentSoft` 底 + 1px `Accent` 边框；行字号 `13.5`，选中行 `Accent SemiBold` |
-| 开关 | `40 × 23`，圆角 `11.5`；圆点 `18`，边距 `2.5`，行程 `17` |
+| 开关 | `40 × 23`，圆角 `11.5`；圆点 `18`，边距 `2.5`，行程 `17`；编辑弹框「打开前需点击确认」开关为 `40 × 28` 变体（圆角 `14`，圆点 `22`，边距 `3`，行程 `12`） |
 | 步进器 | 容器圆角 `10` + 1px 边框；± 按钮 `30 × 30`，字号 `16`；数值宽 `42`，字号 `13`；单位 `12`，左距 `8` |
 | 添加按钮 | 高度 ≈ 27（padding `14, 7`），圆角 `15`，字号 `12 Medium`；图标 `13`（线宽 2.4），间距 `4` |
 | 提醒行 | 内边距 `10, 9`，`MinHeight = 46`，圆角 `12`，行下距 `2`；列间距 `10` |
@@ -223,6 +223,7 @@ Window 520 × 600（内容即窗口，无投影留白）
 ### 6.4 开关（`ToggleSwitch`）
 
 - 轨道 `40 × 23`（圆角 11.5）：关 `ToggleOff` / 开 `Accent`。
+- 编辑弹框「打开前需点击确认」使用 `ConfirmToggleSwitch` 变体：轨道 `40 × 28`（圆角 `14`），圆点 `22`，边距 `3`，行程 `12`，动效参数不变。
 - 圆点 `18`，白色，边距 `2.5`，`KnobShadow`；开启时横向位移 `17`。
 - 开/关切换：`0.18s`，`BackEase`（Amplitude `0.25`，EaseOut）；初始应用不做动画。
 
@@ -421,7 +422,7 @@ Window 520 × 600（内容即窗口，无投影留白）
     "settingsWindow": [520, 600],
     "settingsContent": [520, 600],
     "toastShadowMargin": 28,
-    "contentPadding": [20, 20, 20, 18],
+    "contentPadding": [20, 20, 20, 20],
     "headerIcon": 44,
     "statusChip": { "radius": 14, "padding": [12, 6], "dot": 7, "halo": 13, "dotGap": 6 },
     "statusToggleButton": { "height": 28, "radius": 14, "padding": [10, 0], "icon": 12, "iconGap": 5, "gap": 8 },
@@ -432,7 +433,7 @@ Window 520 × 600（内容即窗口，无投影留白）
     "timePill": { "width": 64, "height": 34, "radius": 10 },
     "timePillButton": { "width": 64, "height": 34, "radius": 10 },
     "timePicker": { "columnWidth": 56, "rowHeight": 32, "visibleRows": 5, "cardRadius": 16, "cardPadding": [8, 10], "selectionRadius": 10 },
-    "toggle": { "width": 40, "height": 23, "knob": 18, "knobInset": 2.5, "travel": 17 },
+    "toggle": { "width": 40, "height": 23, "knob": 18, "knobInset": 2.5, "travel": 17, "confirmVariant": { "width": 40, "height": 28, "knob": 22, "knobInset": 3, "travel": 12 } },
     "stepper": { "button": [30, 30], "valueWidth": 42, "iconFont": 16 },
     "addButtonPadding": [14, 7],
     "addButtonIcon": 13,

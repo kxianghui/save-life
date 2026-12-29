@@ -52,6 +52,27 @@
     </Setter>
   </Style>
 
+  <!-- 大号开关（编辑弹框「打开前需点击确认」）：40x28 轨道 + 22 圆点，行程 12 -->
+  <Style x:Key="ConfirmToggleSwitch" TargetType="{x:Type c:ToggleSwitch}">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type c:ToggleSwitch}">
+          <c:SquircleBorder x:Name="Track" Width="40" Height="28" CornerRadius="14" Background="{StaticResource ToggleOff}">
+            <Ellipse x:Name="Knob" Width="22" Height="22" Fill="White"
+                     HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3,0,0,0"
+                     Effect="{StaticResource KnobShadow}">
+              <Ellipse.RenderTransform>
+                <TranslateTransform x:Name="KnobTransform" X="0" />
+              </Ellipse.RenderTransform>
+            </Ellipse>
+          </c:SquircleBorder>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- ===== 卡片 ===== -->
   <Style x:Key="Card" TargetType="{x:Type c:SquircleBorder}">
     <Setter Property="Background" Value="{StaticResource CardBack}" />
