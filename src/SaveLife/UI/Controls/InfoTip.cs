@@ -6,13 +6,13 @@ using System.Windows.Input;
 namespace SaveLife.UI.Controls;
 
 /// <summary>
-/// 字段提示图标：鼠标移入立刻在指针旁浮现小浮框并随指针移动，移出关闭。
+/// 字段提示图标：鼠标移入立刻在图标正下方浮现小浮框，移出关闭。
 /// 无手型光标、无 hover 高亮，纯展示。
 /// </summary>
 public sealed class InfoTip : Control
 {
-    private const double OffsetX = 12; // 浮框相对指针的右偏移
-    private const double OffsetY = 14; // 浮框相对指针的下偏移
+    private const double ShadowInset = 10; // 浮框模板为投影预留的透明边距
+    private const double Gap = 6;          // 浮框与图标的间距
 
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
         nameof(Text), typeof(string), typeof(InfoTip), new PropertyMetadata(string.Empty, OnTextChanged));
@@ -34,6 +34,7 @@ public sealed class InfoTip : Control
         if (_popup != null)
         {
             _popup.PlacementTarget = this;
+            _popup.CustomPopupPlacementCallback = Place;
         }
 
         UpdateText();
@@ -47,17 +48,7 @@ public sealed class InfoTip : Control
             return;
         }
 
-        UpdatePosition();
         _popup.IsOpen = true;
-    }
-
-    protected override void OnMouseMove(MouseEventArgs e)
-    {
-        base.OnMouseMove(e);
-        if (_popup?.IsOpen == true)
-        {
-            UpdatePosition();
-        }
     }
 
     protected override void OnMouseLeave(MouseEventArgs e)
@@ -80,15 +71,11 @@ public sealed class InfoTip : Control
         }
     }
 
-    private void UpdatePosition()
+    private CustomPopupPlacement[] Place(Size popupSize, Size targetSize, Point offset)
     {
-        if (_popup == null)
-        {
-            return;
-        }
-
-        var p = Mouse.GetPosition(this);
-        _popup.HorizontalOffset = p.X + OffsetX;
-        _popup.VerticalOffset = p.Y + OffsetY;
+        // 回调中的 popupSize 为浮框卡片尺寸；PopUpRoot 四周另含 ShadowInset 透明边距
+        var x = (targetSize.Width - popupSize.Width) / 2 - ShadowInset;
+        var y = targetSize.Height + Gap - ShadowInset;
+        return [new CustomPopupPlacement(new Point(x, y), PopupPrimaryAxis.Horizontal)];
     }
 }

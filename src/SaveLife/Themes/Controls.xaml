@@ -67,7 +67,7 @@
         <ControlTemplate TargetType="{x:Type c:InfoTip}">
           <Grid Background="Transparent">
             <Popup x:Name="PART_Popup"
-                   Placement="Relative"
+                   Placement="Custom"
                    AllowsTransparency="True"
                    StaysOpen="True"
                    IsHitTestVisible="False"
