@@ -350,8 +350,7 @@
                                LineHeight="15.4" LineStackingStrategy="BlockLineHeight"
                                Text="开启：弹框显示「打开网页」按钮，点击后才打开&#x0a;关闭：到点自动打开网页，弹框仅显示文案" />
                   </StackPanel>
-                  <c:ToggleSwitch x:Name="ConfirmToggle" Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0"
-                                  Style="{StaticResource ConfirmToggleSwitch}" />
+                  <c:ToggleSwitch x:Name="ConfirmToggle" Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0" />
                 </Grid>
               </Grid>
             </StackPanel>
