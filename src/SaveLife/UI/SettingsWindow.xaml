@@ -209,8 +209,10 @@
               <Grid MinHeight="46">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                   <TextBlock Text="弹框自动关闭" FontSize="13" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
-                  <TextBlock Text="0 = 不自动关闭，需手动点 ×" FontSize="11" Foreground="{StaticResource Muted}"
-                             Margin="8,1,0,0" VerticalAlignment="Center" />
+                  <Button Style="{StaticResource IconButton}" Width="20" Height="20" Margin="4,0,0,0" VerticalAlignment="Center"
+                          ToolTip="0 = 不自动关闭，需手动点 ×&#x0a;有效值：0–60 秒">
+                    <c:IconView Width="13" Height="13" StrokeThickness="1.8" Data="{StaticResource IcoInfo}" />
+                  </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                   <c:IntervalBox x:Name="AutoCloseInput" Style="{StaticResource InputBox}"
@@ -357,7 +359,13 @@
 
             <!-- 触发方式：间隔 / 定点（紧凑分段置于输入框右侧，右对齐） -->
             <StackPanel Margin="0,0,0,10">
-              <TextBlock Text="触发方式" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" Margin="0,0,0,7" />
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,7">
+                <TextBlock Text="触发方式" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" VerticalAlignment="Center" />
+                <Button Style="{StaticResource IconButton}" Width="20" Height="20" Margin="4,0,0,0" VerticalAlignment="Center"
+                        ToolTip="有效值：1–360 分钟">
+                  <c:IconView Width="13" Height="13" StrokeThickness="1.8" Data="{StaticResource IcoInfo}" />
+                </Button>
+              </StackPanel>
               <Grid>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
