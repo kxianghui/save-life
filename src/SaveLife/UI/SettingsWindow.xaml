@@ -361,7 +361,8 @@
                   <StackPanel x:Name="IntervalField">
                     <StackPanel Orientation="Horizontal">
                       <c:IntervalBox x:Name="IntervalInput" Style="{StaticResource InputBox}" Width="72"
-                                     Minimum="1" Maximum="600" Value="45" />
+                                     TextAlignment="Center"
+                                     Minimum="1" Maximum="360" Value="45" />
                       <TextBlock Text="分钟" FontSize="13" Foreground="{StaticResource Label}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Text="在工作时段内重复提醒 · 可用滚轮调节" FontSize="11"

@@ -6,6 +6,9 @@ public sealed class ReminderItem
     /// <summary>文案字数上限：适配固定宽度的通知弹框（约两行中文）。</summary>
     public const int TextMaxLength = 24;
 
+    /// <summary>间隔提醒的最大间隔（分钟）。</summary>
+    public const int IntervalMaxMinutes = 360;
+
     /// <summary>提醒文案。</summary>
     public string Text { get; set; } = "";
 

@@ -97,6 +97,12 @@ public sealed class AppConfig
                     return false;
                 }
 
+                if (item.IntervalMinutes > ReminderItem.IntervalMaxMinutes)
+                {
+                    error = $"每条提醒的间隔不能超过 {ReminderItem.IntervalMaxMinutes} 分钟。";
+                    return false;
+                }
+
                 if (item.IntervalMinutes >= windowLength)
                 {
                     error = "每条提醒的间隔必须小于工作时段长度。";

@@ -372,7 +372,7 @@ public sealed partial class SettingsWindow : Window
             timeOfDay = parsedTime.ToString("HH:mm", CultureInfo.InvariantCulture);
         }
 
-        var interval = _isFixed ? 0 : Math.Clamp(IntervalInput.Value, 1, 600);
+        var interval = _isFixed ? 0 : Math.Clamp(IntervalInput.Value, 1, ReminderItem.IntervalMaxMinutes);
         if (!_isFixed && _windowMinutes > 0 && interval >= _windowMinutes)
         {
             ShowWarning("每条提醒的间隔必须小于工作时段长度。");
