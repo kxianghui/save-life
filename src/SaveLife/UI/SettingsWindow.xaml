@@ -183,9 +183,9 @@
               <Grid MinHeight="46">
                 <TextBlock Text="工作时段" FontSize="13" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                  <TextBox x:Name="WindowStartBox" Style="{StaticResource TimePillBox}" />
+                  <Button x:Name="WindowStartPill" Style="{StaticResource TimePillButton}" Click="OnWorkStartPillClick" />
                   <TextBlock Text="至" FontSize="12" Foreground="{StaticResource Muted}" Margin="8,0" VerticalAlignment="Center" />
-                  <TextBox x:Name="WindowEndBox" Style="{StaticResource TimePillBox}" />
+                  <Button x:Name="WindowEndPill" Style="{StaticResource TimePillButton}" Click="OnWorkEndPillClick" />
                 </StackPanel>
               </Grid>
 
@@ -408,6 +408,13 @@
             </StackPanel>
           </StackPanel>
         </c:SquircleBorder>
+
+        <!-- ===== 时间选择器浮层：透明点击捕获层（点击外部关闭）+ 滚轮时间选择器 ===== -->
+        <Grid x:Name="PickerLayer" Visibility="Collapsed" Background="Transparent"
+              MouseLeftButtonDown="OnPickerOutsideClick">
+          <c:TimePicker x:Name="PickerControl" HorizontalAlignment="Left" VerticalAlignment="Top"
+                        MouseLeftButtonDown="OnPickerCardClick" />
+        </Grid>
 
         <!-- ===== 确认 / 提示：遮罩 + 弹框 ===== -->
         <c:SquircleBorder x:Name="DialogScrim" Background="{StaticResource Scrim}" CornerRadius="16" Visibility="Collapsed" />

@@ -58,8 +58,9 @@ public sealed partial class SettingsWindow : Window
         _rows = new ObservableCollection<ReminderRowVm>(config.Items.Select(i => new ReminderRowVm(CloneItem(i))));
         ReminderList.ItemsSource = _rows;
 
-        WindowStartBox.Text = config.WindowStart;
-        WindowEndBox.Text = config.WindowEnd;
+        WindowStartPill.Content = config.WindowStart;
+        WindowEndPill.Content = config.WindowEnd;
+        PickerControl.TimeChanged += OnPickerTimeChanged;
         SoundToggle.IsChecked = config.PopupSoundEnabled;
         AutoStartToggle.IsChecked = autoStartEnabled;
         AutoCloseInput.Value = Math.Clamp(config.PopupAutoCloseSeconds, 0, AutoCloseMax);
@@ -102,7 +103,11 @@ public sealed partial class SettingsWindow : Window
         }
 
         e.Handled = true;
-        if (DialogCard.Visibility == Visibility.Visible)
+        if (PickerLayer.Visibility == Visibility.Visible)
+        {
+            CloseTimePicker();
+        }
+        else if (DialogCard.Visibility == Visibility.Visible)
         {
             CompleteDialog(false);
         }
@@ -164,8 +169,8 @@ public sealed partial class SettingsWindow : Window
 
     private void OnSaveClick(object sender, RoutedEventArgs e)
     {
-        var startText = WindowStartBox.Text.Trim();
-        var endText = WindowEndBox.Text.Trim();
+        var startText = ((WindowStartPill.Content as string) ?? "").Trim();
+        var endText = ((WindowEndPill.Content as string) ?? "").Trim();
         if (!AppConfig.TryParseWindow(startText, out var start) || !AppConfig.TryParseWindow(endText, out var end))
         {
             ShowWarning("工作时段格式必须为 HH:mm。");
@@ -285,6 +290,7 @@ public sealed partial class SettingsWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        CloseTimePicker();
         CompleteDialog(false);
         base.OnClosed(e);
     }
@@ -610,4 +616,109 @@ public sealed partial class SettingsWindow : Window
 
     private void SetUrlFieldVisible(bool visible) =>
         UrlField.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+
+    // ===== 时间选择器浮层（工作时段 / 定点时刻共用） =====
+
+    private const string PickerOpenTag = "Open";
+
+    private enum PickerTarget
+    {
+        None,
+        WorkStart,
+        WorkEnd,
+    }
+
+    private PickerTarget _pickerTarget = PickerTarget.None;
+
+    private void OnWorkStartPillClick(object sender, RoutedEventArgs e) =>
+        OpenWorkPicker((Button)sender, PickerTarget.WorkStart, "09:00");
+
+    private void OnWorkEndPillClick(object sender, RoutedEventArgs e) =>
+        OpenWorkPicker((Button)sender, PickerTarget.WorkEnd, "18:00");
+
+    private void OpenWorkPicker(Button pill, PickerTarget target, string fallback)
+    {
+        if (!AppConfig.TryParseTime((pill.Content as string)?.Trim(), out var time))
+        {
+            AppConfig.TryParseTime(fallback, out time);
+        }
+
+        OpenTimePicker(pill, target, time);
+    }
+
+    private void OpenTimePicker(Button pill, PickerTarget target, TimeOnly time)
+    {
+        CloseTimePicker();
+        _pickerTarget = target;
+        PickerControl.Time = time;
+        PickerLayer.Visibility = Visibility.Visible;
+        PickerLayer.UpdateLayout();
+        PositionPicker(pill);
+        pill.Tag = PickerOpenTag;
+    }
+
+    private void CloseTimePicker()
+    {
+        if (_pickerTarget == PickerTarget.None)
+        {
+            return;
+        }
+
+        var pill = GetPickerPill(_pickerTarget);
+        if (pill is not null)
+        {
+            pill.Tag = null;
+        }
+
+        _pickerTarget = PickerTarget.None;
+        PickerLayer.Visibility = Visibility.Collapsed;
+    }
+
+    private Button? GetPickerPill(PickerTarget target) => target switch
+    {
+        PickerTarget.WorkStart => WindowStartPill,
+        PickerTarget.WorkEnd => WindowEndPill,
+        _ => null,
+    };
+
+    private void PositionPicker(Button pill)
+    {
+        const double margin = 10;
+        const double gap = 6;
+
+        var origin = pill.TranslatePoint(new Point(0, 0), this);
+        var width = PickerControl.ActualWidth;
+        var height = PickerControl.ActualHeight;
+
+        // 水平：与触发胶囊居中对齐，并钳制在窗口内
+        var x = origin.X + (pill.ActualWidth - width) / 2;
+        x = Math.Clamp(x, margin, Math.Max(margin, ActualWidth - width - margin));
+
+        // 垂直：默认在胶囊下方，下方放不下时翻到上方
+        var y = origin.Y + pill.ActualHeight + gap;
+        if (y + height > ActualHeight - margin)
+        {
+            y = origin.Y - height - gap;
+        }
+
+        y = Math.Clamp(y, margin, Math.Max(margin, ActualHeight - height - margin));
+        PickerControl.Margin = new Thickness(x, y, 0, 0);
+    }
+
+    private void OnPickerOutsideClick(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        CloseTimePicker();
+    }
+
+    private void OnPickerCardClick(object sender, MouseButtonEventArgs e) => e.Handled = true;
+
+    private void OnPickerTimeChanged(object? sender, EventArgs e)
+    {
+        var pill = GetPickerPill(_pickerTarget);
+        if (pill is not null)
+        {
+            pill.Content = PickerControl.Time.ToString("HH:mm", CultureInfo.InvariantCulture);
+        }
+    }
 }
