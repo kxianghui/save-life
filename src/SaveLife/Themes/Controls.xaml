@@ -118,13 +118,16 @@
                     BorderThickness="1"
                     CornerRadius="10"
                     IsHitTestVisible="False" />
-            <StackPanel x:Name="Strip" VerticalAlignment="Center"
-                        TextElement.FontFamily="{StaticResource UiFont}"
-                        TextElement.FontSize="13.5">
-              <StackPanel.RenderTransform>
-                <TranslateTransform x:Name="StripTransform" Y="0" />
-              </StackPanel.RenderTransform>
-            </StackPanel>
+            <!-- Canvas 承载条带：避免超视口的居中子元素被 WPF 布局裁剪按原位置裁掉，裁剪交给 Viewport -->
+            <Canvas x:Name="StripHost">
+              <StackPanel x:Name="Strip" Width="{TemplateBinding Width}"
+                          TextElement.FontFamily="{StaticResource UiFont}"
+                          TextElement.FontSize="13.5">
+                <StackPanel.RenderTransform>
+                  <TranslateTransform x:Name="StripTransform" Y="0" />
+                </StackPanel.RenderTransform>
+              </StackPanel>
+            </Canvas>
           </Grid>
         </ControlTemplate>
       </Setter.Value>
