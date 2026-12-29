@@ -31,6 +31,31 @@
     </Setter>
   </Style>
 
+  <!-- ===== 提示小浮框：白底 + 1px 边框 + 圆角 8 + 轻投影 ===== -->
+  <Style TargetType="ToolTip">
+    <Setter Property="Foreground" Value="{StaticResource Text}" />
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="HasDropShadow" Value="False" />
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToolTip">
+          <Grid Margin="10">
+            <c:SquircleBorder Background="{StaticResource CardBack}"
+                              BorderBrush="{StaticResource Border}"
+                              BorderThickness="1"
+                              CornerRadius="8"
+                              Padding="10,7"
+                              Effect="{StaticResource CardShadow}">
+              <ContentPresenter />
+            </c:SquircleBorder>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- ===== 开关 ===== -->
   <Style TargetType="{x:Type c:ToggleSwitch}">
     <Setter Property="Cursor" Value="Hand" />
