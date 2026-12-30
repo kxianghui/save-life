@@ -290,18 +290,8 @@ public sealed partial class SettingsWindow : Window
     private void OnAboutClick(object sender, RoutedEventArgs e)
     {
         var version = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
-        var sourceLink = new Hyperlink(new Run("holiday-cn（NateScarlet）"))
-        {
-            NavigateUri = new Uri("https://github.com/NateScarlet/holiday-cn"),
-            Foreground = (Brush)FindResource("Accent"),
-            TextDecorations = TextDecorations.Underline,
-            Cursor = Cursors.Hand,
-        };
-        sourceLink.RequestNavigate += (_, args) =>
-        {
-            ActionDispatcher.OpenUrl(args.Uri.AbsoluteUri);
-            args.Handled = true;
-        };
+        var developerLink = CreateLink("xianghui", "https://github.com/kxianghui/save-life");
+        var sourceLink = CreateLink("holiday-cn（NateScarlet）", "https://github.com/NateScarlet/holiday-cn");
         Inline[] inlines =
         [
             new Run("工作间隙，起身休息一下。"),
@@ -309,12 +299,30 @@ public sealed partial class SettingsWindow : Window
             new LineBreak(),
             new Run($"版本：{version}"),
             new LineBreak(),
-            new Run("开发者：xianghui"),
+            new Run("开发者："),
+            developerLink,
             new LineBreak(),
             new Run("节假日数据："),
             sourceLink,
         ];
         _ = ShowDialogAsync("关于 Save Life", string.Empty, "知道了", showCancel: false, danger: false, inlines);
+    }
+
+    private Hyperlink CreateLink(string text, string url)
+    {
+        var link = new Hyperlink(new Run(text))
+        {
+            NavigateUri = new Uri(url),
+            Foreground = (Brush)FindResource("Accent"),
+            TextDecorations = TextDecorations.Underline,
+            Cursor = Cursors.Hand,
+        };
+        link.RequestNavigate += (_, args) =>
+        {
+            ActionDispatcher.OpenUrl(args.Uri.AbsoluteUri);
+            args.Handled = true;
+        };
+        return link;
     }
 
     // ===== 提醒列表 =====
