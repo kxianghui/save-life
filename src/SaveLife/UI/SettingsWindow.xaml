@@ -10,8 +10,7 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterScreen"
         Width="520"
-        SizeToContent="Height"
-        MaxHeight="600"
+        Height="660"
         FontFamily="{StaticResource UiFont}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -132,7 +131,7 @@
     </DataTemplate>
   </Window.Resources>
 
-  <!-- 内容区 520x600；不使用窗口投影，避免分层窗口逐帧软件重绘 -->
+  <!-- 内容区 520x660；不使用窗口投影，避免分层窗口逐帧软件重绘 -->
   <Grid>
     <c:SquircleBorder Background="{StaticResource FormBack}" CornerRadius="16">
       <Grid>
@@ -190,11 +189,11 @@
               <Grid Margin="0,10,0,6">
                 <TextBlock Text="基础设置" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
                 <Button x:Name="AdvancedToggleButton" Style="{StaticResource IconButton}" HorizontalAlignment="Right"
-                        VerticalAlignment="Center" Margin="0,-2,-6,0" ToolTip="更多设置" Click="OnAdvancedToggleClick">
+                        VerticalAlignment="Center" Margin="0,-2,-6,0" ToolTip="收起" Click="OnAdvancedToggleClick">
                   <c:IconView Width="14" Height="14" StrokeThickness="2" Data="{StaticResource IcoChevronDown}"
                               RenderTransformOrigin="0.5,0.5">
                     <c:IconView.RenderTransform>
-                      <RotateTransform x:Name="AdvancedChevronRotate" Angle="0" />
+                      <RotateTransform x:Name="AdvancedChevronRotate" Angle="180" />
                     </c:IconView.RenderTransform>
                   </c:IconView>
                 </Button>
@@ -225,8 +224,8 @@
                 </StackPanel>
               </Grid>
 
-              <!-- 折叠区：默认收起，仅显示工作时段与弹框自动关闭 -->
-              <StackPanel x:Name="AdvancedSection" Visibility="Collapsed">
+              <!-- 折叠区：默认展开以完整显示全部基础设置，可点击右上角按钮收起 -->
+              <StackPanel x:Name="AdvancedSection">
                 <Border Height="1" Background="{StaticResource Border}" Opacity="0.8" />
 
                 <Grid MinHeight="46">
@@ -261,7 +260,7 @@
                 </Button>
               </Grid>
 
-              <ScrollViewer Grid.Row="1" MaxHeight="152" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ScrollViewer Grid.Row="1" MaxHeight="192" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl x:Name="ReminderList" ItemTemplate="{StaticResource ReminderRowTemplate}" />
               </ScrollViewer>
             </Grid>

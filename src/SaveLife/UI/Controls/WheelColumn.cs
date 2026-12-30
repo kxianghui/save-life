@@ -123,7 +123,8 @@ public sealed class WheelColumn : Control
         _lastWheelTicks = now;
         _wheelAcc += e.Delta;
 
-        // 以 120 为单位换算整步，不足一步的余量保留到后续滚动
+        // 以 120 为单位换算整步，不足一步的余量保留到后续滚动；
+        // 滚轮向下（Delta < 0）对应下一行（数值增大），向上对应上一行（数值减小）。
         var steps = (int)(_wheelAcc / WheelStepDelta);
         if (steps == 0)
         {
@@ -131,7 +132,7 @@ public sealed class WheelColumn : Control
         }
 
         _wheelAcc -= steps * WheelStepDelta;
-        Advance(steps);
+        Advance(-steps);
     }
 
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
