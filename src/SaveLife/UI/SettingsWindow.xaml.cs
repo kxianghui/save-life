@@ -21,6 +21,8 @@ namespace SaveLife.UI;
 public sealed partial class SettingsWindow : Window
 {
     private const int AutoCloseMax = 60;
+    // 折叠基础设置后，提醒列表自适应的上限由 4 行增至 5 行（行高 46 + 行距 2）
+    private const double CollapsedListExtraHeight = 48;
 
     // 状态圆点光晕：运行中 Success @ 16%、已暂停 Muted @ 16%（派生半透明色，见 DESIGN_TOKENS.md §1.2）
     private static readonly SolidColorBrush RunningHaloBrush = new(Color.FromArgb(0x29, 0x3E, 0x8E, 0x5A));
@@ -282,8 +284,8 @@ public sealed partial class SettingsWindow : Window
     {
         var expanded = AdvancedSection.Visibility != Visibility.Visible;
         AdvancedSection.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-        // 窗口固定高度：折叠基础设置后把释放的空间让给提醒列表（展开时维持 4 行上限）
-        ReminderScroll.MaxHeight = expanded ? _expandedListMaxHeight : double.PositiveInfinity;
+        // 展开时列表上限 4 行；收起基础设置后列表多容纳 1 行，窗口高度随内容自适应
+        ReminderScroll.MaxHeight = expanded ? _expandedListMaxHeight : _expandedListMaxHeight + CollapsedListExtraHeight;
         AdvancedChevronRotate.Angle = expanded ? 180 : 0;
         AdvancedToggleButton.ToolTip = expanded ? "收起" : "更多设置";
     }
@@ -442,6 +444,7 @@ public sealed partial class SettingsWindow : Window
         var web = item.Action == ReminderAction.OpenUrl;
         Scrim.Visibility = Visibility.Visible;
         ModalCard.Visibility = Visibility.Visible;
+        UpdateModalMinHeight();
         SetSegment(web, animate: false);
         SetUrlFieldVisible(web);
 
@@ -458,7 +461,12 @@ public sealed partial class SettingsWindow : Window
         _editingIndex = -1;
         Scrim.Visibility = Visibility.Collapsed;
         ModalCard.Visibility = Visibility.Collapsed;
+        UpdateModalMinHeight();
     }
+
+    // 窗口高度随内容自适应，提醒少时可能比编辑弹框矮；编辑弹框显示期间用 MinHeight 撑到最大高度，避免弹框被裁切
+    private void UpdateModalMinHeight() =>
+        MinHeight = ModalCard.Visibility == Visibility.Visible ? MaxHeight : 0;
 
     private void OnModalCloseClick(object sender, RoutedEventArgs e) => CloseModal();
 

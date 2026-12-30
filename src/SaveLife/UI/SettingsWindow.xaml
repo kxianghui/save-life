@@ -10,7 +10,8 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterScreen"
         Width="520"
-        Height="660"
+        SizeToContent="Height"
+        MaxHeight="660"
         FontFamily="{StaticResource UiFont}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -131,7 +132,7 @@
     </DataTemplate>
   </Window.Resources>
 
-  <!-- 内容区 520x660；不使用窗口投影，避免分层窗口逐帧软件重绘 -->
+  <!-- 内容区宽 520，高度随内容自适应（展开基础设置 + 4 行提醒列表为最大场景），不使用窗口投影避免分层窗口软件重绘 -->
   <Grid>
     <c:SquircleBorder Background="{StaticResource FormBack}" CornerRadius="16">
       <Grid>

@@ -14,7 +14,7 @@ The app has no main window, stays in the system tray, and runs as a single insta
   - **Popup**: a topmost card in the bottom-right corner that does not steal focus; multiple triggered items stack automatically. Optional sound and auto-close seconds (0 = close manually). Each reminder can override the auto-close seconds in its edit dialog (-1 = inherit the basic setting, 0 = do not auto-close).
   - **Open page**: opens a URL or local file/page path in the default browser; can require a click confirmation before opening (the popup shows a button) or open automatically when due.
 - **Missed is dropped**: trigger points missed during sleep, shutdown, pause, outside work hours, or on non-workdays are not replayed; timing restarts after recovery, so no reminder storms.
-- **Global settings**: work hours (default 08:30–17:30), popup auto-close (default 0 s, manual close), holiday check (on by default), popup sound (off by default), launch at startup; the collapsible group in Basic Settings is expanded by default and can be collapsed with the button at its top-right; collapsing it lets the reminder list fill the freed space.
+- **Global settings**: work hours (default 08:30–17:30), popup auto-close (default 0 s, manual close), holiday check (on by default), popup sound (off by default), launch at startup; the collapsible group in Basic Settings is expanded by default and can be collapsed with the button at its top-right; the settings window height adapts to its content (at most 4 reminder rows are shown before scrolling, or 5 rows when Basic Settings is collapsed).
 - **Tray control**: right-click the tray icon to pause/resume, open settings, or exit; double-click to open settings.
 
 ## Requirements
