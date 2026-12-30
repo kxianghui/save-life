@@ -260,7 +260,8 @@
                 </Button>
               </Grid>
 
-              <ScrollViewer Grid.Row="1" MaxHeight="192" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ScrollViewer x:Name="ReminderScroll" Grid.Row="1" MaxHeight="192" VerticalAlignment="Top"
+                            VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl x:Name="ReminderList" ItemTemplate="{StaticResource ReminderRowTemplate}" />
               </ScrollViewer>
             </Grid>

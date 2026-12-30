@@ -33,6 +33,7 @@ public sealed partial class SettingsWindow : Window
     private readonly Action<List<ReminderItem>> _itemsChanged;
     private readonly Action<AppConfig> _settingsSaved;
     private readonly Func<bool> _togglePause;
+    private readonly double _expandedListMaxHeight;
     private bool _paused;
     private double _windowMinutes;
     private readonly int _legacyInterval;
@@ -74,6 +75,7 @@ public sealed partial class SettingsWindow : Window
         _legacyInterval = config.IntervalMinutes;
         _rows = new ObservableCollection<ReminderRowVm>(config.Items.Select(i => new ReminderRowVm(CloneItem(i))));
         ReminderList.ItemsSource = _rows;
+        _expandedListMaxHeight = ReminderScroll.MaxHeight;
 
         WindowStartPill.Content = config.WindowStart;
         WindowEndPill.Content = config.WindowEnd;
@@ -280,6 +282,8 @@ public sealed partial class SettingsWindow : Window
     {
         var expanded = AdvancedSection.Visibility != Visibility.Visible;
         AdvancedSection.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+        // 窗口固定高度：折叠基础设置后把释放的空间让给提醒列表（展开时维持 4 行上限）
+        ReminderScroll.MaxHeight = expanded ? _expandedListMaxHeight : double.PositiveInfinity;
         AdvancedChevronRotate.Angle = expanded ? 180 : 0;
         AdvancedToggleButton.ToolTip = expanded ? "收起" : "更多设置";
     }
