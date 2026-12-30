@@ -83,6 +83,8 @@ public sealed class ActionDispatcher
         for (var i = 0; i < _openToasts.Count; i++)
         {
             var toast = _openToasts[i];
+            // 投影只保留在最下方卡片（i == 0），堆叠时避免上层投影压在下层卡片顶部
+            toast.SetShadowVisible(i == 0);
             toast.PlaceCardAt(area.Right - ScreenMargin - toast.CardWidth, tops[i]);
         }
     }

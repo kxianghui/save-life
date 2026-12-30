@@ -100,6 +100,10 @@ public sealed partial class ToastWindow : Window
         Top = cardTop - ShadowMargin;
     }
 
+    /// <summary>投影向下偏移，多卡堆叠时仅最下方卡片保留投影，避免上层卡片的投影落在下层卡片顶部。</summary>
+    internal void SetShadowVisible(bool visible) =>
+        Card.Effect = visible ? (System.Windows.Media.Effects.Effect)FindResource("ToastShadow") : null;
+
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
