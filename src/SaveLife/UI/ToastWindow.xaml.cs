@@ -18,11 +18,8 @@ public sealed partial class ToastWindow : Window
     private const int WsExNoActivate = 0x08000000;
     private const int WsExToolWindow = 0x00000080;
 
-    private const double ShadowMargin = 28;
-    private const double ScreenMargin = 16;
-    private const double StackGap = 8;
+    internal const double ShadowMargin = 28;
 
-    private readonly int _stackIndex;
     private readonly int _autoCloseSeconds;
     private string? _url;
     private DispatcherTimer? _autoCloseTimer;
@@ -35,12 +32,10 @@ public sealed partial class ToastWindow : Window
         bool showOpenButton,
         bool isWeb,
         int cardWidth,
-        AppConfig config,
-        int stackIndex)
+        AppConfig config)
     {
         InitializeComponent();
 
-        _stackIndex = stackIndex;
         _autoCloseSeconds = config.PopupAutoCloseSeconds;
         _url = showOpenButton ? url : null;
 
@@ -77,22 +72,32 @@ public sealed partial class ToastWindow : Window
         {
             System.Media.SystemSounds.Asterisk.Play();
         }
-
-        Loaded += (_, _) => PositionBottomRight();
-        SizeChanged += (_, _) => PositionBottomRight();
     }
 
-    public static ToastWindow CreatePopup(string text, AppConfig config, int stackIndex) =>
+    public static ToastWindow CreatePopup(string text, AppConfig config) =>
         new("Save Life · 提醒", text, url: null, showUrl: false, showOpenButton: false, isWeb: false,
-            cardWidth: 400, config, stackIndex);
+            cardWidth: 400, config);
 
-    public static ToastWindow CreateWebConfirm(string text, string url, AppConfig config, int stackIndex) =>
+    public static ToastWindow CreateWebConfirm(string text, string url, AppConfig config) =>
         new("Save Life · 网页提醒", text, url, showUrl: true, showOpenButton: true, isWeb: true,
-            cardWidth: 400, config, stackIndex);
+            cardWidth: 400, config);
 
-    public static ToastWindow CreateWebAuto(string text, AppConfig config, int stackIndex) =>
+    public static ToastWindow CreateWebAuto(string text, AppConfig config) =>
         new("Save Life · 网页提醒", text, url: null, showUrl: false, showOpenButton: false, isWeb: true,
-            cardWidth: 400, config, stackIndex);
+            cardWidth: 400, config);
+
+    /// <summary>卡片实际宽度（不含投影留白）。</summary>
+    internal double CardWidth => Math.Max(0, ActualWidth - ShadowMargin * 2);
+
+    /// <summary>卡片实际高度（不含投影留白）。</summary>
+    internal double CardHeight => Math.Max(0, ActualHeight - ShadowMargin * 2);
+
+    /// <summary>按卡片坐标（不含投影留白）放置窗口。</summary>
+    internal void PlaceCardAt(double cardLeft, double cardTop)
+    {
+        Left = cardLeft - ShadowMargin;
+        Top = cardTop - ShadowMargin;
+    }
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -125,31 +130,6 @@ public sealed partial class ToastWindow : Window
         _autoCloseTimer?.Stop();
         _autoCloseTimer = null;
         base.OnClosed(e);
-    }
-
-    private void PositionBottomRight()
-    {
-        if (ActualWidth <= 0 || ActualHeight <= 0)
-        {
-            return;
-        }
-
-        var area = SystemParameters.WorkArea;
-        var cardWidth = ActualWidth - ShadowMargin * 2;
-        var cardHeight = ActualHeight - ShadowMargin * 2;
-
-        // 卡片（不含投影边距）距主屏工作区右下角 16px，按打开顺序向上堆叠。
-        var x = area.Right - ScreenMargin - cardWidth - ShadowMargin;
-        var y = area.Bottom - ScreenMargin - cardHeight - ShadowMargin - (_stackIndex * (cardHeight + StackGap));
-
-        var minY = area.Top - ShadowMargin;
-        if (y < minY)
-        {
-            y = minY;
-        }
-
-        Left = x;
-        Top = y;
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();

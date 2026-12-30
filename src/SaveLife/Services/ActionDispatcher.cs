@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Windows;
 using SaveLife.Models;
 using SaveLife.UI;
 
@@ -6,11 +7,14 @@ namespace SaveLife.Services;
 
 /// <summary>
 /// 按提醒条目的动作类型执行：弹窗提醒，或网页提醒（需点击确认时弹框按钮打开；否则到点自动打开并仅显示文案）。
-/// 需在 UI 线程调用。
+/// 并统一负责当前弹框的堆叠排版。需在 UI 线程调用。
 /// </summary>
 public sealed class ActionDispatcher
 {
-    // 当前显示中的弹框，用于堆叠偏移定位（仅在 UI 线程访问）。
+    private const double ScreenMargin = 16;
+    private const double StackGap = 8;
+
+    // 当前显示中的弹框，顺序即堆叠顺序（旧 → 新，自下而上）；仅在 UI 线程访问。
     private readonly List<ToastWindow> _openToasts = new();
 
     public void Dispatch(ReminderItem item, AppConfig config)
@@ -21,19 +25,19 @@ public sealed class ActionDispatcher
             case ReminderAction.OpenUrl when !string.IsNullOrWhiteSpace(item.TargetUrl):
                 if (item.RequireConfirm)
                 {
-                    ShowToast(ToastWindow.CreateWebConfirm(item.Text, item.TargetUrl!, config, _openToasts.Count));
+                    ShowToast(ToastWindow.CreateWebConfirm(item.Text, item.TargetUrl!, config));
                 }
                 else
                 {
                     OpenUrl(item.TargetUrl!);
-                    ShowToast(ToastWindow.CreateWebAuto(item.Text, config, _openToasts.Count));
+                    ShowToast(ToastWindow.CreateWebAuto(item.Text, config));
                 }
 
                 break;
 
             case ReminderAction.Popup:
             default:
-                ShowToast(ToastWindow.CreatePopup(item.Text, config, _openToasts.Count));
+                ShowToast(ToastWindow.CreatePopup(item.Text, config));
                 break;
         }
     }
@@ -53,7 +57,31 @@ public sealed class ActionDispatcher
     private void ShowToast(ToastWindow toast)
     {
         _openToasts.Add(toast);
-        toast.Closed += (_, _) => _openToasts.Remove(toast);
+        toast.SizeChanged += (_, _) => LayoutToasts();
+        toast.Closed += (_, _) =>
+        {
+            _openToasts.Remove(toast);
+            LayoutToasts();
+        };
         toast.Show();
+        LayoutToasts();
+    }
+
+    /// <summary>按各弹框实际卡片高度自工作区右下角向上重新排版，避免混排或关闭后留空/重叠。</summary>
+    private void LayoutToasts()
+    {
+        if (_openToasts.Count == 0)
+        {
+            return;
+        }
+
+        var area = SystemParameters.WorkArea;
+        var heights = _openToasts.Select(t => t.CardHeight).ToList();
+        var tops = ToastStackLayout.ComputeCardTops(heights, area.Bottom, ScreenMargin, StackGap, area.Top);
+        for (var i = 0; i < _openToasts.Count; i++)
+        {
+            var toast = _openToasts[i];
+            toast.PlaceCardAt(area.Right - ScreenMargin - toast.CardWidth, tops[i]);
+        }
     }
 }
