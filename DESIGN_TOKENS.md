@@ -101,22 +101,22 @@
 ### 3.2 页面骨架（设置窗口）
 
 ```
-Window 520 × 自适应高度（最大 660，内容即窗口，无投影留白）
-└─ 内容卡片 520 × 自适应高度（最大 660），圆角 16，FormBack（无窗口投影）
+Window 520 × 660（内容即窗口，无投影留白）
+└─ 内容卡片 520 × 660，圆角 16，FormBack（无窗口投影）
    └─ ContentRoot 内边距 20, 20, 20, 20
       ├─ Header     44 图标 + 标题/副标题 | 状态胶囊 + 暂停/继续按钮 + 关闭按钮
       ├─ 基础设置    卡片，Margin-Top 14（折叠区默认展开，可点击右上角按钮收起）
-      ├─ 提醒列表    卡片，Margin-Top 14，列表区 MaxHeight 192（4 行）可滚动；基础设置收起时上限增至 240（5 行）
+      ├─ 提醒列表    卡片，Margin-Top 14，高度随条目收缩（贴顶对齐）；列表区 MaxHeight 192（4 行）可滚动，基础设置收起时上限增至 240（5 行）
       └─ Footer     Margin-Top 14：开机自启 + 关于 | 取消 / 保存
 ```
 
-> 窗口高度随内容自适应（`SizeToContent="Height"`、`MaxHeight=660`）：条目不足时收缩不留空白，展开基础设置 + 4 行提醒列表时约 `655`；编辑弹框显示期间用 `MinHeight` 撑到 `660`，避免弹框被裁切。
+> 窗口高度固定 `660`；提醒条目不足时提醒列表卡片收缩为内容高度，剩余空间落在卡片与 Footer 之间（窗口 FormBack 底色），不拉伸卡片。
 
 ### 3.3 尺寸
 
 | 项 | 值 |
 |---|---|
-| 设置窗口外框 / 内容区 | `520 × 自适应（最大 660）` |
+| 设置窗口外框 / 内容区 | `520 × 660` / `520 × 660` |
 | 窗口四周投影留白 | Toast `28`；托盘菜单 `24`（设置窗口无投影留白） |
 | 内容区内边距 | `20, 20, 20, 20` |
 | Header 应用图标 | `44 × 44`（源图 `/Assets/app.png`） |
@@ -436,8 +436,8 @@ Window 520 × 自适应高度（最大 660，内容即窗口，无投影留白�
     "thumb": { "color": "#2C332E", "blur": 3, "depth": 1, "opacity": 0.12 }
   },
   "size": {
-    "settingsWindow": { "width": 520, "maxHeight": 660 },
-    "settingsContent": { "width": 520, "maxHeight": 660 },
+    "settingsWindow": [520, 660],
+    "settingsContent": [520, 660],
     "reminderListMaxHeight": { "expanded": 192, "collapsed": 240 },
     "toastShadowMargin": 28,
     "contentPadding": [20, 20, 20, 20],

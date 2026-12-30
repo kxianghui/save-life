@@ -10,8 +10,7 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterScreen"
         Width="520"
-        SizeToContent="Height"
-        MaxHeight="660"
+        Height="660"
         FontFamily="{StaticResource UiFont}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -132,7 +131,7 @@
     </DataTemplate>
   </Window.Resources>
 
-  <!-- 内容区宽 520，高度随内容自适应（展开基础设置 + 4 行提醒列表为最大场景），不使用窗口投影避免分层窗口软件重绘 -->
+  <!-- 内容区 520x660；不使用窗口投影，避免分层窗口逐帧软件重绘 -->
   <Grid>
     <c:SquircleBorder Background="{StaticResource FormBack}" CornerRadius="16">
       <Grid>
@@ -244,8 +243,9 @@
             </StackPanel>
           </c:SquircleBorder>
 
-          <!-- ===== 提醒列表 ===== -->
-          <c:SquircleBorder Grid.Row="2" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,8">
+          <!-- ===== 提醒列表（条目不足时卡片收缩，不撑满剩余空间） ===== -->
+          <c:SquircleBorder Grid.Row="2" Margin="0,14,0,0" Style="{StaticResource Card}" Padding="16,6,16,8"
+                            VerticalAlignment="Top">
             <Grid>
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />

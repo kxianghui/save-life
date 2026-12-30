@@ -284,7 +284,7 @@ public sealed partial class SettingsWindow : Window
     {
         var expanded = AdvancedSection.Visibility != Visibility.Visible;
         AdvancedSection.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-        // 展开时列表上限 4 行；收起基础设置后列表多容纳 1 行，窗口高度随内容自适应
+        // 展开时列表上限 4 行；收起基础设置后上限增至 5 行
         ReminderScroll.MaxHeight = expanded ? _expandedListMaxHeight : _expandedListMaxHeight + CollapsedListExtraHeight;
         AdvancedChevronRotate.Angle = expanded ? 180 : 0;
         AdvancedToggleButton.ToolTip = expanded ? "收起" : "更多设置";
@@ -444,7 +444,6 @@ public sealed partial class SettingsWindow : Window
         var web = item.Action == ReminderAction.OpenUrl;
         Scrim.Visibility = Visibility.Visible;
         ModalCard.Visibility = Visibility.Visible;
-        UpdateModalMinHeight();
         SetSegment(web, animate: false);
         SetUrlFieldVisible(web);
 
@@ -461,12 +460,7 @@ public sealed partial class SettingsWindow : Window
         _editingIndex = -1;
         Scrim.Visibility = Visibility.Collapsed;
         ModalCard.Visibility = Visibility.Collapsed;
-        UpdateModalMinHeight();
     }
-
-    // 窗口高度随内容自适应，提醒少时可能比编辑弹框矮；编辑弹框显示期间用 MinHeight 撑到最大高度，避免弹框被裁切
-    private void UpdateModalMinHeight() =>
-        MinHeight = ModalCard.Visibility == Visibility.Visible ? MaxHeight : 0;
 
     private void OnModalCloseClick(object sender, RoutedEventArgs e) => CloseModal();
 
