@@ -1,7 +1,7 @@
 ---
 title: feat: 弹框堆叠修复、设置页布局与提醒选项优化
 type: feat
-status: active
+status: completed
 date: 2026-12-30
 ---
 
