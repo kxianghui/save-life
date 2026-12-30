@@ -447,6 +447,70 @@ public sealed class ConfigStoreTests : IDisposable
         Assert.Equal(0, loaded.Items[0].IntervalMinutes);
     }
 
+    // ---- 每条提醒的弹框自动关闭 ----
+
+    [Fact]
+    public void LoadConfig_MissingItemPopupAutoClose_DefaultsToMinusOne()
+    {
+        Directory.CreateDirectory(_tempRoot);
+        File.WriteAllText(_paths.ConfigFile,
+            "{\"WindowStart\":\"09:00\",\"WindowEnd\":\"18:00\",\"Items\":[{\"Text\":\"a\",\"Action\":\"Popup\",\"IntervalMinutes\":30}]}");
+
+        var loaded = _store.LoadConfig();
+
+        Assert.Equal(-1, loaded.Items[0].PopupAutoCloseSeconds);
+        Assert.True(loaded.Items[0].Enabled);
+        Assert.True(loaded.Items[0].RequireConfirm);
+    }
+
+    [Fact]
+    public void SaveConfig_ThenLoad_RoundTripsItemPopupAutoClose()
+    {
+        _store.SaveConfig(new AppConfig
+        {
+            Items =
+            {
+                new ReminderItem { Text = "a", IntervalMinutes = 30, PopupAutoCloseSeconds = -1 },
+                new ReminderItem { Text = "b", IntervalMinutes = 30, PopupAutoCloseSeconds = 0 },
+                new ReminderItem { Text = "c", IntervalMinutes = 30, PopupAutoCloseSeconds = 30 },
+            },
+        });
+
+        var loaded = _store.LoadConfig();
+
+        Assert.Equal(-1, loaded.Items[0].PopupAutoCloseSeconds);
+        Assert.Equal(0, loaded.Items[1].PopupAutoCloseSeconds);
+        Assert.Equal(30, loaded.Items[2].PopupAutoCloseSeconds);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(60)]
+    public void TryValidate_ItemAutoCloseBoundary_IsValid(int seconds)
+    {
+        var config = new AppConfig
+        {
+            Items = { new ReminderItem { Text = "x", IntervalMinutes = 45, PopupAutoCloseSeconds = seconds } },
+        };
+
+        Assert.True(config.TryValidate(out _));
+    }
+
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(61)]
+    public void TryValidate_ItemAutoCloseOutOfRange_IsInvalid(int seconds)
+    {
+        var config = new AppConfig
+        {
+            Items = { new ReminderItem { Text = "x", IntervalMinutes = 45, PopupAutoCloseSeconds = seconds } },
+        };
+
+        Assert.False(config.TryValidate(out var error));
+        Assert.NotNull(error);
+    }
+
     public void Dispose()
     {
         try

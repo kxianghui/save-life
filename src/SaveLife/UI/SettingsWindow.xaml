@@ -443,6 +443,21 @@
               </Grid>
             </StackPanel>
 
+            <!-- 弹框自动关闭：本条覆盖基础设置（-1 = 沿用基础设置） -->
+            <Grid Margin="0,0,0,16">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="弹框自动关闭" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Label}" VerticalAlignment="Center" />
+                <c:InfoTip Margin="4,0,0,0" VerticalAlignment="Center"
+                           Text="-1 = 沿用基础设置，0 = 不自动关闭&#x0a;有效值：-1–60 秒，支持鼠标滚轮调节&#x0a;本条设置优先于基础设置" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <c:IntervalBox x:Name="ModalAutoCloseInput" Style="{StaticResource InputBox}"
+                               Width="56" Height="34" Padding="8,0" TextAlignment="Center"
+                               Minimum="-1" Maximum="60" Value="-1" />
+                <TextBlock Text="秒" FontSize="12" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
               <Button Style="{StaticResource SecondaryButton}" Content="取消" Click="OnModalCloseClick" />
               <Button Style="{StaticResource PrimaryButton}" Content="保存" Margin="10,0,0,0" Click="OnModalSaveClick" />

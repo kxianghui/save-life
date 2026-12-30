@@ -84,6 +84,13 @@ public sealed class AppConfig
                 return false;
             }
 
+            if (item.PopupAutoCloseSeconds < ReminderItem.AutoCloseMin
+                || item.PopupAutoCloseSeconds > ReminderItem.AutoCloseMax)
+            {
+                error = $"每条提醒的弹框自动关闭必须在 {ReminderItem.AutoCloseMin}–{ReminderItem.AutoCloseMax} 秒之间（-1 表示沿用基础设置）。";
+                return false;
+            }
+
             if (item.ScheduleKind == ReminderScheduleKind.FixedTime)
             {
                 if (!TryParseTime(item.TimeOfDay, out _))

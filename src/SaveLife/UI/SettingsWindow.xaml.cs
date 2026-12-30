@@ -114,6 +114,7 @@ public sealed partial class SettingsWindow : Window
         TimeOfDay = source.TimeOfDay,
         Enabled = source.Enabled,
         RequireConfirm = source.RequireConfirm,
+        PopupAutoCloseSeconds = source.PopupAutoCloseSeconds,
     };
 
     // ===== 窗口级交互 =====
@@ -420,6 +421,7 @@ public sealed partial class SettingsWindow : Window
         UrlInput.Text = item.TargetUrl ?? "";
         ConfirmToggle.IsChecked = item.RequireConfirm;
         IntervalInput.Value = item.IntervalMinutes > 0 ? item.IntervalMinutes : 30;
+        ModalAutoCloseInput.Value = Math.Clamp(item.PopupAutoCloseSeconds, ReminderItem.AutoCloseMin, ReminderItem.AutoCloseMax);
         TimePill.Content = AppConfig.TryParseTime(item.TimeOfDay, out var fixedTime)
             ? fixedTime.ToString("HH:mm", CultureInfo.InvariantCulture)
             : "08:30";
@@ -451,6 +453,7 @@ public sealed partial class SettingsWindow : Window
     private void OnModalSaveClick(object sender, RoutedEventArgs e)
     {
         IntervalInput.Commit();
+        ModalAutoCloseInput.Commit();
 
         var text = TextInputBox.Text.Trim();
         if (text.Length == 0)
@@ -503,6 +506,7 @@ public sealed partial class SettingsWindow : Window
         target.RequireConfirm = ConfirmToggle.IsChecked == true;
         target.ScheduleKind = _isFixed ? ReminderScheduleKind.FixedTime : ReminderScheduleKind.Interval;
         target.TimeOfDay = timeOfDay;
+        target.PopupAutoCloseSeconds = Math.Clamp(ModalAutoCloseInput.Value, ReminderItem.AutoCloseMin, ReminderItem.AutoCloseMax);
         if (!_isFixed)
         {
             target.IntervalMinutes = interval;

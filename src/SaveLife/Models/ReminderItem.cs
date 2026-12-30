@@ -9,6 +9,12 @@ public sealed class ReminderItem
     /// <summary>间隔提醒的最大间隔（分钟）。</summary>
     public const int IntervalMaxMinutes = 360;
 
+    /// <summary>弹框自动关闭秒数最小值：-1 表示不单独设置、沿用基础设置。</summary>
+    public const int AutoCloseMin = -1;
+
+    /// <summary>弹框自动关闭秒数最大值（秒）。</summary>
+    public const int AutoCloseMax = 60;
+
     /// <summary>提醒文案。</summary>
     public string Text { get; set; } = "";
 
@@ -32,4 +38,14 @@ public sealed class ReminderItem
 
     /// <summary>打开网页前是否需要点击确认（默认 true：弹框显示「打开网页」按钮；false：到点自动打开）。</summary>
     public bool RequireConfirm { get; set; } = true;
+
+    /// <summary>
+    /// 本条提醒的弹框自动关闭秒数：-1 表示不单独设置、沿用基础设置（旧配置缺省默认），
+    /// 0 表示不自动关闭，1–60 为秒数。
+    /// </summary>
+    public int PopupAutoCloseSeconds { get; set; } = AutoCloseMin;
+
+    /// <summary>解析生效的自动关闭秒数：条目值 &gt;= 0 时优先，否则沿用基础设置。</summary>
+    public int ResolveAutoCloseSeconds(int globalSeconds) =>
+        PopupAutoCloseSeconds >= 0 ? PopupAutoCloseSeconds : globalSeconds;
 }

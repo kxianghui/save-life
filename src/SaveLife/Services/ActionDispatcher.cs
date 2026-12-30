@@ -19,25 +19,27 @@ public sealed class ActionDispatcher
 
     public void Dispatch(ReminderItem item, AppConfig config)
     {
+        // 条目值 >= 0 时优先，-1 时沿用基础设置。
+        var autoCloseSeconds = item.ResolveAutoCloseSeconds(config.PopupAutoCloseSeconds);
         switch (item.Action)
         {
             // 地址缺失的 OpenUrl 回退为弹窗，避免提醒静默消失。
             case ReminderAction.OpenUrl when !string.IsNullOrWhiteSpace(item.TargetUrl):
                 if (item.RequireConfirm)
                 {
-                    ShowToast(ToastWindow.CreateWebConfirm(item.Text, item.TargetUrl!, config));
+                    ShowToast(ToastWindow.CreateWebConfirm(item.Text, item.TargetUrl!, config, autoCloseSeconds));
                 }
                 else
                 {
                     OpenUrl(item.TargetUrl!);
-                    ShowToast(ToastWindow.CreateWebAuto(item.Text, config));
+                    ShowToast(ToastWindow.CreateWebAuto(item.Text, config, autoCloseSeconds));
                 }
 
                 break;
 
             case ReminderAction.Popup:
             default:
-                ShowToast(ToastWindow.CreatePopup(item.Text, config));
+                ShowToast(ToastWindow.CreatePopup(item.Text, config, autoCloseSeconds));
                 break;
         }
     }

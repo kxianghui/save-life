@@ -32,11 +32,12 @@ public sealed partial class ToastWindow : Window
         bool showOpenButton,
         bool isWeb,
         int cardWidth,
-        AppConfig config)
+        AppConfig config,
+        int autoCloseSeconds)
     {
         InitializeComponent();
 
-        _autoCloseSeconds = config.PopupAutoCloseSeconds;
+        _autoCloseSeconds = autoCloseSeconds;
         _url = showOpenButton ? url : null;
 
         Card.Width = cardWidth;
@@ -74,17 +75,17 @@ public sealed partial class ToastWindow : Window
         }
     }
 
-    public static ToastWindow CreatePopup(string text, AppConfig config) =>
+    public static ToastWindow CreatePopup(string text, AppConfig config, int autoCloseSeconds) =>
         new("Save Life · 提醒", text, url: null, showUrl: false, showOpenButton: false, isWeb: false,
-            cardWidth: 400, config);
+            cardWidth: 400, config, autoCloseSeconds);
 
-    public static ToastWindow CreateWebConfirm(string text, string url, AppConfig config) =>
+    public static ToastWindow CreateWebConfirm(string text, string url, AppConfig config, int autoCloseSeconds) =>
         new("Save Life · 网页提醒", text, url, showUrl: true, showOpenButton: true, isWeb: true,
-            cardWidth: 400, config);
+            cardWidth: 400, config, autoCloseSeconds);
 
-    public static ToastWindow CreateWebAuto(string text, AppConfig config) =>
+    public static ToastWindow CreateWebAuto(string text, AppConfig config, int autoCloseSeconds) =>
         new("Save Life · 网页提醒", text, url: null, showUrl: false, showOpenButton: false, isWeb: true,
-            cardWidth: 400, config);
+            cardWidth: 400, config, autoCloseSeconds);
 
     /// <summary>卡片实际宽度（不含投影留白）。</summary>
     internal double CardWidth => Math.Max(0, ActualWidth - ShadowMargin * 2);

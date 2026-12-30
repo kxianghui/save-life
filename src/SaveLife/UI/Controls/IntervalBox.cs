@@ -10,6 +10,7 @@ namespace SaveLife.UI.Controls;
 /// 间隔输入框：支持直接键入数字，以及鼠标滚轮调节（累积阈值 + 停顿迟滞 + 惯性跟随）。
 /// 对应样式稿的 wheel 逻辑：滚轮累积超过阈值才步进一格，停顿 220ms 后清空累积量，
 /// 数值以 0.16 的系数逐帧跟随目标值（惯性滑行）。
+/// 当 <see cref="Minimum"/> 为负数时允许输入前导负号（如弹框自动关闭的 -1–60）。
 /// </summary>
 public sealed class IntervalBox : TextBox
 {
@@ -100,16 +101,25 @@ public sealed class IntervalBox : TextBox
         }
     }
 
+    private NumberStyles ParseStyles => Minimum < 0 ? NumberStyles.AllowLeadingSign : NumberStyles.None;
+
     private void OnPreviewTextInput(object sender, TextCompositionEventArgs e)
     {
-        // 仅允许数字
+        // 仅允许数字；Minimum 为负数时额外允许在文本开头输入一个负号
         foreach (var ch in e.Text)
         {
-            if (!char.IsAsciiDigit(ch))
+            if (char.IsAsciiDigit(ch))
             {
-                e.Handled = true;
-                return;
+                continue;
             }
+
+            if (ch == '-' && Minimum < 0 && Text.Length == 0)
+            {
+                continue;
+            }
+
+            e.Handled = true;
+            return;
         }
     }
 
@@ -117,7 +127,7 @@ public sealed class IntervalBox : TextBox
     {
         if (e.DataObject.GetDataPresent(typeof(string))
             && e.DataObject.GetData(typeof(string)) is string text
-            && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _))
+            && int.TryParse(text, ParseStyles, CultureInfo.InvariantCulture, out _))
         {
             return;
         }
@@ -133,7 +143,7 @@ public sealed class IntervalBox : TextBox
         }
 
         // 允许直接键入：键入的数字立即成为目标值并停止惯性动画
-        if (int.TryParse(Text, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed))
+        if (int.TryParse(Text, ParseStyles, CultureInfo.InvariantCulture, out var parsed))
         {
             StopAnimation();
             _target = Math.Clamp(parsed, Minimum, Maximum);
@@ -149,7 +159,7 @@ public sealed class IntervalBox : TextBox
     /// <summary>校验当前文本：为空或不在 [Minimum, Maximum] 范围内时回退到最小值并回显。</summary>
     public void Commit()
     {
-        var valid = int.TryParse(Text, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed)
+        var valid = int.TryParse(Text, ParseStyles, CultureInfo.InvariantCulture, out var parsed)
             && parsed >= Minimum && parsed <= Maximum;
         SnapTo(valid ? parsed : Minimum);
     }
