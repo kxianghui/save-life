@@ -31,14 +31,26 @@ public sealed class ToastStackLayoutTests
     }
 
     [Fact]
-    public void ComputeCardTops_AfterMiddleToastClosed_NewToastDoesNotCollide()
+    public void ComputeCardTops_AfterMiddleToastClosed_RemainingCardsReflowWithoutGap()
     {
-        // 中间弹框关闭后剩余高度序列重新计算，不产生重复 top。
-        var tops = ToastStackLayout.ComputeCardTops(
-            cardHeights: [114, 184], workAreaBottom: 1080, screenMargin: 16, gap: 8, minTop: 0);
+        // 中间弹框关闭前：自底向上依次为 [114, 184, 114]，中间 184 被移除后剩余卡片需下移补位。
+        var before = ToastStackLayout.ComputeCardTops(
+            cardHeights: [114, 184, 114], workAreaBottom: 1080, screenMargin: 16, gap: 8, minTop: 0);
 
-        Assert.NotEqual(tops[0], tops[1]);
-        Assert.True(tops[1] + 184 <= tops[0] - 8 + 0.001);
+        var after = ToastStackLayout.ComputeCardTops(
+            cardHeights: [114, 114], workAreaBottom: 1080, screenMargin: 16, gap: 8, minTop: 0);
+
+        Assert.Equal(950, before[0]);
+        Assert.Equal(758, before[1]);
+        Assert.Equal(636, before[2]);
+
+        Assert.Equal(2, after.Length);
+        Assert.Equal(950, after[0]);
+        Assert.Equal(828, after[1]);
+        // 底部卡片间距恰为 8，无空洞、无重叠。
+        Assert.Equal(8, after[0] - (after[1] + 114));
+        // 顶部卡片下移补位：after[1] (828) 大于原底部卡片 before[2] (636)。
+        Assert.True(after[1] > before[2]);
     }
 
     [Fact]
